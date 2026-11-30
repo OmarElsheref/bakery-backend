@@ -1,49 +1,74 @@
 # Bakery & Dessert Backend
 
-A NestJS and TypeScript backend starter for a bakery and dessert management system. The project is organized as a feature-based modular monolith so business areas can be added as independent NestJS modules when their requirements are defined.
+A NestJS and TypeScript backend starter for a bakery and dessert management system. The project uses a feature-based modular monolith. Business modules will be added after their requirements are defined.
 
-## Project setup
+## Setup and commands
 
-Requires Node.js and npm. From this directory:
+Requires Node.js and npm. From this directory, install dependencies and start the development server:
 
 ```bash
 npm install
+npm run start:dev
 ```
 
-Copy `.env.example` to `.env` and adjust local settings as needed. The example file contains no secrets.
-
-## Commands
+Available commands:
 
 ```bash
-npm run start:dev  # Start in watch mode
-npm run build      # Compile the application
-npm run start      # Start the compiled application through Nest
-npm run start:prod # Run the compiled entry point directly
-npm run lint       # Check source and test files with Oxlint
-npm test           # Run unit tests with Vitest
-npm run test:e2e   # Run end-to-end tests with Vitest
+npm run build
+npm run lint
+npm test -- --maxWorkers=1 --no-file-parallelism
+npm run test:e2e -- --maxWorkers=1 --no-file-parallelism
 ```
 
-The current NestJS CLI template uses Vitest for tests. The generated sample tests were removed; test directories and runner configuration are ready for project tests to be added.
+The NestJS CLI template uses Vitest. Tests are isolated from a developer's local `.env` file.
 
-## Architecture
+## Environment configuration
 
-The application follows a feature-based modular monolith. Each business feature will live in its own folder under `src/modules/` and expose only the module boundaries needed by the rest of the application. Add layers such as repositories, mappers, and interfaces when a feature's requirements justify them.
+`ConfigModule` is global and caches environment lookups. Values are validated at startup with `class-validator` and `class-transformer`; invalid values stop bootstrap with an error naming the setting and rule, without echoing its value. Only the six application settings below are validated. Unrelated operating system variables are ignored by the validator.
 
-Shared technical components belong in `src/common/`. Application settings belong in `src/config/`, future persistence code in `src/database/`, and third-party clients in `src/integrations/`. `AppModule` composes the application and makes environment configuration globally available. `main.ts` is the application entry point.
+| Variable | Default | Validation |
+| --- | --- | --- |
+| `NODE_ENV` | `development` | Must be `development`, `production`, or `test` |
+| `APP_NAME` | `Bakery Backend` | Non-empty string containing a non-whitespace character |
+| `APP_HOST` | `0.0.0.0` | Valid hostname or IP address |
+| `APP_PORT` | `3000` | Integer from 1 through 65535; exposed to the app as a number |
+| `API_PREFIX` | `api` | One URL path segment; no slash, whitespace, query, or fragment |
+| `API_VERSION` | `1` | Positive integer string, without a `v` prefix |
 
-## Directory responsibilities
+Defaults apply only when a variable is absent. An explicitly empty or malformed value is rejected. For example, `APP_PORT=65535` and `API_VERSION=2` are valid; `APP_PORT=0`, `API_PREFIX=/api`, and `API_VERSION=v1` are invalid.
+
+### Environment file loading and precedence
+
+The runtime `NODE_ENV` selects the local file profile; if it is absent, the development profile is selected. Within a profile, the first file that defines a setting wins:
+
+- Development: `.env.development.local`, `.env.development`, `.env.local`, `.env`
+- Test: `.env.test.local`, `.env.test`, `.env.local`, `.env`
+- Production: no environment files are loaded
+
+Runtime-injected variables take precedence over values in all files. Production should receive settings from the process environment or deployment platform and does not require a local `.env` file. Set `NODE_ENV=production` in the runtime to disable file loading.
+
+For local development, copy `.env.example` to `.env` and edit the non-secret application settings. The example file contains no credentials. Tests use isolated configuration inputs and temporary files rather than the developer's `.env`.
+
+## API prefix and versioning
+
+The global API prefix is configured independently from the version. Nest uses URI versioning with `API_VERSION` as the default, so future default-version routes will use `/api/v1/...`. A controller or route can declare another version, such as `/api/v2/...`; a route can opt into Nest's version-neutral behavior when needed. Do not add `api` or `v1` to individual route paths because the bootstrap applies these segments.
+
+No business controllers or API endpoints are included yet.
+
+## Architecture and folders
+
+Each future business feature belongs in its own module under `src/modules/`. Shared technical code belongs in `src/common/`; configuration lives in `src/config/`; future persistence code and third-party clients belong in `src/database/` and `src/integrations/`. Add repositories, mappers, and other layers only when they provide value to a feature.
 
 | Path | Responsibility |
 | --- | --- |
-| `src/common/` | Reusable constants, decorators, enums, exceptions, filters, guards, interceptors, interfaces, middleware, pipes, types, and utilities |
-| `src/config/` | Application configuration |
-| `src/database/` | Future database connection and service code |
-| `src/integrations/` | Future third-party integrations |
+| `src/common/` | Shared constants, decorators, enums, exceptions, filters, guards, interceptors, interfaces, middleware, pipes, types, and utilities |
+| `src/config/` | Environment validation, typed application configuration, and API bootstrap configuration |
+| `src/database/` | Reserved for future database connection and service code |
+| `src/integrations/` | Reserved for third-party integrations |
 | `src/modules/` | Independent business feature modules |
 | `prisma/` | Reserved for a future Prisma schema, migrations, and seed files |
 | `test/integration/` | Integration tests |
 | `test/e2e/` | End-to-end tests |
 | `docs/` | Technical documentation and business requirements |
 
-No business features or database schema are included yet. PostgreSQL, Prisma, Redis, queues, and related infrastructure are intentionally not configured in this setup phase.
+PostgreSQL, Prisma, Redis, queues, and other infrastructure are not configured in this phase.
