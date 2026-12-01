@@ -55,6 +55,206 @@ The global API prefix is configured independently from the version. Nest uses UR
 
 No business controllers or API endpoints are included yet.
 
+## Global request validation
+
+`GlobalValidationPipe` is registered once through the shared `GLOBAL_HTTP_PROVIDERS` list. It applies to request bodies and to query/route parameter DTOs. The pipe transforms plain payloads into DTO instances, validates them, rejects properties that are not declared on the DTO, and stops the request before the controller runs when a rule fails.
+
+The pipe uses `whitelist: true`, `forbidNonWhitelisted: true`, `transform: true`, `forbidUnknownValues: true`, and `stopAtFirstError: false`. Validation targets and rejected values are disabled in class-validator's error objects. Implicit conversion stays disabled: declare the desired conversion explicitly on the DTO rather than relying on TypeScript property types to coerce arbitrary input.
+
+### DTO conventions and safe transforms
+
+- Use class-validator decorators to declare each accepted field and its constraints. Unknown properties are errors; they are not silently discarded.
+- Use `@IsOptional()` when a property may be absent or `null`. Required properties should use a required validator such as `@IsDefined()` or a type validator.
+- Use `@ValidateNested()` and `@Type(() => ChildDto)` for nested objects. For arrays, use `@ValidateNested({ each: true })` and `@Type(() => ChildDto)`.
+- Use `@IsEnum()` for finite string or numeric sets. Use `@Min`, `@Max`, `@MinLength`, `@MaxLength`, `@Length`, `@ArrayMinSize`, and `@ArrayMaxSize` for bounds.
+- `@ToFiniteNumber()` converts a non-empty finite numeric string, including `'0'`, to a number. Empty strings, non-numeric strings, `NaN`, and infinity stay unconverted and fail their validators.
+- `@ToStrictBoolean()` preserves booleans and converts only the strings `'true'` and `'false'` (case-insensitive, with surrounding whitespace ignored). Values such as `'yes'` and `'0'` stay invalid. A real `false` is preserved.
+- Optional DTO fields preserve explicit `null` when class-validator's `@IsOptional()` is used.
+
+Example DTO:
+
+```typescript
+class LineDto {
+  @ToFiniteNumber()
+  @IsInt()
+  @Min(1)
+  quantity!: number;
+}
+
+class CreateRequestDto {
+  @IsString()
+  @IsNotEmpty()
+  name!: string;
+
+  @ToFiniteNumber()
+  @IsInt()
+  @Min(0)
+  quantity!: number;
+
+  @ToStrictBoolean()
+  @IsBoolean()
+  featured!: boolean;
+
+  @IsArray()
+  @ValidateNested({ each: true })
+  @Type(() => LineDto)
+  lines!: LineDto[];
+}
+```
+
+Use DTO classes as the `@Body()`, `@Query()`, or `@Param()` argument. Keep business DTOs inside their feature module when those modules are added; no business DTO or endpoint is part of this setup.
+
+## Bilingual error responses
+
+Every public error message is an object with non-empty `en` and `ar` strings. `LocalizedMessage` is deliberately reusable for future notifications and success messages, but this phase applies it to errors only. The API always returns both languages. It does not select a language from `Accept-Language`, a query parameter, or a language-specific route; the frontend chooses which translation to display.
+
+The response contract is `ApiErrorResponse`:
+
+```typescript
+interface ApiErrorResponse {
+  success: false;
+  statusCode: number;
+  errorCode: string;
+  message: LocalizedMessage;
+  errors: Array<{
+    field: string;
+    code: string;
+    message: LocalizedMessage;
+  }>;
+  meta: { timestamp: string; path: string };
+}
+```
+
+`statusCode` matches the HTTP response status. `timestamp` is generated as an ISO-8601 UTC value. `path` contains the pathname only; query parameters are removed. `errors` is always an array, including for errors that do not concern a DTO field.
+
+### Common error codes
+
+The common dictionary covers `VALIDATION_ERROR`, `BAD_REQUEST`, `UNAUTHORIZED`, `FORBIDDEN`, `NOT_FOUND`, `METHOD_NOT_ALLOWED`, `CONFLICT`, `PAYLOAD_TOO_LARGE`, `UNSUPPORTED_MEDIA_TYPE`, `UNPROCESSABLE_ENTITY`, `TOO_MANY_REQUESTS`, `INTERNAL_SERVER_ERROR`, `NOT_IMPLEMENTED`, `BAD_GATEWAY`, `SERVICE_UNAVAILABLE`, `GATEWAY_TIMEOUT`, and `HTTP_ERROR`. Each code has a reviewed English and Arabic message in `ERROR_MESSAGES`; TypeScript checks that every common code has a translation.
+
+The standard validation-message dictionary supports `isDefined`, `isNotEmpty`, `isString`, `isNumber`, `isInt`, `isBoolean`, `isEmail`, `isEnum`, `isArray`, `isObject`, `isUUID`, `isDate`, `isDateString`, `isPositive`, `isNegative`, `min`, `max`, `minLength`, `maxLength`, `length`, `matches`, `arrayNotEmpty`, `arrayMinSize`, `arrayMaxSize`, `nestedValidation`, `whitelistValidation`, and `unknownValue`. Constraint codes are kept in each field error. An unsupported code receives a generic safe bilingual message rather than a raw class-validator string.
+
+### Custom localized validation messages
+
+class-validator's native `message` option accepts a string, so do not put a bilingual object there. Put the custom object in `context` with the reusable `localizedValidationContext()` helper:
+
+```typescript
+@IsNotEmpty({
+  context: localizedValidationContext({
+    localizedMessage: {
+      en: 'Product name is required',
+      ar: 'اسم المنتج مطلوب',
+    },
+  }),
+})
+name!: string;
+```
+
+The formatter checks the custom value again at runtime. An invalid or incomplete object is ignored and the standard message for the constraint is used. For dynamic messages, pass only deliberately public values in explicit metadata. For example, `parameters: { minValue: 1 }` can produce a localized `min` message containing the limit; the formatter never tries to recover limits from English validator messages. Use `fieldLabel: { en: 'Quantity', ar: 'الكمية' }` when a human-readable label is needed. Enum values can be included only when explicitly listed in `parameters.allowedValues`.
+
+### Native and business exceptions
+
+Throw native NestJS HTTP exceptions for standard status behavior. The global filter maps the status to a stable common error code and dictionary message. For example, a `NotFoundException('internal detail')` returns a generic bilingual 404 message; the native exception's string, object, or array contents are never trusted as public copy.
+
+Use `BusinessException` only when the application intentionally defines a public, feature-specific message:
+
+```typescript
+throw new BusinessException({
+  errorCode: 'INSUFFICIENT_STOCK',
+  statusCode: HttpStatus.CONFLICT,
+  message: {
+    en: 'The requested quantity exceeds the available stock',
+    ar: 'الكمية المطلوبة تتجاوز المخزون المتاح',
+  },
+});
+```
+
+It requires an uppercase machine-readable error code, a valid HTTP error status (400–599), and non-empty English and Arabic messages. Optional field errors are supported; otherwise `errors` is empty. Feature-specific codes and copy stay with the feature and do not need to be added to the common dictionary.
+
+### Example responses
+
+Validation failure:
+
+```json
+{
+  "success": false,
+  "statusCode": 400,
+  "errorCode": "VALIDATION_ERROR",
+  "message": { "en": "Validation failed", "ar": "فشل التحقق من البيانات" },
+  "errors": [
+    {
+      "field": "lines[0].quantity",
+      "code": "min",
+      "message": {
+        "en": "Quantity must be greater than or equal to 1",
+        "ar": "يجب أن تكون قيمة الكمية أكبر من أو تساوي 1"
+      }
+    }
+  ],
+  "meta": { "timestamp": "2026-12-01T10:00:00.000Z", "path": "/api/v1/orders" }
+}
+```
+
+Business conflict:
+
+```json
+{
+  "success": false,
+  "statusCode": 409,
+  "errorCode": "INSUFFICIENT_STOCK",
+  "message": {
+    "en": "The requested quantity exceeds the available stock",
+    "ar": "الكمية المطلوبة تتجاوز المخزون المتاح"
+  },
+  "errors": [],
+  "meta": { "timestamp": "2026-12-01T10:00:00.000Z", "path": "/api/v1/orders" }
+}
+```
+
+Not found and unexpected server error:
+
+```json
+{
+  "success": false,
+  "statusCode": 404,
+  "errorCode": "NOT_FOUND",
+  "message": {
+    "en": "The requested resource was not found",
+    "ar": "لم يتم العثور على المورد المطلوب"
+  },
+  "errors": [],
+  "meta": { "timestamp": "2026-12-01T10:00:00.000Z", "path": "/api/v1/missing" }
+}
+```
+
+```json
+{
+  "success": false,
+  "statusCode": 500,
+  "errorCode": "INTERNAL_SERVER_ERROR",
+  "message": {
+    "en": "An unexpected error occurred",
+    "ar": "حدث خطأ غير متوقع"
+  },
+  "errors": [],
+  "meta": { "timestamp": "2026-12-01T10:00:00.000Z", "path": "/api/v1/request" }
+}
+```
+
+### Security and fallback behavior
+
+The exception filter ignores raw native exception response strings and objects, never sends stack traces, and returns generic text for unknown exceptions in every environment. Validation formatting uses constraint names and approved bilingual metadata, not the raw rejected value, target object, or validator message. Query strings are excluded from the response path. A malformed localized message falls back to a standard dictionary entry, and an unsupported validation constraint uses the generic bilingual fallback. Minimal internal reporting logs a static message for unexpected HTTP exceptions without request data or credentials.
+
+### Testing
+
+Tests use DTOs and controllers defined only under `test/`; production has no test endpoints. End-to-end tests reuse the same `GLOBAL_HTTP_PROVIDERS` as `AppModule` and build configuration from explicit test values, without loading the developer's `.env` files. The project uses Vitest, so run:
+
+```bash
+npm run test -- --maxWorkers=1 --no-file-parallelism
+npm run test:e2e -- --maxWorkers=1 --no-file-parallelism
+```
+
+Vitest does not support Jest's `--runInBand` option. The suites cover DTO transformation, rejected unknown fields, nested paths, bilingual dictionary and fallback behavior, custom exceptions, HTTP status mapping, malformed JSON, unknown routes, safe 500 responses, query-string removal, and API prefix/version regressions.
+
 ## Architecture and folders
 
 Each future business feature belongs in its own module under `src/modules/`. Shared technical code belongs in `src/common/`; configuration lives in `src/config/`; future persistence code and third-party clients belong in `src/database/` and `src/integrations/`. Add repositories, mappers, and other layers only when they provide value to a feature.
