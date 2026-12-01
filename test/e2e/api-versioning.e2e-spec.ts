@@ -8,6 +8,7 @@ import {
 import { Test } from '@nestjs/testing';
 import request from 'supertest';
 import { Environment } from '../../src/common/enums/environment.enum.js';
+import { GLOBAL_HTTP_PROVIDERS } from '../../src/common/http.providers.js';
 import { createAppConfiguration } from '../../src/config/app.config.js';
 import { configureApi } from '../../src/config/configure-api.js';
 import { validateEnvironment } from '../../src/config/env.validation.js';
@@ -57,6 +58,7 @@ describe('URI API versioning', () => {
         VersionTwoCategoriesController,
         VersionNeutralStatusController,
       ],
+      providers: GLOBAL_HTTP_PROVIDERS,
     }).compile();
 
     app = testingModule.createNestApplication();
