@@ -255,6 +255,208 @@ npm run test:e2e -- --maxWorkers=1 --no-file-parallelism
 
 Vitest does not support Jest's `--runInBand` option. The suites cover DTO transformation, rejected unknown fields, nested paths, bilingual dictionary and fallback behavior, custom exceptions, HTTP status mapping, malformed JSON, unknown routes, safe 500 responses, query-string removal, and API prefix/version regressions.
 
+## Global bilingual success responses
+
+`GlobalResponseInterceptor` is registered once using `APP_INTERCEPTOR` in the existing `GLOBAL_HTTP_PROVIDERS` list. Controllers and services return raw application data. The interceptor wraps successful HTTP payloads and owns the success envelope; do not construct a second envelope in a controller or service. The interceptor does not identify preformatted data by checking property names such as `success`, `data`, `message`, or `meta`: a business object may use any of those names and is still returned intact under the outer `data` field.
+
+The success contract is `ApiSuccessResponse<T>`:
+
+```typescript
+interface ApiSuccessResponse<T> {
+  success: true;
+  statusCode: number;
+  message: LocalizedMessage;
+  data: T;
+  meta: ResponseMeta;
+}
+
+interface ResponseMeta {
+  timestamp: string;
+  path: string;
+  pagination?: PaginationMeta;
+}
+```
+
+`statusCode` is read from the actual HTTP response after Nest has applied defaults and `@HttpCode()`. The interceptor does not change status codes or response headers. `timestamp` is generated as ISO-8601 UTC and `path` contains the request pathname without its query string. Ordinary `undefined` handler results become `data: null`; explicit `null`, `false`, `0`, empty strings, and empty arrays retain their values. Bodyless responses are not given an envelope.
+
+All success messages contain English and Arabic. `SUCCESS_MESSAGES.DEFAULT` is used when no metadata is present. `RETRIEVED`, `CREATED`, `UPDATED`, and `DELETED` are available, but the interceptor never guesses message meaning from HTTP method or status.
+
+Use `@ResponseMessage()` on a controller or handler to provide a specific public message. A method message overrides its controller's message:
+
+```typescript
+@ResponseMessage({
+  en: 'Catalog response',
+  ar: 'استجابة قائمة المنتجات',
+})
+@Controller('catalog')
+class CatalogController {
+  @Get(':id')
+  @ResponseMessage({
+    en: 'Product retrieved successfully',
+    ar: 'تم استرجاع المنتج بنجاح',
+  })
+  findOne() {
+    return this.catalogService.findOne();
+  }
+}
+```
+
+The decorator validates and copies its message when applied. The frontend chooses `message.en` or `message.ar`; `Accept-Language` never removes the other translation.
+
+Example success response:
+
+```json
+{
+  "success": true,
+  "statusCode": 200,
+  "message": {
+    "en": "Operation completed successfully",
+    "ar": "تمت العملية بنجاح"
+  },
+  "data": { "id": 42 },
+  "meta": {
+    "timestamp": "2026-12-02T10:00:00.000Z",
+    "path": "/api/v1/catalog/42"
+  }
+}
+```
+
+### Success response exclusions
+
+The interceptor automatically leaves HTTP informational and non-success statuses unchanged, including redirects, as well as `204`, `205`, and `304`. It also skips `HEAD`, `@Redirect()`, `@Sse()`, rendered views, `StreamableFile`, Node readable streams, `Buffer`, `ArrayBuffer`, typed arrays, and routes using `@Res()` or `@Next()` without passthrough. `@Res({ passthrough: true })` remains eligible for normal wrapping; headers explicitly set by the handler are preserved.
+
+For a special raw response type that cannot be identified reliably, mark the handler or controller explicitly:
+
+```typescript
+@Get('export')
+@SkipTransform()
+exportFile() {
+  return this.exportService.createStream();
+}
+```
+
+`@SkipTransform()` changes only success response formatting. It does not affect validation, authentication or authorization added later, or exception handling. A handler-level `@SkipTransform(false)` can override a controller-level skip. Do not use `@Res()` for a body that should pass through standard formatting; prefer its `{ passthrough: true }` option when only setting headers or cookies.
+
+### Existing error contract
+
+The success interceptor uses RxJS `map` and does not catch errors. Exceptions continue to the existing `GlobalExceptionFilter`; validation failures, `BusinessException`, native HTTP exceptions, and generic 500 errors keep the bilingual error contract and are never converted into success responses.
+
+## Offset pagination
+
+`PaginationQueryDto` is reusable by list endpoints and uses the already registered global validation pipe. Page numbering is one-based. If a parameter is missing, `page` defaults to 1 and `limit` to 10. The maximum page is 1,000,000 and the maximum limit is 100. Values outside those limits are rejected rather than clamped.
+
+The query transform validates the original string before converting it. Only canonical base-10 integer strings such as `2` are accepted. Empty or whitespace values, decimals, negative values, scientific notation, hexadecimal strings, repeated parameters (parsed as arrays), unsafe integers, and unexpected query keys fail through the existing bilingual `ValidationException` response. Implicit conversion remains disabled. Feature-specific DTOs may extend `PaginationQueryDto`; each added property still needs class-validator decorators to be whitelisted.
+
+Example endpoint pattern, with the data query supplied by a future feature service:
+
+```typescript
+@Get()
+async list(@Query() query: PaginationQueryDto) {
+  const { skip, take } = getPaginationParams(query);
+  const result = await this.service.findPage({ skip, take });
+
+  return createPaginatedResult(result.items, {
+    page: query.page,
+    limit: query.limit,
+    totalItems: result.totalItems,
+  });
+}
+```
+
+`getPaginationParams()` returns `{ skip, take }` and independently checks safe integer and range boundaries. It does not read environment variables or access a database. The service/query layer supplies `totalItems` before pagination; it must not be inferred from the returned items array.
+
+`createPaginatedResult(items, { page, limit, totalItems })` creates the explicit marked result consumed by the interceptor. It preserves the original item order and array reference, does not slice items, checks that the page is not overfilled, and rejects non-empty data for an out-of-range page. Its internal class marker is not serialized. An ordinary object with `items` or `pagination` properties is never treated as a paginated result.
+
+Pagination metadata is placed under `meta.pagination`, not under `data`:
+
+```json
+{
+  "success": true,
+  "statusCode": 200,
+  "message": {
+    "en": "Data retrieved successfully",
+    "ar": "تم استرجاع البيانات بنجاح"
+  },
+  "data": [{ "id": 11 }, { "id": 12 }],
+  "meta": {
+    "timestamp": "2026-12-02T10:00:00.000Z",
+    "path": "/api/v1/catalog",
+    "pagination": {
+      "page": 2,
+      "limit": 10,
+      "totalItems": 95,
+      "totalPages": 10,
+      "hasNextPage": true,
+      "hasPreviousPage": true,
+      "nextPage": 3,
+      "previousPage": 1
+    }
+  }
+}
+```
+
+When no records match, the endpoint returns HTTP 200 with `data: []`, `totalPages: 0`, and null next/previous pages. A requested page beyond the results is not rewritten: the response keeps the requested page, returns an empty array, and points `previousPage` to the nearest preceding valid page. For example, page 15 with 95 total items and limit 10 has `previousPage: 10`.
+
+An empty collection still has the normal success envelope and HTTP 200:
+
+```json
+{
+  "success": true,
+  "statusCode": 200,
+  "message": {
+    "en": "Data retrieved successfully",
+    "ar": "تم استرجاع البيانات بنجاح"
+  },
+  "data": [],
+  "meta": {
+    "timestamp": "2026-12-02T10:00:00.000Z",
+    "path": "/api/v1/catalog",
+    "pagination": {
+      "page": 1,
+      "limit": 10,
+      "totalItems": 0,
+      "totalPages": 0,
+      "hasNextPage": false,
+      "hasPreviousPage": false,
+      "nextPage": null,
+      "previousPage": null
+    }
+  }
+}
+```
+
+Invalid values such as `?page=0` use the existing bilingual validation error contract with HTTP 400; they are not replaced with defaults:
+
+```json
+{
+  "success": false,
+  "statusCode": 400,
+  "errorCode": "VALIDATION_ERROR",
+  "message": {
+    "en": "Validation failed",
+    "ar": "فشل التحقق من البيانات"
+  },
+  "errors": [
+    {
+      "field": "page",
+      "code": "min",
+      "message": {
+        "en": "page must meet the minimum value requirement",
+        "ar": "يجب أن تحقق قيمة page الحد الأدنى المطلوب"
+      }
+    }
+  ],
+  "meta": {
+    "timestamp": "2026-12-02T10:00:00.000Z",
+    "path": "/api/v1/catalog"
+  }
+}
+```
+
+The shared metadata interface is `ResponseMeta` for success responses and `BaseResponseMeta` for errors. This reuses timestamp/path typing without adding pagination to or changing the existing error JSON shape.
+
+Response and pagination unit and e2e coverage is included in the Vitest suites. Run them with the project-supported commands above; Jest's `--runInBand` option is not supported by Vitest.
+
 ## Architecture and folders
 
 Each future business feature belongs in its own module under `src/modules/`. Shared technical code belongs in `src/common/`; configuration lives in `src/config/`; future persistence code and third-party clients belong in `src/database/` and `src/integrations/`. Add repositories, mappers, and other layers only when they provide value to a feature.

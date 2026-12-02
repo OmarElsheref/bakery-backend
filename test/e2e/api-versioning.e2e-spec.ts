@@ -8,6 +8,7 @@ import {
 import { Test } from '@nestjs/testing';
 import request from 'supertest';
 import { Environment } from '../../src/common/enums/environment.enum.js';
+import { SUCCESS_MESSAGES } from '../../src/common/constants/success-messages.constant.js';
 import { GLOBAL_HTTP_PROVIDERS } from '../../src/common/http.providers.js';
 import { createAppConfiguration } from '../../src/config/app.config.js';
 import { configureApi } from '../../src/config/configure-api.js';
@@ -81,21 +82,32 @@ describe('URI API versioning', () => {
   });
 
   it('applies the global prefix and default URI version', async () => {
-    await request(app.getHttpServer())
+    const response = await request(app.getHttpServer())
       .get('/api/v1/default-version')
-      .expect(200, 'default-v1');
+      .expect(200);
+    expect(response.body).toMatchObject({
+      success: true,
+      statusCode: 200,
+      message: SUCCESS_MESSAGES.DEFAULT,
+      data: 'default-v1',
+      meta: { path: '/api/v1/default-version' },
+    });
   });
 
   it('supports explicit controller-level version 1', async () => {
-    await request(app.getHttpServer())
+    const response = await request(app.getHttpServer())
       .get('/api/v1/products')
-      .expect(200, 'products-v1');
+      .expect(200);
+    expect(response.body.data).toBe('products-v1');
+    expect(response.body.statusCode).toBe(200);
   });
 
   it('supports explicit route-level version 2', async () => {
-    await request(app.getHttpServer())
+    const response = await request(app.getHttpServer())
       .get('/api/v2/categories')
-      .expect(200, 'categories-v2');
+      .expect(200);
+    expect(response.body.data).toBe('categories-v2');
+    expect(response.body.meta.path).toBe('/api/v2/categories');
   });
 
   it('returns 404 for unsupported versions', async () => {
@@ -103,9 +115,11 @@ describe('URI API versioning', () => {
   });
 
   it('serves version-neutral routes without a version segment', async () => {
-    await request(app.getHttpServer())
+    const response = await request(app.getHttpServer())
       .get('/api/status')
-      .expect(200, 'available');
+      .expect(200);
+    expect(response.body.data).toBe('available');
+    expect(response.body.meta.path).toBe('/api/status');
   });
 
   it('does not duplicate the API prefix or version segment', async () => {
