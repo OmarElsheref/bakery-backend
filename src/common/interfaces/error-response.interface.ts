@@ -1,4 +1,5 @@
 import type { LocalizedMessage } from './localized-message.interface.js';
+import type { BaseResponseMeta } from './response-meta.interface.js';
 
 export interface FieldValidationError {
   field: string;
@@ -12,8 +13,5 @@ export interface ApiErrorResponse {
   errorCode: string;
   message: LocalizedMessage;
   errors: FieldValidationError[];
-  meta: {
-    timestamp: string;
-    path: string;
-  };
+  meta: BaseResponseMeta;
 }

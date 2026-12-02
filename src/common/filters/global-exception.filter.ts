@@ -16,12 +16,13 @@ import type { ApiErrorResponse } from '../interfaces/error-response.interface.js
 import type { LocalizedMessage } from '../interfaces/localized-message.interface.js';
 import { BusinessException } from '../exceptions/business.exception.js';
 import { ValidationException } from '../exceptions/validation.exception.js';
+import { createResponseMeta } from '../utils/response-meta.util.js';
 
 @Catch()
 export class GlobalExceptionFilter implements ExceptionFilter {
   private readonly logger = new Logger(GlobalExceptionFilter.name);
 
-  constructor(private readonly adapterHost: HttpAdapterHost) { }
+  constructor(private readonly adapterHost: HttpAdapterHost) {}
 
   catch(exception: unknown, host: ArgumentsHost): void {
     if (host.getType() !== 'http') {
@@ -124,10 +125,7 @@ export class GlobalExceptionFilter implements ExceptionFilter {
         code: error.code,
         message: { en: error.message.en, ar: error.message.ar },
       })),
-      meta: {
-        timestamp: new Date().toISOString(),
-        path: getRequestPath(request),
-      },
+      meta: createResponseMeta(request),
     };
   }
 }
@@ -171,20 +169,4 @@ function mapHttpStatusToErrorCode(statusCode: number): CommonErrorCode {
 
 function isHttpErrorStatus(statusCode: number): boolean {
   return Number.isInteger(statusCode) && statusCode >= 400 && statusCode <= 599;
-}
-
-function getRequestPath(request: unknown): string {
-  if (!isRecord(request) || typeof request.url !== 'string') {
-    return '/';
-  }
-
-  try {
-    return new URL(request.url, 'http://localhost').pathname || '/';
-  } catch {
-    return '/';
-  }
-}
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value);
 }

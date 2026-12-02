@@ -32,6 +32,7 @@ import {
 import { Environment } from '../../src/common/enums/environment.enum.js';
 import { BusinessException } from '../../src/common/exceptions/business.exception.js';
 import { GLOBAL_HTTP_PROVIDERS } from '../../src/common/http.providers.js';
+import { SUCCESS_MESSAGES } from '../../src/common/constants/success-messages.constant.js';
 import { localizedValidationContext } from '../../src/common/utils/localized-message.util.js';
 import { createAppConfiguration } from '../../src/config/app.config.js';
 import { configureApi } from '../../src/config/configure-api.js';
@@ -257,12 +258,18 @@ describe('Global validation and bilingual exception handling (e2e)', () => {
 
     expect(validBodyCalls).toBe(1);
     expect(response.body).toMatchObject({
-      name: 'Chocolate cake',
-      quantity: 0,
-      featured: false,
-      state: 'draft',
-      city: 'Cairo',
-      lineQuantity: 2,
+      success: true,
+      statusCode: 201,
+      message: SUCCESS_MESSAGES.DEFAULT,
+      data: {
+        name: 'Chocolate cake',
+        quantity: 0,
+        featured: false,
+        state: 'draft',
+        city: 'Cairo',
+        lineQuantity: 2,
+      },
+      meta: { path: '/api/v1/validation-test/body' },
     });
   });
 
@@ -323,20 +330,25 @@ describe('Global validation and bilingual exception handling (e2e)', () => {
   });
 
   it('validates query and route parameter DTOs with explicit conversion', async () => {
-    await request(app.getHttpServer())
+    const queryResponse = await request(app.getHttpServer())
       .get('/api/v1/validation-test/query?page=0')
-      .expect(200, { page: 0 });
+      .expect(200);
+    expect(queryResponse.body.data).toEqual({ page: 0 });
+    expect(queryResponse.body.statusCode).toBe(200);
 
     const queryError = await request(app.getHttpServer())
       .get('/api/v1/validation-test/query?page=not-a-number')
       .expect(400);
     expectBilingualError(queryError);
 
-    await request(app.getHttpServer())
+    const paramsResponse = await request(app.getHttpServer())
       .get(
         '/api/v1/validation-test/params/123e4567-e89b-12d3-a456-426614174000',
       )
-      .expect(200, { id: '123e4567-e89b-12d3-a456-426614174000' });
+      .expect(200);
+    expect(paramsResponse.body.data).toEqual({
+      id: '123e4567-e89b-12d3-a456-426614174000',
+    });
 
     const paramError = await request(app.getHttpServer())
       .get('/api/v1/validation-test/params/not-a-uuid')
@@ -350,7 +362,7 @@ describe('Global validation and bilingual exception handling (e2e)', () => {
       .send({ ...validPayload, note: null })
       .expect(201);
 
-    expect(response.body).toMatchObject({
+    expect(response.body.data).toMatchObject({
       quantity: 0,
       featured: false,
       note: null,
