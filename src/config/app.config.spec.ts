@@ -12,6 +12,7 @@ import { appConfig } from './app.config.js';
 import type { ConfigType } from '@nestjs/config';
 import { validateEnvironment } from './env.validation.js';
 import { getEnvironmentFilePaths } from './environment-files.js';
+import { createLoggingConfiguration } from './logging.config.js';
 
 const environmentKeys = [
   'NODE_ENV',
@@ -20,6 +21,10 @@ const environmentKeys = [
   'APP_PORT',
   'API_PREFIX',
   'API_VERSION',
+  'LOG_LEVEL',
+  'LOG_PRETTY',
+  'LOG_HTTP_REQUESTS',
+  'LOG_SLOW_REQUEST_THRESHOLD_MS',
 ] as const;
 
 describe('application configuration', () => {
@@ -55,6 +60,28 @@ describe('application configuration', () => {
       port: 3000,
       apiPrefix: 'api',
       defaultApiVersion: '1',
+    });
+  });
+
+  it('maps validated logging values to the logging namespace', () => {
+    expect(
+      createLoggingConfiguration(
+        validateEnvironment({
+          NODE_ENV: Environment.Production,
+          APP_NAME: 'Bakery API',
+          LOG_LEVEL: 'warn',
+          LOG_PRETTY: 'false',
+          LOG_HTTP_REQUESTS: 'true',
+          LOG_SLOW_REQUEST_THRESHOLD_MS: '2500',
+        }),
+      ),
+    ).toEqual({
+      appName: 'Bakery API',
+      environment: Environment.Production,
+      level: 'warn',
+      pretty: false,
+      httpRequests: true,
+      slowRequestThresholdMs: 2_500,
     });
   });
 
@@ -107,7 +134,7 @@ describe('application configuration', () => {
     try {
       await writeFile(
         envFilePath,
-        'APP_NAME=File Bakery\nAPP_PORT=4567\n',
+        'APP_NAME=File Bakery\nAPP_PORT=4567\nLOG_LEVEL=error\n',
         'utf8',
       );
       const options = createAppConfigModuleOptions(Environment.Test);
@@ -127,6 +154,7 @@ describe('application configuration', () => {
 
       expect(configuration.appName).toBe('Runtime Bakery');
       expect(configuration.port).toBe(4567);
+      expect(validateEnvironment(process.env).LOG_LEVEL).toBe('error');
     } finally {
       try {
         await testingModule?.close();

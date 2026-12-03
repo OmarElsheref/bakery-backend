@@ -10,6 +10,13 @@ const validEnvironment = {
   API_VERSION: '1',
 };
 
+const developmentLogDefaults = {
+  LOG_LEVEL: 'debug',
+  LOG_PRETTY: true,
+  LOG_HTTP_REQUESTS: true,
+  LOG_SLOW_REQUEST_THRESHOLD_MS: 1_000,
+};
+
 describe('validateEnvironment', () => {
   it('validates supported environments and host formats', () => {
     for (const NODE_ENV of Object.values(Environment)) {
@@ -31,7 +38,7 @@ describe('validateEnvironment', () => {
     ).toBe('api.example.com');
   });
 
-  it('uses defaults only for missing variables', () => {
+  it('uses environment-specific defaults for application and logging values', () => {
     expect(validateEnvironment({})).toEqual({
       NODE_ENV: Environment.Development,
       APP_NAME: 'Bakery Backend',
@@ -39,6 +46,22 @@ describe('validateEnvironment', () => {
       APP_PORT: 3000,
       API_PREFIX: 'api',
       API_VERSION: '1',
+      ...developmentLogDefaults,
+    });
+
+    expect(
+      validateEnvironment({ NODE_ENV: Environment.Production }),
+    ).toMatchObject({
+      LOG_LEVEL: 'info',
+      LOG_PRETTY: false,
+      LOG_HTTP_REQUESTS: true,
+      LOG_SLOW_REQUEST_THRESHOLD_MS: 1_000,
+    });
+    expect(validateEnvironment({ NODE_ENV: Environment.Test })).toMatchObject({
+      LOG_LEVEL: 'silent',
+      LOG_PRETTY: false,
+      LOG_HTTP_REQUESTS: false,
+      LOG_SLOW_REQUEST_THRESHOLD_MS: 1_000,
     });
   });
 
@@ -67,6 +90,18 @@ describe('validateEnvironment', () => {
     ['API_VERSION', '1.5'],
     ['API_VERSION', 'v1'],
     ['API_VERSION', 'version-one'],
+    ['LOG_LEVEL', 'verbose'],
+    ['LOG_LEVEL', ''],
+    ['LOG_PRETTY', 'yes'],
+    ['LOG_PRETTY', 'TRUE'],
+    ['LOG_HTTP_REQUESTS', '1'],
+    ['LOG_HTTP_REQUESTS', ''],
+    ['LOG_SLOW_REQUEST_THRESHOLD_MS', '0'],
+    ['LOG_SLOW_REQUEST_THRESHOLD_MS', '-1'],
+    ['LOG_SLOW_REQUEST_THRESHOLD_MS', '300001'],
+    ['LOG_SLOW_REQUEST_THRESHOLD_MS', '1.5'],
+    ['LOG_SLOW_REQUEST_THRESHOLD_MS', 'not-a-number'],
+    ['LOG_SLOW_REQUEST_THRESHOLD_MS', '9007199254740992'],
   ])('rejects %s=%s', (key, value) => {
     expect(() =>
       validateEnvironment({ ...validEnvironment, [key]: value }),
@@ -80,6 +115,10 @@ describe('validateEnvironment', () => {
     'APP_PORT',
     'API_PREFIX',
     'API_VERSION',
+    'LOG_LEVEL',
+    'LOG_PRETTY',
+    'LOG_HTTP_REQUESTS',
+    'LOG_SLOW_REQUEST_THRESHOLD_MS',
   ])('rejects an explicitly empty %s', (key) => {
     expect(() =>
       validateEnvironment({ ...validEnvironment, [key]: '' }),
@@ -109,6 +148,40 @@ describe('validateEnvironment', () => {
     expect(typeof configuration.API_VERSION).toBe('string');
   });
 
+  it.each(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent'])(
+    'accepts supported log level %s',
+    (LOG_LEVEL) => {
+      expect(
+        validateEnvironment({ ...validEnvironment, LOG_LEVEL }).LOG_LEVEL,
+      ).toBe(LOG_LEVEL);
+    },
+  );
+
+  it('parses strict boolean strings and an integer threshold boundary', () => {
+    expect(
+      validateEnvironment({
+        ...validEnvironment,
+        LOG_PRETTY: 'false',
+        LOG_HTTP_REQUESTS: 'false',
+        LOG_SLOW_REQUEST_THRESHOLD_MS: '300000',
+      }),
+    ).toMatchObject({
+      LOG_PRETTY: false,
+      LOG_HTTP_REQUESTS: false,
+      LOG_SLOW_REQUEST_THRESHOLD_MS: 300_000,
+    });
+  });
+
+  it('rejects pretty logging in production', () => {
+    expect(() =>
+      validateEnvironment({
+        ...validEnvironment,
+        NODE_ENV: Environment.Production,
+        LOG_PRETTY: 'true',
+      }),
+    ).toThrow('LOG_PRETTY: must be false in production');
+  });
+
   it('ignores unrelated operating system variables', () => {
     expect(
       validateEnvironment({
@@ -123,6 +196,7 @@ describe('validateEnvironment', () => {
       APP_PORT: 3000,
       API_PREFIX: 'api',
       API_VERSION: '1',
+      ...developmentLogDefaults,
     });
   });
 

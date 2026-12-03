@@ -4,7 +4,7 @@ import {
   ExceptionFilter,
   HttpException,
   HttpStatus,
-  Logger,
+  Optional,
 } from '@nestjs/common';
 import { HttpAdapterHost } from '@nestjs/core';
 import {
@@ -17,12 +17,16 @@ import type { LocalizedMessage } from '../interfaces/localized-message.interface
 import { BusinessException } from '../exceptions/business.exception.js';
 import { ValidationException } from '../exceptions/validation.exception.js';
 import { createResponseMeta } from '../utils/response-meta.util.js';
+import { ApplicationLoggerService } from '../../infrastructure/logging/application-logger.service.js';
+import { getSafeExceptionType } from '../utils/log-redaction.util.js';
 
 @Catch()
 export class GlobalExceptionFilter implements ExceptionFilter {
-  private readonly logger = new Logger(GlobalExceptionFilter.name);
-
-  constructor(private readonly adapterHost: HttpAdapterHost) {}
+  constructor(
+    private readonly adapterHost: HttpAdapterHost,
+    @Optional()
+    private readonly applicationLogger?: ApplicationLoggerService,
+  ) { }
 
   catch(exception: unknown, host: ArgumentsHost): void {
     if (host.getType() !== 'http') {
@@ -41,7 +45,14 @@ export class GlobalExceptionFilter implements ExceptionFilter {
 
     const result = this.toErrorResponse(exception, request);
     if (result.logUnexpectedError) {
-      this.logger.error('Unhandled HTTP exception');
+      this.applicationLogger?.error(
+        {
+          event: 'http.exception.unexpected',
+          exceptionType: getSafeExceptionType(exception),
+        },
+        'Unhandled HTTP exception',
+        GlobalExceptionFilter.name,
+      );
     }
 
     adapter.reply(response, result.response, result.response.statusCode);

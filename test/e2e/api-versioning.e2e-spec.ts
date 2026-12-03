@@ -10,6 +10,10 @@ import request from 'supertest';
 import { Environment } from '../../src/common/enums/environment.enum.js';
 import { SUCCESS_MESSAGES } from '../../src/common/constants/success-messages.constant.js';
 import { GLOBAL_HTTP_PROVIDERS } from '../../src/common/http.providers.js';
+import {
+  installRequestContextMiddleware,
+  RequestContextModule,
+} from '../../src/common/request-context.module.js';
 import { createAppConfiguration } from '../../src/config/app.config.js';
 import { configureApi } from '../../src/config/configure-api.js';
 import { validateEnvironment } from '../../src/config/env.validation.js';
@@ -60,6 +64,7 @@ describe('URI API versioning', () => {
         VersionNeutralStatusController,
       ],
       providers: GLOBAL_HTTP_PROVIDERS,
+      imports: [RequestContextModule],
     }).compile();
 
     app = testingModule.createNestApplication();
@@ -74,6 +79,7 @@ describe('URI API versioning', () => {
       }),
     );
     configureApi(app, configuration);
+    installRequestContextMiddleware(app);
     await app.init();
   });
 

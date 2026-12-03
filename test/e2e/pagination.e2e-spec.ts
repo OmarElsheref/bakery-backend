@@ -3,6 +3,10 @@ import { Test } from '@nestjs/testing';
 import request from 'supertest';
 import { Environment } from '../../src/common/enums/environment.enum.js';
 import { GLOBAL_HTTP_PROVIDERS } from '../../src/common/http.providers.js';
+import {
+  installRequestContextMiddleware,
+  RequestContextModule,
+} from '../../src/common/request-context.module.js';
 import { PaginationQueryDto } from '../../src/common/dto/pagination-query.dto.js';
 import {
   createPaginatedResult,
@@ -85,6 +89,7 @@ describe('Reusable offset pagination (e2e)', () => {
     const testingModule = await Test.createTestingModule({
       controllers: [PaginationTestController],
       providers: GLOBAL_HTTP_PROVIDERS,
+      imports: [RequestContextModule],
     }).compile();
 
     app = testingModule.createNestApplication();
@@ -101,6 +106,7 @@ describe('Reusable offset pagination (e2e)', () => {
         }),
       ),
     );
+    installRequestContextMiddleware(app);
     await app.init();
   });
 

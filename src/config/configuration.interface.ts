@@ -8,3 +8,12 @@ export interface AppConfiguration {
   apiPrefix: string;
   defaultApiVersion: string;
 }
+
+export interface LoggingConfiguration {
+  appName: string;
+  environment: Environment;
+  level: import('./env.validation.js').SupportedLogLevel;
+  pretty: boolean;
+  httpRequests: boolean;
+  slowRequestThresholdMs: number;
+}

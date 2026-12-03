@@ -23,6 +23,7 @@ import type { ApiSuccessResponse } from '../interfaces/api-response.interface.js
 import type { LocalizedMessage } from '../interfaces/localized-message.interface.js';
 import { createResponseMeta } from '../utils/response-meta.util.js';
 import { isPaginatedResult } from '../utils/pagination.util.js';
+import { markRequestAsStreaming } from '../utils/request-path.util.js';
 import {
   cloneLocalizedMessage,
   isLocalizedMessage,
@@ -36,7 +37,7 @@ export class GlobalResponseInterceptor implements NestInterceptor<
   constructor(
     private readonly reflector: Reflector,
     private readonly adapterHost: HttpAdapterHost,
-  ) {}
+  ) { }
 
   intercept(
     context: ExecutionContext,
@@ -62,7 +63,7 @@ export class GlobalResponseInterceptor implements NestInterceptor<
       map((payload: unknown) => {
         if (
           adapter.isHeadersSent(response) ||
-          this.shouldSkipPayload(payload)
+          this.shouldSkipPayload(payload, request)
         ) {
           return payload;
         }
@@ -106,8 +107,13 @@ export class GlobalResponseInterceptor implements NestInterceptor<
       return true;
     }
 
+    const isSse = Reflect.getMetadata(SSE_METADATA, handler) === true;
+    if (isSse) {
+      markRequestAsStreaming(request);
+    }
+
     if (
-      Reflect.getMetadata(SSE_METADATA, handler) === true ||
+      isSse ||
       Reflect.getMetadata(REDIRECT_METADATA, handler) !== undefined ||
       Reflect.getMetadata(RENDER_METADATA, handler) !== undefined
     ) {
@@ -169,7 +175,11 @@ export class GlobalResponseInterceptor implements NestInterceptor<
     return '';
   }
 
-  private shouldSkipPayload(payload: unknown): boolean {
+  private shouldSkipPayload(payload: unknown, request: unknown): boolean {
+    if (payload instanceof StreamableFile || payload instanceof Readable) {
+      markRequestAsStreaming(request);
+    }
+
     return (
       payload instanceof StreamableFile ||
       payload instanceof Readable ||

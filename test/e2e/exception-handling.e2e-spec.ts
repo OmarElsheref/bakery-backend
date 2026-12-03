@@ -32,6 +32,10 @@ import {
 import { Environment } from '../../src/common/enums/environment.enum.js';
 import { BusinessException } from '../../src/common/exceptions/business.exception.js';
 import { GLOBAL_HTTP_PROVIDERS } from '../../src/common/http.providers.js';
+import {
+  installRequestContextMiddleware,
+  RequestContextModule,
+} from '../../src/common/request-context.module.js';
 import { SUCCESS_MESSAGES } from '../../src/common/constants/success-messages.constant.js';
 import { localizedValidationContext } from '../../src/common/utils/localized-message.util.js';
 import { createAppConfiguration } from '../../src/config/app.config.js';
@@ -206,6 +210,9 @@ function expectBilingualError(response: {
   }
 
   expect(isRecord(body.meta)).toBe(true);
+  if (isRecord(body.meta)) {
+    expect(typeof body.meta.requestId).toBe('string');
+  }
   return body;
 }
 
@@ -216,6 +223,7 @@ describe('Global validation and bilingual exception handling (e2e)', () => {
     const testingModule = await Test.createTestingModule({
       controllers: [ValidationTestController],
       providers: GLOBAL_HTTP_PROVIDERS,
+      imports: [RequestContextModule],
     }).compile();
 
     app = testingModule.createNestApplication();
@@ -230,6 +238,7 @@ describe('Global validation and bilingual exception handling (e2e)', () => {
       }),
     );
     configureApi(app, configuration);
+    installRequestContextMiddleware(app);
     await app.init();
   });
 
@@ -440,7 +449,13 @@ describe('Global validation and bilingual exception handling (e2e)', () => {
       .set('Content-Type', 'application/json')
       .send('{"name":')
       .expect(400);
-    expectBilingualError(malformedResponse);
+    const malformedBody = expectBilingualError(malformedResponse);
+    if (!isRecord(malformedBody.meta)) {
+      throw new Error('Expected validation response metadata.');
+    }
+    expect(malformedBody.meta.requestId).toBe(
+      malformedResponse.headers['x-request-id'],
+    );
   });
 
   it.each(['en', 'ar', undefined])(
