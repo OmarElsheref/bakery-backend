@@ -4,7 +4,6 @@ import {
   ForbiddenException,
   HttpException,
   HttpStatus,
-  Logger,
   NotFoundException,
   ServiceUnavailableException,
   UnauthorizedException,
@@ -31,7 +30,10 @@ function buildFilter(
   vi.spyOn(adapter, 'isHeadersSent').mockReturnValue(headersSent);
 
   const executionHost = new ExecutionContextHost([
-    { url: requestUrl },
+    {
+      url: requestUrl,
+      requestId: '123e4567-e89b-42d3-a456-426614174000',
+    },
     { headersSent },
   ]);
   executionHost.setType('http');
@@ -45,14 +47,6 @@ function buildFilter(
 }
 
 describe('GlobalExceptionFilter', () => {
-  beforeEach(() => {
-    vi.spyOn(Logger.prototype, 'error').mockImplementation(() => undefined);
-  });
-
-  afterEach(() => {
-    vi.restoreAllMocks();
-  });
-
   it('standardizes validation exceptions and preserves bilingual field errors', () => {
     const { filter, executionHost, reply } = buildFilter();
     const exception = new ValidationException([
@@ -78,7 +72,10 @@ describe('GlobalExceptionFilter', () => {
           message: { en: 'Name is required', ar: 'الاسم مطلوب' },
         },
       ],
-      meta: { path: '/api/v1/products' },
+      meta: {
+        path: '/api/v1/products',
+        requestId: '123e4567-e89b-42d3-a456-426614174000',
+      },
     });
   });
 
@@ -194,7 +191,10 @@ describe('GlobalExceptionFilter', () => {
         errorCode,
         message: ERROR_MESSAGES[errorCode],
         errors: [],
-        meta: { path: '/native' },
+        meta: {
+          path: '/native',
+          requestId: '123e4567-e89b-42d3-a456-426614174000',
+        },
       });
       expect(JSON.stringify(body)).not.toContain('private');
       expect(JSON.stringify(body)).not.toContain('trusted?');
@@ -221,7 +221,10 @@ describe('GlobalExceptionFilter', () => {
         errorCode: ERROR_CODES.INTERNAL_SERVER_ERROR,
         message: ERROR_MESSAGES.INTERNAL_SERVER_ERROR,
         errors: [],
-        meta: { path: '/unexpected' },
+        meta: {
+          path: '/unexpected',
+          requestId: '123e4567-e89b-42d3-a456-426614174000',
+        },
       });
       expect(JSON.stringify(body)).not.toMatch(
         /password-secret|refresh_token|api_key|internal\/server/u,

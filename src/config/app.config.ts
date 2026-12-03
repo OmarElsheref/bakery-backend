@@ -2,6 +2,7 @@ import { registerAs, type ConfigModuleOptions } from '@nestjs/config';
 import { Environment } from '../common/enums/environment.enum.js';
 import type { AppConfiguration } from './configuration.interface.js';
 import { getEnvironmentFilePaths } from './environment-files.js';
+import { loggingConfig } from './logging.config.js';
 import {
   validateEnvironment,
   type ValidatedEnvironment,
@@ -34,6 +35,6 @@ export function createAppConfigModuleOptions(
     ignoreEnvFile: environment === Environment.Production,
     override: false,
     skipProcessEnv: true,
-    load: [appConfig],
+    load: [appConfig, loggingConfig],
   };
 }

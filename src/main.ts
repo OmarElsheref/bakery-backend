@@ -1,11 +1,18 @@
 import { NestFactory } from '@nestjs/core';
 import { ConfigService, type ConfigType } from '@nestjs/config';
+import { Logger as NestPinoLogger } from 'nestjs-pino';
 import { AppModule } from './app.module.js';
+import { installRequestContextMiddleware } from './common/request-context.module.js';
 import { appConfig } from './config/app.config.js';
 import { configureApi } from './config/configure-api.js';
 
 async function bootstrap(): Promise<void> {
-  const app = await NestFactory.create(AppModule, { abortOnError: false });
+  const app = await NestFactory.create(AppModule, {
+    abortOnError: false,
+    bufferLogs: true,
+  });
+  app.useLogger(app.get(NestPinoLogger));
+  installRequestContextMiddleware(app);
   const config = app
     .get(ConfigService)
     .getOrThrow<ConfigType<typeof appConfig>>('app');

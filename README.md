@@ -24,7 +24,7 @@ The NestJS CLI template uses Vitest. Tests are isolated from a developer's local
 
 ## Environment configuration
 
-`ConfigModule` is global and caches environment lookups. Values are validated at startup with `class-validator` and `class-transformer`; invalid values stop bootstrap with an error naming the setting and rule, without echoing its value. Only the six application settings below are validated. Unrelated operating system variables are ignored by the validator.
+`ConfigModule` is global and caches environment lookups. Values are validated at startup with `class-validator` and `class-transformer`; invalid values stop bootstrap with an error naming the setting and rule, without echoing its value. Application and logging settings below are validated. Unrelated operating system variables are ignored by the validator.
 
 | Variable | Default | Validation |
 | --- | --- | --- |
@@ -34,8 +34,12 @@ The NestJS CLI template uses Vitest. Tests are isolated from a developer's local
 | `APP_PORT` | `3000` | Integer from 1 through 65535; exposed to the app as a number |
 | `API_PREFIX` | `api` | One URL path segment; no slash, whitespace, query, or fragment |
 | `API_VERSION` | `1` | Positive integer string, without a `v` prefix |
+| `LOG_LEVEL` | `debug` in development, `info` in production, `silent` in tests | One of `fatal`, `error`, `warn`, `info`, `debug`, `trace`, or `silent` |
+| `LOG_PRETTY` | `true` in development, `false` otherwise | Strict `true` or `false`; pretty output is rejected in production |
+| `LOG_HTTP_REQUESTS` | `true` except in tests, where it is `false` | Strict `true` or `false`; disables completion logs only, not request IDs |
+| `LOG_SLOW_REQUEST_THRESHOLD_MS` | `1000` | Integer from 1 through 300000 milliseconds (five minutes) |
 
-Defaults apply only when a variable is absent. An explicitly empty or malformed value is rejected. For example, `APP_PORT=65535` and `API_VERSION=2` are valid; `APP_PORT=0`, `API_PREFIX=/api`, and `API_VERSION=v1` are invalid.
+Defaults apply only when a variable is absent. An explicitly empty or malformed value is rejected. Boolean values accept only the exact strings `true` and `false`; values such as `TRUE`, `yes`, and `1` are invalid. For example, `APP_PORT=65535`, `API_VERSION=2`, and `LOG_SLOW_REQUEST_THRESHOLD_MS=2500` are valid; `APP_PORT=0`, `API_PREFIX=/api`, `API_VERSION=v1`, and a threshold above `300000` are invalid.
 
 ### Environment file loading and precedence
 
@@ -48,6 +52,94 @@ The runtime `NODE_ENV` selects the local file profile; if it is absent, the deve
 Runtime-injected variables take precedence over values in all files. Production should receive settings from the process environment or deployment platform and does not require a local `.env` file. Set `NODE_ENV=production` in the runtime to disable file loading.
 
 For local development, copy `.env.example` to `.env` and edit the non-secret application settings. The example file contains no credentials. Tests use isolated configuration inputs and temporary files rather than the developer's `.env`.
+
+## Structured logging and request tracking
+
+The backend uses `nestjs-pino`, `pino`, and `pino-http`. `pino-pretty` is a development dependency used only when `LOG_PRETTY=true`. The validated `logging` configuration namespace supplies the logger level, output mode, HTTP completion toggle, and slow-request threshold. Production logs are newline-delimited JSON; development logs use one-line readable output by default; tests are silent by default.
+
+Every structured record includes an ISO-8601 UTC `timestamp`, the configured `service` name, the `environment`, a Nest/application `context`, a stable `event`, and a static human-readable `message`. Application code should use `ApplicationLoggerService` and a stable event name rather than `console.log` or free-form request data:
+
+```typescript
+this.logger.info(
+  { event: 'catalog.product.retrieved', productId },
+  'Catalog product retrieved',
+  CatalogService.name,
+);
+```
+
+Do not put passwords, tokens, card data, request bodies, or exception messages in event metadata or messages. Metadata is copied into a bounded safe object; sensitive field names such as `password`, `token`, `authorization`, `cookie`, `apiKey`, `secret`, `otp`, `pin`, `cardNumber`, `cvv`, and connection-string fields are redacted recursively. Request-shaped keys such as `body`, `headers`, `query`, `params`, `request`, `url`, `ip`, and `userAgent` are omitted. The sanitizer handles arrays and circular objects, inspects own data properties without executing getters, and caps nesting at 8 levels, collections at 100 entries, and strings at 2048 characters. Pino also has a second redaction layer for known fields and request body/header locations. Redaction is defense in depth; it cannot recognize a secret placed under an unrelated key or inside arbitrary prose, so callers must keep log messages static and metadata intentional.
+
+### Request IDs and asynchronous context
+
+`RequestContextMiddleware` runs before Nest's body parser and Pino's HTTP middleware. It creates a cryptographically random UUID with `crypto.randomUUID()` for every HTTP request and ignores any client-supplied `X-Request-ID` or `requestId`. The server-generated ID is placed in the `X-Request-ID` response header and is included in both standardized success and bilingual error metadata. `meta.path` remains query-free, so a URL such as `/api/v1/products?access_token=secret` is returned as `/api/v1/products`.
+
+`RequestContextService` stores the ID, uppercase method, bounded pathname, and monotonic start time in `AsyncLocalStorage`. Its context follows asynchronous work and remains isolated when requests overlap. Inject it into services to read the current ID without passing Express request objects through business layers. A controller can also obtain the ID with `@RequestId()`:
+
+```typescript
+@Get(':id')
+findOne() {
+  this.logger.info(
+    { event: 'catalog.product.lookup' },
+    'Catalog product lookup started',
+    CatalogController.name,
+  );
+  return this.catalogService.findOne();
+}
+```
+
+Use the decorator when handler code needs to inspect or return the ID directly:
+
+```typescript
+@Get('request-id')
+getRequestId(@RequestId() requestId: string) {
+  return { requestId };
+}
+```
+
+`nestjs-pino` binds the middleware's server ID to its request-scoped logger, so `ApplicationLoggerService` log records inherit that ID through Pino's asynchronous context. The wrapper discards caller-provided `requestId` fields; the request ID appears once and cannot be replaced by metadata. `@RequestId()` is intended for HTTP handlers; outside a tracked HTTP request it returns `undefined`.
+
+### One HTTP completion event
+
+`pino-http` supplies Pino's HTTP request context, but its automatic request/response completion logger is disabled. `RequestContextMiddleware` owns the single completion record and listens to both response `finish` and `close`; it removes the other listener after the first event so one request cannot generate duplicate completion records. It measures duration with `performance.now()`, which is monotonic and unaffected by wall-clock changes.
+
+Completion records contain only the request ID, method, bounded query-free path, status code, duration in milliseconds, outcome, slow flag, and stream flag. Matched route templates are preferred where Express provides a concrete route; generic catch-all routes fall back to the request pathname. Query values, headers, bodies, IP addresses, and user-agent strings are not included. Pino request/response/error serializers are also allowlisted and do not serialize raw Express objects or exception messages.
+
+| Completion condition | Level |
+| --- | --- |
+| HTTP 2xx or 3xx | `info` |
+| HTTP 4xx | `warn` |
+| HTTP 5xx | `error` |
+| Successful request at or above `LOG_SLOW_REQUEST_THRESHOLD_MS` | `warn` |
+| Connection closes before the response finishes | `warn`, event `http.request.aborted` |
+| Long-lived stream finishes | Status-based level, event `http.stream.completed`; never marked slow |
+
+The slow threshold is inclusive: a request exactly at the threshold is slow. `LOG_HTTP_REQUESTS=false` turns off HTTP completion events, but request IDs, response headers, response metadata, and asynchronous request context remain enabled. A disabled completion logger does not attach response listeners.
+
+Unexpected exceptions are logged as `http.exception.unexpected` with the safe exception type only. The global filter does not log the original exception message, stack, request data, or thrown object, and it keeps the public bilingual error response generic.
+
+Example structured log record:
+
+```json
+{
+  "level": "info",
+  "timestamp": "2026-12-02T10:00:00.000Z",
+  "service": "Bakery Backend",
+  "environment": "production",
+  "context": "HttpRequest",
+  "event": "http.request.completed",
+  "requestId": "123e4567-e89b-42d3-a456-426614174000",
+  "method": "GET",
+  "path": "/api/v1/products/:id",
+  "statusCode": 200,
+  "durationMs": 12.5,
+  "outcome": "completed",
+  "slow": false,
+  "stream": false,
+  "message": "HTTP request completed"
+}
+```
+
+Search logs by the `X-Request-ID` response header or `meta.requestId` to follow a request across application log records. `LOG_LEVEL=silent` suppresses logger output without disabling request tracking.
 
 ## API prefix and versioning
 
@@ -121,11 +213,11 @@ interface ApiErrorResponse {
     code: string;
     message: LocalizedMessage;
   }>;
-  meta: { timestamp: string; path: string };
+  meta: { timestamp: string; path: string; requestId: string };
 }
 ```
 
-`statusCode` matches the HTTP response status. `timestamp` is generated as an ISO-8601 UTC value. `path` contains the pathname only; query parameters are removed. `errors` is always an array, including for errors that do not concern a DTO field.
+`statusCode` matches the HTTP response status. `timestamp` is generated as an ISO-8601 UTC value. `path` contains the pathname only; query parameters are removed. `requestId` is generated by the server and also returned in the `X-Request-ID` header. `errors` is always an array, including for errors that do not concern a DTO field.
 
 ### Common error codes
 
@@ -190,7 +282,7 @@ Validation failure:
       }
     }
   ],
-  "meta": { "timestamp": "2026-12-01T10:00:00.000Z", "path": "/api/v1/orders" }
+  "meta": { "timestamp": "2026-12-01T10:00:00.000Z", "path": "/api/v1/orders", "requestId": "123e4567-e89b-42d3-a456-426614174000" }
 }
 ```
 
@@ -206,7 +298,7 @@ Business conflict:
     "ar": "الكمية المطلوبة تتجاوز المخزون المتاح"
   },
   "errors": [],
-  "meta": { "timestamp": "2026-12-01T10:00:00.000Z", "path": "/api/v1/orders" }
+  "meta": { "timestamp": "2026-12-01T10:00:00.000Z", "path": "/api/v1/orders", "requestId": "123e4567-e89b-42d3-a456-426614174000" }
 }
 ```
 
@@ -222,7 +314,7 @@ Not found and unexpected server error:
     "ar": "لم يتم العثور على المورد المطلوب"
   },
   "errors": [],
-  "meta": { "timestamp": "2026-12-01T10:00:00.000Z", "path": "/api/v1/missing" }
+  "meta": { "timestamp": "2026-12-01T10:00:00.000Z", "path": "/api/v1/missing", "requestId": "123e4567-e89b-42d3-a456-426614174000" }
 }
 ```
 
@@ -236,13 +328,13 @@ Not found and unexpected server error:
     "ar": "حدث خطأ غير متوقع"
   },
   "errors": [],
-  "meta": { "timestamp": "2026-12-01T10:00:00.000Z", "path": "/api/v1/request" }
+  "meta": { "timestamp": "2026-12-01T10:00:00.000Z", "path": "/api/v1/request", "requestId": "123e4567-e89b-42d3-a456-426614174000" }
 }
 ```
 
 ### Security and fallback behavior
 
-The exception filter ignores raw native exception response strings and objects, never sends stack traces, and returns generic text for unknown exceptions in every environment. Validation formatting uses constraint names and approved bilingual metadata, not the raw rejected value, target object, or validator message. Query strings are excluded from the response path. A malformed localized message falls back to a standard dictionary entry, and an unsupported validation constraint uses the generic bilingual fallback. Minimal internal reporting logs a static message for unexpected HTTP exceptions without request data or credentials.
+The exception filter ignores raw native exception response strings and objects, never sends stack traces, and returns generic text for unknown exceptions in every environment. Validation formatting uses constraint names and approved bilingual metadata, not the raw rejected value, target object, or validator message. Query strings are excluded from the response path. A malformed localized message falls back to a standard dictionary entry, and an unsupported validation constraint uses the generic bilingual fallback. Unexpected HTTP exceptions produce a safe structured log event containing the server request ID and exception type, without the exception message or stack.
 
 ### Testing
 
@@ -253,7 +345,7 @@ npm run test -- --maxWorkers=1 --no-file-parallelism
 npm run test:e2e -- --maxWorkers=1 --no-file-parallelism
 ```
 
-Vitest does not support Jest's `--runInBand` option. The suites cover DTO transformation, rejected unknown fields, nested paths, bilingual dictionary and fallback behavior, custom exceptions, HTTP status mapping, malformed JSON, unknown routes, safe 500 responses, query-string removal, and API prefix/version regressions.
+Vitest does not support Jest's `--runInBand` option. The suites cover DTO transformation, rejected unknown fields, nested paths, bilingual dictionary and fallback behavior, custom exceptions, HTTP status mapping, malformed JSON, unknown routes, safe 500 responses, query-string removal, API prefix/version regressions, asynchronous request-context isolation, log redaction, and one completion event per HTTP request.
 
 ## Global bilingual success responses
 
@@ -273,6 +365,7 @@ interface ApiSuccessResponse<T> {
 interface ResponseMeta {
   timestamp: string;
   path: string;
+  requestId: string;
   pagination?: PaginationMeta;
 }
 ```
@@ -316,7 +409,8 @@ Example success response:
   "data": { "id": 42 },
   "meta": {
     "timestamp": "2026-12-02T10:00:00.000Z",
-    "path": "/api/v1/catalog/42"
+    "path": "/api/v1/catalog/42",
+    "requestId": "123e4567-e89b-42d3-a456-426614174000"
   }
 }
 ```
@@ -381,6 +475,7 @@ Pagination metadata is placed under `meta.pagination`, not under `data`:
   "meta": {
     "timestamp": "2026-12-02T10:00:00.000Z",
     "path": "/api/v1/catalog",
+    "requestId": "123e4567-e89b-42d3-a456-426614174000",
     "pagination": {
       "page": 2,
       "limit": 10,
@@ -411,6 +506,7 @@ An empty collection still has the normal success envelope and HTTP 200:
   "meta": {
     "timestamp": "2026-12-02T10:00:00.000Z",
     "path": "/api/v1/catalog",
+    "requestId": "123e4567-e89b-42d3-a456-426614174000",
     "pagination": {
       "page": 1,
       "limit": 10,
@@ -448,12 +544,13 @@ Invalid values such as `?page=0` use the existing bilingual validation error con
   ],
   "meta": {
     "timestamp": "2026-12-02T10:00:00.000Z",
-    "path": "/api/v1/catalog"
+    "path": "/api/v1/catalog",
+    "requestId": "123e4567-e89b-42d3-a456-426614174000"
   }
 }
 ```
 
-The shared metadata interface is `ResponseMeta` for success responses and `BaseResponseMeta` for errors. This reuses timestamp/path typing without adding pagination to or changing the existing error JSON shape.
+The shared metadata interface is `ResponseMeta` for success responses and `BaseResponseMeta` for errors. Both use the same timestamp, path, and request ID fields; only success metadata can include pagination.
 
 Response and pagination unit and e2e coverage is included in the Vitest suites. Run them with the project-supported commands above; Jest's `--runInBand` option is not supported by Vitest.
 
@@ -465,6 +562,7 @@ Each future business feature belongs in its own module under `src/modules/`. Sha
 | --- | --- |
 | `src/common/` | Shared constants, decorators, enums, exceptions, filters, guards, interceptors, interfaces, middleware, pipes, types, and utilities |
 | `src/config/` | Environment validation, typed application configuration, and API bootstrap configuration |
+| `src/infrastructure/logging/` | Pino setup, safe application logger, and the one HTTP completion event |
 | `src/database/` | Reserved for future database connection and service code |
 | `src/integrations/` | Reserved for third-party integrations |
 | `src/modules/` | Independent business feature modules |

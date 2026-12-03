@@ -23,6 +23,10 @@ import { ResponseMessage } from '../../src/common/decorators/response-message.de
 import { SkipTransform } from '../../src/common/decorators/skip-transform.decorator.js';
 import { SUCCESS_MESSAGES } from '../../src/common/constants/success-messages.constant.js';
 import { GLOBAL_HTTP_PROVIDERS } from '../../src/common/http.providers.js';
+import {
+  installRequestContextMiddleware,
+  RequestContextModule,
+} from '../../src/common/request-context.module.js';
 import { createAppConfiguration } from '../../src/config/app.config.js';
 import { configureApi } from '../../src/config/configure-api.js';
 import { validateEnvironment } from '../../src/config/env.validation.js';
@@ -194,6 +198,7 @@ describe('Global bilingual response formatting (e2e)', () => {
         ControllerMessageTestController,
       ],
       providers: GLOBAL_HTTP_PROVIDERS,
+      imports: [RequestContextModule],
     }).compile();
 
     app = testingModule.createNestApplication();
@@ -210,6 +215,7 @@ describe('Global bilingual response formatting (e2e)', () => {
         }),
       ),
     );
+    installRequestContextMiddleware(app);
     await app.init();
   });
 

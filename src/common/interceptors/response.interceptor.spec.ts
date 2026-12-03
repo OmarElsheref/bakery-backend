@@ -82,6 +82,7 @@ function createInterceptorContext(options: InterceptorContextOptions = {}) {
   const request = {
     method: options.method ?? 'GET',
     url: options.url ?? '/api/v1/example?token=secret',
+    requestId: '123e4567-e89b-42d3-a456-426614174000',
   };
   const response = {
     statusCode: options.statusCode ?? 200,
@@ -128,7 +129,8 @@ function isSuccessResponse(
     Object.hasOwn(value, 'data') &&
     isRecord(value.meta) &&
     typeof value.meta.timestamp === 'string' &&
-    typeof value.meta.path === 'string'
+    typeof value.meta.path === 'string' &&
+    typeof value.meta.requestId === 'string'
   );
 }
 
@@ -151,7 +153,10 @@ describe('GlobalResponseInterceptor', () => {
       statusCode: 200,
       message: SUCCESS_MESSAGES.DEFAULT,
       data: payload,
-      meta: { path: '/api/v1/example' },
+      meta: {
+        path: '/api/v1/example',
+        requestId: '123e4567-e89b-42d3-a456-426614174000',
+      },
     });
     expect(result.data).toBe(payload);
     expect(result.meta.timestamp).toMatch(/^\d{4}-\d{2}-\d{2}T.*Z$/u);
