@@ -7,6 +7,7 @@ import {
 import { type ConfigType } from '@nestjs/config';
 import type { NextFunction, Request, Response } from 'express';
 import { performance } from 'node:perf_hooks';
+import { PinoLogger } from 'nestjs-pino';
 import { loggingConfig } from '../../config/logging.config.js';
 import type { RequestCompletionLogger } from '../interfaces/request-completion.interface.js';
 import type { RequestContext } from '../interfaces/request-context.interface.js';
@@ -42,6 +43,9 @@ export class RequestContextMiddleware implements NestMiddleware {
     private readonly logging?: ConfigType<typeof loggingConfig>,
     @Inject(MONOTONIC_CLOCK)
     private readonly clock: MonotonicClock = systemClock,
+    @Optional()
+    @Inject(PinoLogger)
+    private readonly requestLogger?: PinoLogger,
   ) { }
 
   use(request: Request, response: Response, next: NextFunction): void {
@@ -63,7 +67,16 @@ export class RequestContextMiddleware implements NestMiddleware {
       this.attachCompletionLogging(request, response, context);
     }
 
-    this.requestContext.run(context, next);
+    this.requestContext.run(context, () => {
+      if (this.requestLogger === undefined) {
+        next();
+        return;
+      }
+
+      this.requestLogger.runInContext(() => next(), {
+        bindings: { requestId },
+      });
+    });
   }
 
   private attachCompletionLogging(

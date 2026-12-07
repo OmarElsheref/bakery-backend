@@ -8,6 +8,7 @@ const validEnvironment = {
   APP_PORT: '3000',
   API_PREFIX: 'api',
   API_VERSION: '1',
+  CORS_ALLOWED_ORIGINS: 'https://bakery.example.com',
 };
 
 const developmentLogDefaults = {
@@ -15,6 +16,25 @@ const developmentLogDefaults = {
   LOG_PRETTY: true,
   LOG_HTTP_REQUESTS: true,
   LOG_SLOW_REQUEST_THRESHOLD_MS: 1_000,
+};
+
+const developmentSecurityDefaults = {
+  SECURITY_HELMET_ENABLED: true,
+  CORS_ENABLED: true,
+  CORS_ALLOWED_ORIGINS: ['http://localhost:4200'],
+  CORS_CREDENTIALS: false,
+  CORS_MAX_AGE_SECONDS: 600,
+  RATE_LIMIT_ENABLED: true,
+  RATE_LIMIT_SHORT_TTL_MS: 1_000,
+  RATE_LIMIT_SHORT_MAX: 10,
+  RATE_LIMIT_MEDIUM_TTL_MS: 60_000,
+  RATE_LIMIT_MEDIUM_MAX: 60,
+  RATE_LIMIT_LONG_TTL_MS: 3_600_000,
+  RATE_LIMIT_LONG_MAX: 1_000,
+  REQUEST_JSON_LIMIT_BYTES: 1_048_576,
+  REQUEST_URLENCODED_LIMIT_BYTES: 102_400,
+  REQUEST_URLENCODED_PARAMETER_LIMIT: 100,
+  TRUST_PROXY: false,
 };
 
 describe('validateEnvironment', () => {
@@ -47,10 +67,14 @@ describe('validateEnvironment', () => {
       API_PREFIX: 'api',
       API_VERSION: '1',
       ...developmentLogDefaults,
+      ...developmentSecurityDefaults,
     });
 
     expect(
-      validateEnvironment({ NODE_ENV: Environment.Production }),
+      validateEnvironment({
+        NODE_ENV: Environment.Production,
+        CORS_ENABLED: 'false',
+      }),
     ).toMatchObject({
       LOG_LEVEL: 'info',
       LOG_PRETTY: false,
@@ -186,6 +210,7 @@ describe('validateEnvironment', () => {
     expect(
       validateEnvironment({
         ...validEnvironment,
+        CORS_ALLOWED_ORIGINS: undefined,
         PATH: 'C:\\tools',
         COMSPEC: 'cmd.exe',
       }),
@@ -197,6 +222,7 @@ describe('validateEnvironment', () => {
       API_PREFIX: 'api',
       API_VERSION: '1',
       ...developmentLogDefaults,
+      ...developmentSecurityDefaults,
     });
   });
 

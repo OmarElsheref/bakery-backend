@@ -18,6 +18,10 @@ export const ERROR_MESSAGES = {
     en: 'You do not have permission to perform this action',
     ar: 'ليست لديك صلاحية لتنفيذ هذا الإجراء',
   },
+  [ERROR_CODES.CORS_ORIGIN_NOT_ALLOWED]: {
+    en: 'The request origin is not allowed',
+    ar: 'مصدر الطلب غير مسموح به',
+  },
   [ERROR_CODES.NOT_FOUND]: {
     en: 'The requested resource was not found',
     ar: 'لم يتم العثور على المورد المطلوب',

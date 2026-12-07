@@ -554,6 +554,76 @@ The shared metadata interface is `ResponseMeta` for success responses and `BaseR
 
 Response and pagination unit and e2e coverage is included in the Vitest suites. Run them with the project-supported commands above; Jest's `--runInBand` option is not supported by Vitest.
 
+## Global HTTP security (Part 2.5)
+
+The Express adapter is retained. `main.ts` disables Nest's automatic body parser so the application can install its explicitly sized parsers. Security configuration is validated with the existing environment validator, exposed through the typed `security` namespace, and applied once during bootstrap.
+
+### Security environment variables
+
+Defaults apply only when a setting is missing. Booleans accept only the literal strings `true` and `false`; numeric settings must be safe base-10 integers. Empty values and invalid values stop startup. The upper bounds below prevent accidental unbounded configuration.
+
+| Variable | Default | Bounds / behavior |
+| --- | --- | --- |
+| `SECURITY_HELMET_ENABLED` | `true` | Must stay `true` in production |
+| `CORS_ENABLED` | `true` | May be set to `false` when browser cross-origin access is not needed |
+| `CORS_ALLOWED_ORIGINS` | `http://localhost:4200` in development/test; empty in production | Required when CORS is enabled; production origins must use HTTPS |
+| `CORS_CREDENTIALS` | `false` | Explicit boolean; wildcard origins are not supported |
+| `CORS_MAX_AGE_SECONDS` | `600` | Integer from 0 through 86400 |
+| `RATE_LIMIT_ENABLED` | `true` except in tests, where it is `false` | Must stay `true` in production |
+| `RATE_LIMIT_SHORT_TTL_MS` / `RATE_LIMIT_SHORT_MAX` | `1000` / `10` | TTL 1–604800000 ms; count 1–1000000 |
+| `RATE_LIMIT_MEDIUM_TTL_MS` / `RATE_LIMIT_MEDIUM_MAX` | `60000` / `60` | Same TTL and count bounds |
+| `RATE_LIMIT_LONG_TTL_MS` / `RATE_LIMIT_LONG_MAX` | `3600000` / `1000` | Same TTL and count bounds |
+| `REQUEST_JSON_LIMIT_BYTES` | `1048576` | 1–10485760 bytes |
+| `REQUEST_URLENCODED_LIMIT_BYTES` | `102400` | 1–1048576 bytes |
+| `REQUEST_URLENCODED_PARAMETER_LIMIT` | `100` | 1–1000 fields |
+| `TRUST_PROXY` | `false` | `false` or a comma-separated list of explicit IPs/CIDRs; at most 64 entries; wildcard and `/0` are rejected |
+
+The `.env.example` origins are for local development. A production deployment must either set explicit HTTPS origins, or set `CORS_ENABLED=false` if it does not need cross-origin browser requests. The validator never silently enables localhost in production. Test environments disable throttling by default to keep unrelated tests deterministic; security E2E tests turn it on explicitly.
+
+### Middleware order and request IDs
+
+Bootstrap creates a `NestExpressApplication` with `bodyParser: false`, applies Express settings, then installs the request-context middleware, Helmet, the CORS rejection precheck, native Nest/Express CORS, bounded JSON and URL-encoded parsers, and the parser error handler before Nest routes. The security setup is called once. Request context runs first so CORS and parser failures still receive a server-generated `X-Request-ID`, the standard bilingual error envelope, and a request-scoped security log. Parser and early middleware errors do not pass through Nest's exception filter, so the Express error handler maps them to the same public contract directly.
+
+Express uses the `simple` query parser. Nested query syntax is not expanded into nested objects. Repeated query keys become arrays; DTO validation rejects these for scalar properties, while explicitly declared and validated array properties continue to work. The existing global validation pipe still rejects unknown fields. URL-encoded bodies use `extended: false`, a byte limit, and a parameter-count limit. Compressed request bodies are rejected (`inflate: false`) rather than decompressed before those limits are applied. These controls reduce parser ambiguity and resource use; they do not replace DTO validation.
+
+### Helmet headers
+
+Helmet runs before routes and adds its standard protections, including `X-Content-Type-Options: nosniff`. The setup explicitly disables `X-Powered-By`, denies framing, uses `Referrer-Policy: no-referrer`, sets `Cross-Origin-Resource-Policy: same-origin`, and configures a restrictive API-oriented Content Security Policy (`default-src 'self'`, no plugins, no framing, and same-origin form actions). Helmet remains configurable for non-production development, but production validation requires it enabled.
+
+HSTS is disabled outside production, so ordinary local HTTP development is not forced to HTTPS. In production the app emits HSTS for 180 days (`max-age=15552000`) without `includeSubDomains` or `preload`. Production must be served over HTTPS. When TLS terminates at a reverse proxy, configure TLS and forwarded headers there, and set `TRUST_PROXY` only to the actual proxy IP/CIDR ranges. HSTS does not configure TLS and should not be enabled casually before deployment domains are ready.
+
+### CORS policy
+
+CORS uses native NestJS CORS support and a normalized exact-match allowlist. Origins are parsed with the URL parser; whitespace and duplicate entries are normalized, while wildcard, `null`, credentials, paths, query strings, fragments, malformed URLs, and non-HTTP(S) schemes are rejected at startup. Production also rejects HTTP origins. Matching never uses substring or suffix rules and never reflects an arbitrary origin.
+
+The allowed methods are `GET`, `HEAD`, `POST`, `PUT`, `PATCH`, `DELETE`, and `OPTIONS`. Allowed request headers are `Content-Type`, `Authorization`, `Accept`, and `Accept-Language`. The server exposes `X-Request-ID` and `Retry-After`, enables credentials only when `CORS_CREDENTIALS=true`, and caches preflight decisions for the configured number of seconds. Legitimate `OPTIONS` preflight requests can complete before the Nest throttling guard. Requests without `Origin` remain usable by server clients and command-line tools and still pass through the parser, Nest validation, and rate limiter.
+
+An explicitly disallowed origin receives HTTP 403 with error code `CORS_ORIGIN_NOT_ALLOWED`; the public message does not reveal the configured allowlist or echo the rejected origin. No allow-origin header is granted. Browsers can block JavaScript from reading this rejection body because the origin was denied. Normal errors from an allowed origin retain CORS headers. CORS is only a browser access policy; it is not authentication or authorization.
+
+### Rate limiting and proxy trust
+
+`@nestjs/throttler` is registered once as a global guard with three named policies: `short` (10 requests per 1000 ms), `medium` (60 per 60000 ms), and `long` (1000 per 3600000 ms). TTL values use milliseconds. All three are checked; the first exceeded policy rejects the request with HTTP 429, the existing bilingual error contract, and a `Retry-After` header rounded up to whole seconds when a block duration is available. Only `Retry-After` is emitted for throttling; the app does not claim to emit remaining/reset quota headers. `@Throttle()` can override a named policy on a handler, and `@SkipThrottle()` remains available for deliberate exclusions.
+
+The tracker uses Express's resolved `req.ip`, not the raw `X-Forwarded-For` header. With the default `TRUST_PROXY=false`, forwarded values are ignored. When a deployment has a known proxy, configure only its explicit IP/CIDR addresses; Express then resolves the client address through those trusted hops. IPv6 tracker values are normalized to a `/64` subnet. Invalid or missing client addresses share a fail-closed `unresolved-client` tracker. The throttler's built-in in-memory store keeps counters per application process; restarts clear them and multiple instances do not share counters. This is not distributed rate limiting or complete DDoS protection, and guard throttling occurs after some HTTP parsing and framework work has already begun.
+
+Security rejections use stable log events such as `security.cors.rejected`, `security.payload.rejected`, `security.request.invalid`, and `security.rate_limit.exceeded`. They use the request-scoped ID and do not log raw origins, IP addresses, request bodies, or parser details. Unexpected middleware errors log only a safe exception type and return a generic bilingual 500 response.
+
+Cookie authentication and CSRF defenses are not included. If cookie-based sessions are added later, review credentialed CORS, cookie attributes, and CSRF protection together. Helmet and throttling help reduce specific risks but do not replace authentication, authorization, application validation, TLS, proxy hardening, or deployment-level traffic protection.
+
+Security unit and end-to-end tests use the commands in Setup and commands. The security E2E suite uses the production bootstrap helpers and test-only controllers; those controllers are not imported into the application. There is no separate integration-test suite configured in this repository.
+
+### Part 2.5 verification record (2026-12-07)
+
+- `npm run build` — passed.
+- `npm run lint` — passed.
+- `npm run test -- --maxWorkers=1 --no-file-parallelism` — passed: 25 test files, 314 tests.
+- `npm run test:e2e -- --maxWorkers=1 --no-file-parallelism` — passed: 6 test files, 71 tests, including the prior API, validation, response, pagination, and logging E2E suites.
+- Production startup smoke check — passed: an HTTP request received the standard 404 response and a matching request ID; the check server was stopped afterward.
+- Invalid production configuration check — passed: startup exited when CORS was enabled without an explicit production origin list.
+- `npm audit --omit=dev` — could not complete. The request to `registry.npmjs.org` failed with OS `EACCES` (network access denied), so production dependency findings remain unknown. Development dependencies were excluded by the requested `--omit=dev` flag.
+
+Even a successful dependency audit would not by itself prove the application secure.
+
 ## Architecture and folders
 
 Each future business feature belongs in its own module under `src/modules/`. Shared technical code belongs in `src/common/`; configuration lives in `src/config/`; future persistence code and third-party clients belong in `src/database/` and `src/integrations/`. Add repositories, mappers, and other layers only when they provide value to a feature.

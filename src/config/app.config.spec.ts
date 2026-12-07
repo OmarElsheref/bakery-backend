@@ -73,6 +73,7 @@ describe('application configuration', () => {
           LOG_PRETTY: 'false',
           LOG_HTTP_REQUESTS: 'true',
           LOG_SLOW_REQUEST_THRESHOLD_MS: '2500',
+          CORS_ENABLED: 'false',
         }),
       ),
     ).toEqual({
