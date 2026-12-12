@@ -21,6 +21,9 @@ The business and architecture documents are the planning reference for future fe
 - [Domain boundaries](docs/architecture/domain-boundaries.md)
 - [Module dependencies](docs/architecture/module-dependencies.md)
 - [ADR 001: single business with multiple branches](docs/decisions/001-single-business-architecture.md)
+- [Database standards (Phase 4.1; proposed)](docs/database/README.md)
+- [Database design readiness and unresolved decisions](docs/database/database-design-readiness.md)
+- [ADR 002: proposed database conventions](docs/decisions/002-database-standards.md)
 - [Development roadmap](docs/roadmap/development-roadmap.md)
 - [Current API and infrastructure notes](#api-prefix-and-versioning)
 

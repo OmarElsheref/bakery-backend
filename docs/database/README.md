@@ -1,0 +1,36 @@
+# Database Standards — Phase 4.1
+
+## Status and scope
+
+This directory records proposed standards for the future database-design phase. It is documentation only. PostgreSQL is the intended relational database and Prisma is the intended ORM in the roadmap, but neither is configured in this repository. These documents do not create a schema, ERD, migration, seed, database connection, entity list, repository, or business behavior. Examples are teaching aids and are not deployable SQL or Prisma schema.
+
+Every convention here is **PROPOSED** until explicitly accepted by the project owner. Existing approved product decisions remain authoritative. Open business questions remain open; a recommendation or example does not resolve them. The project is one business with multiple branches. Do not introduce a tenant ID, tenant isolation, or SaaS tenancy.
+
+## Reading order
+
+1. [Database standards](database-standards.md) — scope, principles, decision statuses, and exceptions.
+2. [Naming conventions](naming-conventions.md) — database, Prisma, constraints, indexes, and migration naming.
+3. [Data types](data-types.md) — identifiers, numeric precision, money, time, and JSON.
+4. [Relationship conventions](relationship-conventions.md) — cardinality, join models, branch scope, history, and deletion actions.
+5. [Constraints and indexes](constraints-and-indexes.md) — database invariants and query-driven indexing.
+6. [Transactions and concurrency](transaction-and-concurrency.md) — atomic workflows, inventory contention, idempotency, and retries.
+7. [Data lifecycle](data-lifecycle.md) — creation, updates, archival, deletion, retention, and backups.
+8. [Database security](database-security.md) — roles, secrets, PII, credentials, audit, and payment data.
+9. [Database design readiness](database-design-readiness.md) — traceability, open decisions, and gates before detailed ERD/schema decisions.
+10. [ADR 002](../decisions/002-database-standards.md) — a proposed record of the standards for owner review.
+
+## Current implementation facts
+
+- The application is a NestJS/TypeScript modular-monolith foundation.
+- `src/database/` is currently only a reserved placeholder; `prisma/migrations/` is an empty placeholder. No Prisma schema, database client, PostgreSQL connection, or database migration is present.
+- Phase 4 in the [roadmap](../roadmap/development-roadmap.md) is database design and ERD. Phase 5 is PostgreSQL and Prisma integration.
+- EGP is a proposed initial currency, not a confirmed accounting or tax decision.
+- The [single-business ADR](../decisions/001-single-business-architecture.md) explicitly excludes tenant IDs and multi-tenant SaaS design.
+
+## Standards and their authority
+
+Use these documents as review criteria for future design proposals, not as a statement that the owner approved each technical choice. A later accepted decision should identify its owner, date, scope, alternatives, and affected open-question IDs. If a decision changes a convention, update the standard and ADR together. If a business policy is still open, record a bounded provisional design only when its assumptions and reversal cost are explicit.
+
+## Illustrative example disclaimer
+
+Any fenced `sql` or `prisma` sample is intentionally incomplete, uses fictional names, and may omit required project-wide settings. It must not be copied into `prisma/schema.prisma`, a migration, or a live database. Prisma syntax and capabilities vary by major version. The roadmap must select and pin the version before executable examples or migrations are created. In particular, PostgreSQL's built-in `uuidv7()` requires PostgreSQL 18 or later; client-generated UUIDv7 has different compatibility and operational implications.
