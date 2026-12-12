@@ -1,0 +1,44 @@
+# Proposed Domain Boundaries
+
+Boundaries below identify business ownership and collaboration points for the future modular monolith. They are not table definitions or Prisma models. Detailed capabilities are linked to the [functional requirement register](../business/functional-requirements.md).
+
+| Domain/module | Owns decisions and concepts | Should not own |
+| --- | --- | --- |
+| Identity and Access | Credentials, verification, sessions, recovery, permission grants, authentication decisions | Customer order pricing, product stock, or payment settlement |
+| Customer Management | Customer profile, addresses, preferences, favorites, and customer-owned relationships | Staff roles/branch assignment or authoritative product catalog |
+| Organization and Branches | Single business identity, branch records, employees, hours, operational scope/settings | Tenant lifecycle or SaaS subscriptions |
+| Product Catalog | Product/category definitions, media metadata, option groups/values, tags/collections, publication and catalog-side availability configuration | Inventory quantities or settled order-line prices |
+| Procurement | Suppliers, supplier price history, purchase commitments, receipt reconciliation workflow | Directly bypassing inventory movement rules |
+| Inventory | Ingredient/raw material/finished quantities, lots, locations, movements, reservations, transfers, adjustments, waste | Product marketing copy, customer payment state, or recipe authoring policy |
+| Production | Recipe definitions/versions, production orders/batches, planned/actual input/output/yield/waste | Supplier purchase approval or customer payment settlement |
+| Sales and Orders | Cart, checkout orchestration, order lines, commercial snapshots, order history/transitions | Identity credentials, raw stock ledger, or provider secrets |
+| Finance and Payments | Payment attempts/events, cash reconciliation, refunds, invoice/expense and financial reporting facts | Order fulfilment status or storing raw card data |
+| Fulfillment | Delivery/pickup scheduling, zones/fees, assignments, handoff/tracking | Customer credential management or inventory movement without inventory contract |
+| Marketing and Loyalty | Promotion/coupon rules and use, loyalty program and ledger | Arbitrary order price mutation or unapproved point balance changes |
+| Custom Creations | Customer brief, references, quotation revisions/acceptance and custom production coordination | Payment rules or inventory balance mutation |
+| Engagement and Support | Reviews, notification preferences/delivery history, support records | Authentication token store or payment provider ledger |
+| Content Management | Home sections, banners, collections, single-business brand/feature configuration | Multi-tenant configuration and product stock truth |
+| Analytics and Audit | Read/report projections and sensitive-action evidence | Owning operational writes that belong to source domains |
+
+## Shared concepts and ownership rules
+
+1. **Branch is an organizational scope.** Modules may refer to branch identifiers through contracts, but branch membership and staff authorization belong to Organization/Identity.
+2. **Product definition and stock are separate.** Catalog owns what a product is; Inventory owns quantities and movement. Catalog may ask Inventory for branch availability through an explicit query/contract.
+3. **Price has stages.** Catalog/configuration owns base values and option adjustments; Sales owns the final quote/order snapshot. Finance owns payment evidence. Currency/tax/accounting decisions are open.
+4. **Production consumes inventory through a command.** Production owns recipe and batch facts; Inventory owns quantity movements. Do not let production rewrite stock balances directly.
+5. **Procurement receives through Inventory.** Procurement owns purchase commitment and supplier reconciliation; accepted goods are posted through Inventory's receipt/movement contract.
+6. **Orders coordinate, but do not absorb every domain.** Sales may orchestrate stock, payment, promotion, and fulfillment use cases while source domains retain their invariants.
+7. **Audit is cross-cutting, business-owned evidence.** Source modules emit structured audit facts for sensitive actions; Analytics/Audit controls review/report access without becoming a generic transaction logger.
+8. **One business, many branches.** Do not introduce `tenantId`, tenant guards, schema-per-tenant, tenant headers, or subscription lifecycle.
+
+## Boundary decision tests
+
+Before adding a feature to a module, ask:
+
+- Which domain owns the invariant and its writes?
+- Which other module needs the result, and can it use a narrow public contract?
+- Is the data customer-owned or branch-scoped, and who enforces that scope?
+- Which operations must be transactionally consistent or idempotent?
+- Can the module be tested without importing another module's internals?
+
+If two modules need to write the same facts, revise the boundary before implementation. Avoid circular ownership and persistence coupling.

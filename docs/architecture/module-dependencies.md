@@ -1,0 +1,62 @@
+# Proposed Module Dependencies
+
+This document defines dependency direction for the future modular monolith. It does not describe existing feature-module imports: no business modules exist yet.
+
+## High-level dependency map
+
+```mermaid
+flowchart TD
+  Identity[Identity and Access] --> Organization[Organization and Branches]
+  Customer[Customer Management] --> Identity
+  Catalog[Product Catalog] --> Organization
+  Procurement[Procurement] --> Inventory[Inventory]
+  Production[Production] --> Inventory
+  Production --> Catalog
+  Sales[Sales and Orders] --> Identity
+  Sales --> Customer
+  Sales --> Catalog
+  Sales --> Inventory
+  Sales --> Marketing[Marketing and Loyalty]
+  Sales --> Finance[Finance and Payments]
+  Sales --> Fulfillment[Fulfillment]
+  Custom[Custom Creations] --> Sales
+  Custom --> Production
+  Content[Content Management] --> Catalog
+  Engagement[Engagement and Support] --> Customer
+  Analytics[Analytics and Audit] --> Sales
+  Analytics --> Inventory
+  Analytics --> Finance
+  Shared[Common Technical Core] -. contracts only .-> Identity
+  Shared -. contracts only .-> Sales
+  Shared -. contracts only .-> Inventory
+```
+
+Arrows mean “may depend on a public application/domain contract or read model,” not “may import another module's entities/repositories.” The diagram is a starting proposal to be refined alongside use cases.
+
+## Dependency rules
+
+1. **No circular imports between business modules.** If two modules need each other's operations, extract the business orchestration to one use case or define a narrow event/contract direction.
+2. **One owner per write model.** A module may not directly mutate another module's persistence records. Use a command/application service owned by that module.
+3. **Keep shared core technical.** `common/` may contain localized-message types, request context, error contracts, and technical utilities. It must not become a dumping ground for catalog/order/inventory policies.
+4. **Do not build a distributed system.** In-process module contracts and same-database transactions are the default until a proven need says otherwise.
+5. **Cross-module reads should be explicit.** Use a query contract or carefully owned projection; do not reach into another module's repository from a controller.
+6. **Transactions have a use-case owner.** The coordinator defines atomic writes and recovery. External provider effects need idempotency and reconciliation, not an assumed database rollback.
+7. **Branch and customer scopes are enforced at boundaries.** The called module validates actor/resource scope; upstream validation alone is insufficient.
+8. **Analytics is read-oriented.** Reports consume approved facts/projections and must not be the source of operational writes.
+9. **Audit is emitted by the action owner.** The module that knows the action and domain reason emits a safe audit fact; consumers control visibility/retention.
+10. **Adapters point inward.** Prisma, payment, email/SMS, media, and delivery adapters implement interfaces owned by application/domain use cases. Provider types must not leak into business contracts.
+
+## Suggested collaboration patterns
+
+| Situation | Preferred pattern | Avoid |
+| --- | --- | --- |
+| Checkout needs branch availability | Sales calls an Inventory/Catalog query contract; final reservation is an Inventory command | Direct query/update of stock tables from the controller |
+| Order requires payment initiation | Sales invokes a Finance application contract; Finance owns provider attempt and callback state | Payment state embedded in an unbounded order status enum |
+| Coupon changes the quote | Sales requests a discount calculation/validation from Marketing and stores the applied result in the order snapshot | Client-submitted discount or direct coupon-counter mutation from UI/API code |
+| Production consumes ingredients | Production posts planned/actual consumption through Inventory's movement contract under a transaction strategy | Production changing inventory balances itself |
+| Goods arrive from supplier | Procurement records receipt context and Inventory owns accepted stock posting | Receipt code that increments a balance without a movement/audit record |
+| Reports combine domains | Read projection or approved query contract with documented freshness | Cross-domain repository joins scattered across controllers |
+
+## Dependency review checklist
+
+For each proposed Nest module import, document the dependency direction, exported application contract, data ownership, transaction needs, branch/customer authorization, and test boundary. Reject imports that create a cycle or expose persistence internals. No module dependency graph should be treated as final until the database and use cases are reviewed in later phases.

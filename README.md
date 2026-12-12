@@ -2,6 +2,28 @@
 
 A NestJS and TypeScript backend starter for a bakery and dessert management system. The project uses a feature-based modular monolith. Business modules will be added after their requirements are defined.
 
+## Documentation index
+
+The business and architecture documents are the planning reference for future feature and database phases. Requirements marked **PROPOSED** or **TBD** are not approved policy and must not be silently implemented. PostgreSQL/Prisma and business modules are not part of the current implementation.
+
+- [Project overview](docs/business/project-overview.md)
+- [Business requirements and approved decisions](docs/business/business-requirements.md)
+- [Functional requirements register](docs/business/functional-requirements.md)
+- [Non-functional requirements](docs/business/non-functional-requirements.md)
+- [Screen requirements mapping](docs/business/screen-requirements-mapping.md)
+- [User roles](docs/business/user-roles.md)
+- [Proposed permissions matrix](docs/business/permissions-matrix.md)
+- [Proposed business rules](docs/business/business-rules.md)
+- [Proposed business workflows](docs/business/business-workflows.md)
+- [Domain glossary](docs/business/domain-glossary.md)
+- [Open business questions](docs/business/open-questions.md)
+- [System architecture](docs/architecture/system-architecture.md)
+- [Domain boundaries](docs/architecture/domain-boundaries.md)
+- [Module dependencies](docs/architecture/module-dependencies.md)
+- [ADR 001: single business with multiple branches](docs/decisions/001-single-business-architecture.md)
+- [Development roadmap](docs/roadmap/development-roadmap.md)
+- [Current API and infrastructure notes](#api-prefix-and-versioning)
+
 ## Setup and commands
 
 Requires Node.js and npm. From this directory, install dependencies and start the development server:
@@ -158,7 +180,7 @@ No business controllers or API endpoints are included yet.
 
 Development serves Swagger UI at `/api/docs` and the generated OpenAPI JSON at `/api/docs-json`. Production and test environments disable docs by default; production validation rejects `SWAGGER_ENABLED=true`. The only health endpoints are version-neutral `/api/health/live` and `/api/health/ready`. Readiness follows the app lifecycle and future configured required probes; no database or external service health check is configured. Nest shutdown hooks mark the app not ready, reject new requests during drain, wait for active HTTP responses, and force exit only if the configured deadline expires.
 
-The detailed routes, response schemas, decorators, CSP exception, timeout behavior, lifecycle order, examples, and known limits are documented in [docs/api-documentation.md](docs/api-documentation.md).
+The current routes and high-level behavior are summarized in this section; the source implementation is under `src/infrastructure/swagger/`, `src/infrastructure/health/`, and `src/infrastructure/lifecycle/`.
 
 ## Global request validation
 
