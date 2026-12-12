@@ -6,6 +6,7 @@ import {
   IsInt,
   IsNotEmpty,
   IsString,
+  MaxLength,
   Matches,
   Max,
   Min,
@@ -18,6 +19,7 @@ import { isFQDN, isIP } from 'class-validator';
 import { Environment } from '../common/enums/environment.enum.js';
 import { parseCorsAllowedOrigins } from '../common/utils/cors-origin.util.js';
 import { parseTrustedProxyConfiguration } from '../common/utils/security.util.js';
+import { isSafeSwaggerPathSegment } from '../common/utils/swagger-path.util.js';
 
 export const LOG_LEVELS = [
   'fatal',
@@ -39,6 +41,8 @@ export const MAX_JSON_BODY_LIMIT_BYTES = 10_485_760;
 export const MAX_URLENCODED_BODY_LIMIT_BYTES = 1_048_576;
 export const MAX_URLENCODED_PARAMETER_LIMIT = 1_000;
 export const MAX_CORS_MAX_AGE_SECONDS = 86_400;
+export const MAX_HEALTH_CHECK_TIMEOUT_MS = 30_000;
+export const MAX_SHUTDOWN_TIMEOUT_MS = 300_000;
 
 @ValidatorConstraint({ name: 'isHostnameOrIp', async: false })
 class HostnameOrIpConstraint implements ValidatorConstraintInterface {
@@ -62,6 +66,13 @@ class TrustedProxyConfigurationConstraint
     } catch {
       return false;
     }
+  }
+}
+
+@ValidatorConstraint({ name: 'isSafeSwaggerPathSegment', async: false })
+class SwaggerPathConstraint implements ValidatorConstraintInterface {
+  validate(value: unknown): boolean {
+    return isSafeSwaggerPathSegment(value);
   }
 }
 
@@ -208,6 +219,48 @@ export class EnvironmentVariables {
     message: 'must contain only explicit IP addresses or CIDR ranges; /0 and wildcards are not allowed',
   })
   TRUST_PROXY!: string;
+
+  @Transform(({ value }: { value: unknown }) => parseBoolean(value))
+  @IsBoolean({ message: 'must be the literal true or false' })
+  SWAGGER_ENABLED!: boolean;
+
+  @IsString()
+  @IsNotEmpty()
+  @Matches(/\S/u, { message: 'must contain a non-whitespace character' })
+  @MaxLength(160)
+  SWAGGER_TITLE!: string;
+
+  @IsString()
+  @IsNotEmpty()
+  @Matches(/\S/u, { message: 'must contain a non-whitespace character' })
+  @MaxLength(2_000)
+  SWAGGER_DESCRIPTION!: string;
+
+  @IsString()
+  @MaxLength(64)
+  @Matches(
+    /^(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)(?:[-+][0-9A-Za-z.-]+)?$/u,
+    { message: 'must be a semantic version such as 1.0.0' },
+  )
+  SWAGGER_VERSION!: string;
+
+  @IsString()
+  @Validate(SwaggerPathConstraint, {
+    message: 'must be one safe, non-reserved URL path segment',
+  })
+  SWAGGER_PATH!: string;
+
+  @Transform(({ value }: { value: unknown }) => parseStrictInteger(value))
+  @IsInt({ message: 'must be a safe integer' })
+  @Min(1)
+  @Max(MAX_HEALTH_CHECK_TIMEOUT_MS)
+  HEALTH_CHECK_TIMEOUT_MS!: number;
+
+  @Transform(({ value }: { value: unknown }) => parseStrictInteger(value))
+  @IsInt({ message: 'must be a safe integer' })
+  @Min(1)
+  @Max(MAX_SHUTDOWN_TIMEOUT_MS)
+  SHUTDOWN_TIMEOUT_MS!: number;
 }
 
 export interface ValidatedEnvironment {
@@ -237,6 +290,13 @@ export interface ValidatedEnvironment {
   REQUEST_URLENCODED_LIMIT_BYTES: number;
   REQUEST_URLENCODED_PARAMETER_LIMIT: number;
   TRUST_PROXY: false | string[];
+  SWAGGER_ENABLED: boolean;
+  SWAGGER_TITLE: string;
+  SWAGGER_DESCRIPTION: string;
+  SWAGGER_VERSION: string;
+  SWAGGER_PATH: string;
+  HEALTH_CHECK_TIMEOUT_MS: number;
+  SHUTDOWN_TIMEOUT_MS: number;
 }
 
 const appDefaults = {
@@ -328,6 +388,10 @@ function getSecurityDefaults(
   };
 }
 
+function getSwaggerEnabledDefault(environment: Environment): boolean {
+  return environment === Environment.Development;
+}
+
 function parseBoolean(value: unknown): unknown {
   if (value === true || value === false) {
     return value;
@@ -375,6 +439,7 @@ export function validateEnvironment(
     : Environment.Development;
   const loggingDefaults = getLoggingDefaults(environment);
   const securityDefaults = getSecurityDefaults(environment);
+  const swaggerEnabledDefault = getSwaggerEnabledDefault(environment);
   const input = {
     NODE_ENV: rawEnvironment,
     APP_NAME:
@@ -477,6 +542,31 @@ export function validateEnvironment(
       config.TRUST_PROXY === undefined
         ? securityDefaults.TRUST_PROXY
         : config.TRUST_PROXY,
+    SWAGGER_ENABLED: parseBoolean(
+      config.SWAGGER_ENABLED === undefined
+        ? swaggerEnabledDefault
+        : config.SWAGGER_ENABLED,
+    ),
+    SWAGGER_TITLE:
+      config.SWAGGER_TITLE === undefined
+        ? 'Bakery & Dessert API'
+        : config.SWAGGER_TITLE,
+    SWAGGER_DESCRIPTION:
+      config.SWAGGER_DESCRIPTION === undefined
+        ? 'Bakery & Dessert Management System API'
+        : config.SWAGGER_DESCRIPTION,
+    SWAGGER_VERSION:
+      config.SWAGGER_VERSION === undefined ? '1.0.0' : config.SWAGGER_VERSION,
+    SWAGGER_PATH:
+      config.SWAGGER_PATH === undefined ? 'docs' : config.SWAGGER_PATH,
+    HEALTH_CHECK_TIMEOUT_MS:
+      config.HEALTH_CHECK_TIMEOUT_MS === undefined
+        ? 3_000
+        : config.HEALTH_CHECK_TIMEOUT_MS,
+    SHUTDOWN_TIMEOUT_MS:
+      config.SHUTDOWN_TIMEOUT_MS === undefined
+        ? 30_000
+        : config.SHUTDOWN_TIMEOUT_MS,
   };
   const normalizedInput = {
     ...input,
@@ -501,6 +591,8 @@ export function validateEnvironment(
     REQUEST_URLENCODED_PARAMETER_LIMIT: parseStrictInteger(
       input.REQUEST_URLENCODED_PARAMETER_LIMIT,
     ),
+    HEALTH_CHECK_TIMEOUT_MS: parseStrictInteger(input.HEALTH_CHECK_TIMEOUT_MS),
+    SHUTDOWN_TIMEOUT_MS: parseStrictInteger(input.SHUTDOWN_TIMEOUT_MS),
   };
   const validated = plainToInstance(EnvironmentVariables, normalizedInput, {
     enableImplicitConversion: false,
@@ -559,6 +651,21 @@ export function validateEnvironment(
   ) {
     messages.push('RATE_LIMIT_ENABLED: must be true in production');
   }
+  if (
+    environment === Environment.Production &&
+    validated.SWAGGER_ENABLED === true
+  ) {
+    messages.push(
+      'SWAGGER_ENABLED: must be false in production until a protected documentation access strategy exists',
+    );
+  }
+  if (
+    typeof validated.SWAGGER_PATH === 'string' &&
+    typeof validated.API_PREFIX === 'string' &&
+    validated.SWAGGER_PATH.toLowerCase() === validated.API_PREFIX.toLowerCase()
+  ) {
+    messages.push('SWAGGER_PATH: must not equal API_PREFIX');
+  }
 
   if (
     validated.NODE_ENV === Environment.Production &&
@@ -601,5 +708,12 @@ export function validateEnvironment(
     REQUEST_URLENCODED_PARAMETER_LIMIT:
       validated.REQUEST_URLENCODED_PARAMETER_LIMIT,
     TRUST_PROXY: trustedProxy,
+    SWAGGER_ENABLED: validated.SWAGGER_ENABLED,
+    SWAGGER_TITLE: validated.SWAGGER_TITLE,
+    SWAGGER_DESCRIPTION: validated.SWAGGER_DESCRIPTION,
+    SWAGGER_VERSION: validated.SWAGGER_VERSION,
+    SWAGGER_PATH: validated.SWAGGER_PATH,
+    HEALTH_CHECK_TIMEOUT_MS: validated.HEALTH_CHECK_TIMEOUT_MS,
+    SHUTDOWN_TIMEOUT_MS: validated.SHUTDOWN_TIMEOUT_MS,
   };
 }

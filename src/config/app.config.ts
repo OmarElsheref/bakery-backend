@@ -4,6 +4,9 @@ import type { AppConfiguration } from './configuration.interface.js';
 import { getEnvironmentFilePaths } from './environment-files.js';
 import { loggingConfig } from './logging.config.js';
 import { securityConfig } from './security.config.js';
+import { swaggerConfig } from './swagger.config.js';
+import { healthConfig } from './health.config.js';
+import { lifecycleConfig } from './lifecycle.config.js';
 import {
   validateEnvironment,
   type ValidatedEnvironment,
@@ -36,6 +39,13 @@ export function createAppConfigModuleOptions(
     ignoreEnvFile: environment === Environment.Production,
     override: false,
     skipProcessEnv: true,
-    load: [appConfig, loggingConfig, securityConfig],
+    load: [
+      appConfig,
+      loggingConfig,
+      securityConfig,
+      swaggerConfig,
+      healthConfig,
+      lifecycleConfig,
+    ],
   };
 }

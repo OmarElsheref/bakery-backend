@@ -18,7 +18,7 @@
     "test:watch": "node ./node_modules/vitest/vitest.mjs",
     "test:cov": "node ./node_modules/vitest/vitest.mjs run --coverage",
     "test:debug": "node ./node_modules/vitest/vitest.mjs --inspect-brk --no-file-parallelism",
-    "test:e2e": "node ./node_modules/vitest/vitest.mjs run --config ./vitest.config.e2e.ts"
+    "test:e2e": "npm run build && node ./node_modules/vitest/vitest.mjs run --config ./vitest.config.e2e.ts"
   },
   "dependencies": {
     "@nestjs/common": "^12.0.1",

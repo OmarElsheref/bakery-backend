@@ -45,3 +45,19 @@ export interface SecurityConfiguration {
   };
   trustedProxy: false | string[];
 }
+
+export interface SwaggerConfiguration {
+  enabled: boolean;
+  title: string;
+  description: string;
+  version: string;
+  path: string;
+}
+
+export interface HealthConfiguration {
+  timeoutMs: number;
+}
+
+export interface LifecycleConfiguration {
+  shutdownTimeoutMs: number;
+}

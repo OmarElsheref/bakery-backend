@@ -37,6 +37,15 @@ const developmentSecurityDefaults = {
   TRUST_PROXY: false,
 };
 
+const defaultDocumentationAndLifecycle = {
+  SWAGGER_TITLE: 'Bakery & Dessert API',
+  SWAGGER_DESCRIPTION: 'Bakery & Dessert Management System API',
+  SWAGGER_VERSION: '1.0.0',
+  SWAGGER_PATH: 'docs',
+  HEALTH_CHECK_TIMEOUT_MS: 3_000,
+  SHUTDOWN_TIMEOUT_MS: 30_000,
+};
+
 describe('validateEnvironment', () => {
   it('validates supported environments and host formats', () => {
     for (const NODE_ENV of Object.values(Environment)) {
@@ -68,6 +77,8 @@ describe('validateEnvironment', () => {
       API_VERSION: '1',
       ...developmentLogDefaults,
       ...developmentSecurityDefaults,
+      ...defaultDocumentationAndLifecycle,
+      SWAGGER_ENABLED: true,
     });
 
     expect(
@@ -172,6 +183,62 @@ describe('validateEnvironment', () => {
     expect(typeof configuration.API_VERSION).toBe('string');
   });
 
+  it('sets Swagger defaults for development, production, and test', () => {
+    expect(validateEnvironment({}).SWAGGER_ENABLED).toBe(true);
+    expect(
+      validateEnvironment({
+        NODE_ENV: Environment.Production,
+        CORS_ENABLED: 'false',
+      }).SWAGGER_ENABLED,
+    ).toBe(false);
+    expect(validateEnvironment({ NODE_ENV: Environment.Test }).SWAGGER_ENABLED)
+      .toBe(false);
+  });
+
+  it('rejects public Swagger in production when explicitly enabled', () => {
+    expect(() =>
+      validateEnvironment({
+        NODE_ENV: Environment.Production,
+        CORS_ENABLED: 'false',
+        SWAGGER_ENABLED: 'true',
+      }),
+    ).toThrow('SWAGGER_ENABLED: must be false in production');
+  });
+
+  it.each([
+    ['SWAGGER_ENABLED', 'yes'],
+    ['SWAGGER_TITLE', ''],
+    ['SWAGGER_TITLE', '   '],
+    ['SWAGGER_DESCRIPTION', ''],
+    ['SWAGGER_VERSION', 'v1'],
+    ['SWAGGER_VERSION', '1.2'],
+    ['SWAGGER_VERSION', `1.0.0-${'a'.repeat(64)}`],
+    ['SWAGGER_PATH', '../docs'],
+    ['SWAGGER_PATH', '/docs'],
+    ['SWAGGER_PATH', 'docs/ui'],
+    ['SWAGGER_PATH', 'health'],
+    ['SWAGGER_PATH', 'docs-json'],
+    ['HEALTH_CHECK_TIMEOUT_MS', '0'],
+    ['HEALTH_CHECK_TIMEOUT_MS', '-1'],
+    ['HEALTH_CHECK_TIMEOUT_MS', '2.5'],
+    ['HEALTH_CHECK_TIMEOUT_MS', 'not-a-number'],
+    ['HEALTH_CHECK_TIMEOUT_MS', '30001'],
+    ['SHUTDOWN_TIMEOUT_MS', '0'],
+    ['SHUTDOWN_TIMEOUT_MS', '1.5'],
+    ['SHUTDOWN_TIMEOUT_MS', '300001'],
+  ])('rejects invalid %s=%s', (key, value) => {
+    expect(() => validateEnvironment({ [key]: value })).toThrow(key);
+  });
+
+  it('rejects a docs path that collides with the global API prefix', () => {
+    expect(() =>
+      validateEnvironment({ API_PREFIX: 'docs', SWAGGER_PATH: 'docs' }),
+    ).toThrow('SWAGGER_PATH: must not equal API_PREFIX');
+    expect(() =>
+      validateEnvironment({ API_PREFIX: 'Docs', SWAGGER_PATH: 'docs' }),
+    ).toThrow('SWAGGER_PATH: must not equal API_PREFIX');
+  });
+
   it.each(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent'])(
     'accepts supported log level %s',
     (LOG_LEVEL) => {
@@ -223,6 +290,8 @@ describe('validateEnvironment', () => {
       API_VERSION: '1',
       ...developmentLogDefaults,
       ...developmentSecurityDefaults,
+      ...defaultDocumentationAndLifecycle,
+      SWAGGER_ENABLED: true,
     });
   });
 
