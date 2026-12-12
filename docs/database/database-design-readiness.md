@@ -1,0 +1,70 @@
+# Database Design Readiness and Traceability
+
+> **Status: PROPOSED — readiness review only.** This register identifies dependencies; it does not resolve business decisions or authorize executable schema work.
+
+## How to use this register
+
+Phase 4 can begin with conceptual discovery and a provisional ERD, as the [roadmap](../roadmap/development-roadmap.md) states. Do not finalize affected entities, cardinalities, uniqueness, lifecycle, snapshots, or transaction invariants until the linked owner decisions are made or explicitly bounded as provisional. Unrelated technical standards may be reviewed in parallel. Every OQ below remains open according to [the source register](../business/open-questions.md); resolve that source first and then update this trace. In the table, a range such as `OQ-ID-001..009` is inclusive and represents each numbered question in that range, not just the endpoints.
+
+| Area | Current direction | Open questions that can change database design | Readiness consequence |
+| --- | --- | --- | --- |
+| Database and ORM | PostgreSQL and Prisma are intended future stack, not installed/configured | Version compatibility and operational platform are roadmap decisions; OQ-OPS-001/002 affect operation | Standards may be reviewed. Executable schema waits for pinned versions, connection/migration plan, and acceptance. |
+| Business topology | **APPROVED:** one business with multiple branches; no tenant IDs | OQ-ORG-001..004, OQ-ADM-001; branch ownership, price scope, assignments, RBAC, admin workflows | Preserve business/branch scope; no tenant key. Affected branch relationships remain provisional. |
+| Identity and privacy | Identity/account capabilities are future scope; privacy minimization is proposed | OQ-ID-001..009, OQ-DATA-001 | Email/phone uniqueness, verification, session/token tables, consent evidence, deletion shape, and token retention are not final. |
+| Catalog and sales | Product catalog and order journey are planned | OQ-CAT-001..003, OQ-SALES-001..003, OQ-ORG-002 | Option relationships, price ownership, snapshots, cart/order states, and idempotency scope need decisions. |
+| Procurement | Purchase and receipt records are planned | OQ-PROC-001..002 | Supplier identity, approval, price history, discrepancies, and receipt-to-stock facts remain provisional. |
+| Inventory and production | Branch-aware inventory and production are planned | OQ-INV-001..006, OQ-PROD-001..004 | Units/conversions, stock availability, reservation/release, negative stock, costing, recipes, batch history, capacity, and scheduling block affected invariants. |
+| Finance and payments | Exact commercial and payment history is required by proposed rules | OQ-FIN-001..007 | Currency, scale/rounding, tax/invoice, provider events, capture, cash, cancellation, and refund records cannot be finalized. |
+| Fulfillment | Delivery/pickup workflows are planned | OQ-FUL-001..004 | Time slots, fees/zones, assignments/tracking, and branch reassignment affect relational shape and snapshots. |
+| Promotions and loyalty | Campaign and loyalty capabilities are planned | OQ-MKT-001..005 | Stacking, eligibility, usage limits, point ledger/value/expiry, adjustment authority, tiers, and redemption uniqueness remain open. |
+| Custom orders | Quotations and custom production are planned | OQ-CUSTOM-001..004 | Quote versions/expiry, deposits, cancellation/revisions, accepted version, and attachment retention remain open. |
+| Reviews and notifications | Engagement/communications are planned | OQ-ENG-001..002 | Review eligibility/moderation and channel consent/delivery history remain open. |
+| Audit and retention | Audit/history and recovery are proposed nonfunctional needs | OQ-AUD-001..002, OQ-DATA-001, OQ-OPS-001..002 | Retention, immutability, review, legal hold, backup and recovery targets require owner/legal/operations decisions. |
+
+## Business requirement traceability
+
+The following crosswalk was checked against the current [functional requirements](../business/functional-requirements.md), [business rules](../business/business-rules.md), and [non-functional requirements](../business/non-functional-requirements.md). These IDs remain in their source documents with their existing **APPROVED**, **DESIGN_DERIVED**, **PROPOSED**, or **TBD** classifications. This Phase 4.1 crosswalk does not change a requirement's classification.
+
+| Requirement family | Database standard or readiness concern |
+| --- | --- |
+| FR-ID-001..007, FR-CUS-001..004, FR-ENG-002; BR-CUS-001 | Identity/contact uniqueness, consent evidence, customer ownership, credentials, and privacy lifecycle; see OQ-ID-001..009 and OQ-DATA-001. |
+| FR-ORG-001..004; BR-ORG-001..004 | One-business topology, branch relationships, employee assignment, scope, and authorization; see OQ-ORG-001..004 and OQ-ADM-001. |
+| FR-CAT-001..009, FR-SALES-001..007; BR-PRC-001..009, BR-SALES-001..005 | Product/options, exact pricing, quote/order snapshots, cart/checkout identity, and historic terms; see OQ-CAT-001..003, OQ-SALES-001..003, OQ-ORG-002, and OQ-FIN-001/002. |
+| FR-PROC-001..004, FR-INV-001..008, FR-PROD-001..005; BR-INV-001..012, BR-PROD-001..006 | Goods receipts, units, inventory ledgers/reservations, recipe versions, costing, production consumption, and concurrent stock invariants; see OQ-PROC-001/002, OQ-INV-001..006, and OQ-PROD-001..004. |
+| FR-FIN-001..006, FR-FUL-001..003; BR-FIN-001..007 | Currency, tax, payment/refund/cash facts, fulfillment slots/fees, and immutable snapshots; see OQ-FIN-001..007 and OQ-FUL-001..004. |
+| FR-MKT-001..005, FR-CUSTOM-001..004, FR-ENG-001..003; BR-MKT-001..004, BR-CUSTOM-001 | Coupon usage, loyalty ledger, quotation revisions/deposits, review association, and notification consent/delivery facts; see OQ-MKT-001..005, OQ-CUSTOM-001..004, and OQ-ENG-001/002. |
+| FR-CONT-001, FR-AN-001..002; BR-AUD-001 | Content lifecycle and permission-scoped reporting/audit history; see OQ-AUD-001/002 and OQ-DATA-001. |
+| NFR-BACKUP-001, NFR-CONC-001, NFR-DATA-001..002, NFR-IDEMP-001, NFR-PERF-001..002, NFR-SEC-001..005, NFR-TEST-001, NFR-TX-001; NFR-DEP-001, NFR-AVAIL-001, NFR-SCALE-001 | Retention/privacy, least privilege, recovery, database concurrency/idempotency, transaction testing, query-driven indexing, and operational version/deployment gates; see OQ-OPS-001/002, OQ-DATA-001, and OQ-AUD-001/002. |
+
+FR-ENG-001/003 and NFR-API-001, NFR-ERR-001, NFR-LOC-001, NFR-LOG-001, NFR-LOG-002, NFR-MAINT-001, NFR-MEDIA-001, and NFR-MON-001 remain governed by their current source documents and API/infrastructure design. This database standards phase introduces no API contract or logging behavior; where media, monitoring, or maintenance stores data, their storage/retention must follow the relevant security and lifecycle standards above.
+
+The functional-requirement families, BR families, and database-relevant NFR families above enumerate the identifiers present in the current registers. A future requirement change must update its source register and the relevant row here together.
+
+## Proposed readiness gates
+
+Before detailed logical schema is accepted:
+
+1. Review domain ownership and branch/business scope against [domain boundaries](../architecture/domain-boundaries.md) and ADR 001.
+2. Resolve or explicitly bound every `Blocks DB design: Yes` question that touches the entities being modeled. A decision must be recorded in its source and linked from the ERD/data dictionary.
+3. Approve currency, units, quantity resolution, time-zone treatment, identifier generation, uniqueness, soft-delete/retention, and audit correction rules relevant to the data.
+4. For each relationship, document cardinality, optionality, owner, referential action, deletion lifecycle, and history/snapshot need.
+5. For each invariant, identify the database constraint and/or transaction mechanism plus the authorization rule that enforces it.
+6. For each index, name the expected query and provide evidence or a reason to defer measurement.
+7. Review sensitive fields, data minimization, role access, retention, and backup/restore implications.
+8. Record any provisional choice with assumption, affected OQs, reversibility, migration impact, owner, and review deadline.
+
+Before implementation/migrations (later Phase 5): pin PostgreSQL and Prisma versions; verify the UUID generator/default syntax, Prisma support for native PostgreSQL types and custom constraints, deployment/minimum versions, migration tooling, secret handling, and test strategy. Test clean creation, upgrade/backfill, rollback or forward-fix, schema drift, integration/concurrency behavior, and recovery. Phase 4.1 itself does not do these operations.
+
+## Existing approved/proposed status
+
+- **APPROVED:** one business with multiple branches, as recorded in [ADR 001](../decisions/001-single-business-architecture.md).
+- **PROPOSED:** PostgreSQL and Prisma target; UUIDv7 candidate; snake_case physical identifiers; exact decimal arithmetic; UTC instants; query-driven indexes; least-privilege database access.
+- **TBD / owner decision required:** all policy questions in the table above and all precision/scale/retention numbers not explicitly approved elsewhere.
+- **Not implemented:** no Prisma schema, PostgreSQL connection, or database migrations exist; only reserved placeholder directories are present.
+
+## Sources
+
+- [Open business questions](../business/open-questions.md)
+- [Development roadmap and database-design gates](../roadmap/development-roadmap.md#database-design-gates)
+- [Project overview and current repository assessment](../business/project-overview.md)
+- [Domain boundaries](../architecture/domain-boundaries.md)
