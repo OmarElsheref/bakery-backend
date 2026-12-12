@@ -25,6 +25,13 @@ const environmentKeys = [
   'LOG_PRETTY',
   'LOG_HTTP_REQUESTS',
   'LOG_SLOW_REQUEST_THRESHOLD_MS',
+  'SWAGGER_ENABLED',
+  'SWAGGER_TITLE',
+  'SWAGGER_DESCRIPTION',
+  'SWAGGER_VERSION',
+  'SWAGGER_PATH',
+  'HEALTH_CHECK_TIMEOUT_MS',
+  'SHUTDOWN_TIMEOUT_MS',
 ] as const;
 
 describe('application configuration', () => {

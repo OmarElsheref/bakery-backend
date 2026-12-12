@@ -20,11 +20,11 @@ npm test -- --maxWorkers=1 --no-file-parallelism
 npm run test:e2e -- --maxWorkers=1 --no-file-parallelism
 ```
 
-The NestJS CLI template uses Vitest. Tests are isolated from a developer's local `.env` file.
+The NestJS CLI template uses Vitest. Tests are isolated from a developer's local `.env` file. The E2E command builds the application first because its lifecycle checks launch the compiled app in child processes.
 
 ## Environment configuration
 
-`ConfigModule` is global and caches environment lookups. Values are validated at startup with `class-validator` and `class-transformer`; invalid values stop bootstrap with an error naming the setting and rule, without echoing its value. Application and logging settings below are validated. Unrelated operating system variables are ignored by the validator.
+`ConfigModule` is global and caches environment lookups. Values are validated at startup with `class-validator` and `class-transformer`; invalid values stop bootstrap with an error naming the setting and rule, without echoing its value. Application, logging, Swagger, health, and lifecycle settings below are validated. Unrelated operating system variables are ignored by the validator.
 
 | Variable | Default | Validation |
 | --- | --- | --- |
@@ -38,6 +38,13 @@ The NestJS CLI template uses Vitest. Tests are isolated from a developer's local
 | `LOG_PRETTY` | `true` in development, `false` otherwise | Strict `true` or `false`; pretty output is rejected in production |
 | `LOG_HTTP_REQUESTS` | `true` except in tests, where it is `false` | Strict `true` or `false`; disables completion logs only, not request IDs |
 | `LOG_SLOW_REQUEST_THRESHOLD_MS` | `1000` | Integer from 1 through 300000 milliseconds (five minutes) |
+| `SWAGGER_ENABLED` | `true` in development; `false` in production and tests | Strict boolean; publicly enabled Swagger is rejected in production |
+| `SWAGGER_TITLE` | `Bakery & Dessert API` | Non-blank; maximum 160 characters |
+| `SWAGGER_DESCRIPTION` | `Bakery & Dessert Management System API` | Non-blank; maximum 2000 characters |
+| `SWAGGER_VERSION` | `1.0.0` | Semantic version |
+| `SWAGGER_PATH` | `docs` | Safe single URL path segment |
+| `HEALTH_CHECK_TIMEOUT_MS` | `3000` | Positive integer, maximum 30000 ms |
+| `SHUTDOWN_TIMEOUT_MS` | `30000` | Positive integer, maximum 300000 ms |
 
 Defaults apply only when a variable is absent. An explicitly empty or malformed value is rejected. Boolean values accept only the exact strings `true` and `false`; values such as `TRUE`, `yes`, and `1` are invalid. For example, `APP_PORT=65535`, `API_VERSION=2`, and `LOG_SLOW_REQUEST_THRESHOLD_MS=2500` are valid; `APP_PORT=0`, `API_PREFIX=/api`, `API_VERSION=v1`, and a threshold above `300000` are invalid.
 
@@ -146,6 +153,12 @@ Search logs by the `X-Request-ID` response header or `meta.requestId` to follow 
 The global API prefix is configured independently from the version. Nest uses URI versioning with `API_VERSION` as the default, so future default-version routes will use `/api/v1/...`. A controller or route can declare another version, such as `/api/v2/...`; a route can opt into Nest's version-neutral behavior when needed. Do not add `api` or `v1` to individual route paths because the bootstrap applies these segments.
 
 No business controllers or API endpoints are included yet.
+
+## Swagger, health checks, and graceful shutdown
+
+Development serves Swagger UI at `/api/docs` and the generated OpenAPI JSON at `/api/docs-json`. Production and test environments disable docs by default; production validation rejects `SWAGGER_ENABLED=true`. The only health endpoints are version-neutral `/api/health/live` and `/api/health/ready`. Readiness follows the app lifecycle and future configured required probes; no database or external service health check is configured. Nest shutdown hooks mark the app not ready, reject new requests during drain, wait for active HTTP responses, and force exit only if the configured deadline expires.
+
+The detailed routes, response schemas, decorators, CSP exception, timeout behavior, lifecycle order, examples, and known limits are documented in [docs/api-documentation.md](docs/api-documentation.md).
 
 ## Global request validation
 

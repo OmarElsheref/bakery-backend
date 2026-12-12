@@ -71,6 +71,15 @@ export function installSecurityMiddlewares(
   config: SecurityConfiguration,
   logger: ApplicationLoggerService,
 ): void {
+  installSecurityResponseMiddlewares(app, config, logger);
+  installSecurityBodyMiddlewares(app, config, logger);
+}
+
+export function installSecurityResponseMiddlewares(
+  app: NestExpressApplication,
+  config: SecurityConfiguration,
+  logger: ApplicationLoggerService,
+): void {
   if (config.helmetEnabled) {
     app.use(helmet(createHelmetOptions(config.environment)));
   }
@@ -98,7 +107,13 @@ export function installSecurityMiddlewares(
       optionsSuccessStatus: 204,
     });
   }
+}
 
+export function installSecurityBodyMiddlewares(
+  app: NestExpressApplication,
+  config: SecurityConfiguration,
+  logger: ApplicationLoggerService,
+): void {
   app.use(
     express.json({
       limit: config.requestBody.jsonLimitBytes,
