@@ -16,6 +16,8 @@ import {
 } from 'class-validator';
 import { isFQDN, isIP } from 'class-validator';
 import { Environment } from '../common/enums/environment.enum.js';
+import { parseCorsAllowedOrigins } from '../common/utils/cors-origin.util.js';
+import { parseTrustedProxyConfiguration } from '../common/utils/security.util.js';
 
 export const LOG_LEVELS = [
   'fatal',
@@ -31,6 +33,12 @@ export type SupportedLogLevel = (typeof LOG_LEVELS)[number];
 
 export const DEFAULT_SLOW_REQUEST_THRESHOLD_MS = 1_000;
 export const MAX_SLOW_REQUEST_THRESHOLD_MS = 300_000;
+export const MAX_SECURITY_TTL_MS = 604_800_000;
+export const MAX_RATE_LIMIT_COUNT = 1_000_000;
+export const MAX_JSON_BODY_LIMIT_BYTES = 10_485_760;
+export const MAX_URLENCODED_BODY_LIMIT_BYTES = 1_048_576;
+export const MAX_URLENCODED_PARAMETER_LIMIT = 1_000;
+export const MAX_CORS_MAX_AGE_SECONDS = 86_400;
 
 @ValidatorConstraint({ name: 'isHostnameOrIp', async: false })
 class HostnameOrIpConstraint implements ValidatorConstraintInterface {
@@ -40,6 +48,20 @@ class HostnameOrIpConstraint implements ValidatorConstraintInterface {
       (isIP(value) ||
         isFQDN(value, { require_tld: false, allow_underscores: false }))
     );
+  }
+}
+
+@ValidatorConstraint({ name: 'isTrustedProxyConfiguration', async: false })
+class TrustedProxyConfigurationConstraint
+  implements ValidatorConstraintInterface
+{
+  validate(value: unknown): boolean {
+    try {
+      parseTrustedProxyConfiguration(value);
+      return true;
+    } catch {
+      return false;
+    }
   }
 }
 
@@ -101,6 +123,91 @@ export class EnvironmentVariables {
   @Min(1)
   @Max(MAX_SLOW_REQUEST_THRESHOLD_MS)
   LOG_SLOW_REQUEST_THRESHOLD_MS!: number;
+
+  @Transform(({ value }: { value: unknown }) => parseBoolean(value))
+  @IsBoolean({ message: 'must be the literal true or false' })
+  SECURITY_HELMET_ENABLED!: boolean;
+
+  @Transform(({ value }: { value: unknown }) => parseBoolean(value))
+  @IsBoolean({ message: 'must be the literal true or false' })
+  CORS_ENABLED!: boolean;
+
+  @IsString({ message: 'must be a comma-separated origin list' })
+  CORS_ALLOWED_ORIGINS!: string;
+
+  @Transform(({ value }: { value: unknown }) => parseBoolean(value))
+  @IsBoolean({ message: 'must be the literal true or false' })
+  CORS_CREDENTIALS!: boolean;
+
+  @Transform(({ value }: { value: unknown }) => parseStrictInteger(value))
+  @IsInt({ message: 'must be a safe integer' })
+  @Min(0)
+  @Max(MAX_CORS_MAX_AGE_SECONDS)
+  CORS_MAX_AGE_SECONDS!: number;
+
+  @Transform(({ value }: { value: unknown }) => parseBoolean(value))
+  @IsBoolean({ message: 'must be the literal true or false' })
+  RATE_LIMIT_ENABLED!: boolean;
+
+  @Transform(({ value }: { value: unknown }) => parseStrictInteger(value))
+  @IsInt({ message: 'must be a safe integer' })
+  @Min(1)
+  @Max(MAX_SECURITY_TTL_MS)
+  RATE_LIMIT_SHORT_TTL_MS!: number;
+
+  @Transform(({ value }: { value: unknown }) => parseStrictInteger(value))
+  @IsInt({ message: 'must be a safe integer' })
+  @Min(1)
+  @Max(MAX_RATE_LIMIT_COUNT)
+  RATE_LIMIT_SHORT_MAX!: number;
+
+  @Transform(({ value }: { value: unknown }) => parseStrictInteger(value))
+  @IsInt({ message: 'must be a safe integer' })
+  @Min(1)
+  @Max(MAX_SECURITY_TTL_MS)
+  RATE_LIMIT_MEDIUM_TTL_MS!: number;
+
+  @Transform(({ value }: { value: unknown }) => parseStrictInteger(value))
+  @IsInt({ message: 'must be a safe integer' })
+  @Min(1)
+  @Max(MAX_RATE_LIMIT_COUNT)
+  RATE_LIMIT_MEDIUM_MAX!: number;
+
+  @Transform(({ value }: { value: unknown }) => parseStrictInteger(value))
+  @IsInt({ message: 'must be a safe integer' })
+  @Min(1)
+  @Max(MAX_SECURITY_TTL_MS)
+  RATE_LIMIT_LONG_TTL_MS!: number;
+
+  @Transform(({ value }: { value: unknown }) => parseStrictInteger(value))
+  @IsInt({ message: 'must be a safe integer' })
+  @Min(1)
+  @Max(MAX_RATE_LIMIT_COUNT)
+  RATE_LIMIT_LONG_MAX!: number;
+
+  @Transform(({ value }: { value: unknown }) => parseStrictInteger(value))
+  @IsInt({ message: 'must be a safe integer' })
+  @Min(1)
+  @Max(MAX_JSON_BODY_LIMIT_BYTES)
+  REQUEST_JSON_LIMIT_BYTES!: number;
+
+  @Transform(({ value }: { value: unknown }) => parseStrictInteger(value))
+  @IsInt({ message: 'must be a safe integer' })
+  @Min(1)
+  @Max(MAX_URLENCODED_BODY_LIMIT_BYTES)
+  REQUEST_URLENCODED_LIMIT_BYTES!: number;
+
+  @Transform(({ value }: { value: unknown }) => parseStrictInteger(value))
+  @IsInt({ message: 'must be a safe integer' })
+  @Min(1)
+  @Max(MAX_URLENCODED_PARAMETER_LIMIT)
+  REQUEST_URLENCODED_PARAMETER_LIMIT!: number;
+
+  @IsString({ message: 'must be false or a comma-separated IP/CIDR allowlist' })
+  @Validate(TrustedProxyConfigurationConstraint, {
+    message: 'must contain only explicit IP addresses or CIDR ranges; /0 and wildcards are not allowed',
+  })
+  TRUST_PROXY!: string;
 }
 
 export interface ValidatedEnvironment {
@@ -114,6 +221,22 @@ export interface ValidatedEnvironment {
   LOG_PRETTY: boolean;
   LOG_HTTP_REQUESTS: boolean;
   LOG_SLOW_REQUEST_THRESHOLD_MS: number;
+  SECURITY_HELMET_ENABLED: boolean;
+  CORS_ENABLED: boolean;
+  CORS_ALLOWED_ORIGINS: string[];
+  CORS_CREDENTIALS: boolean;
+  CORS_MAX_AGE_SECONDS: number;
+  RATE_LIMIT_ENABLED: boolean;
+  RATE_LIMIT_SHORT_TTL_MS: number;
+  RATE_LIMIT_SHORT_MAX: number;
+  RATE_LIMIT_MEDIUM_TTL_MS: number;
+  RATE_LIMIT_MEDIUM_MAX: number;
+  RATE_LIMIT_LONG_TTL_MS: number;
+  RATE_LIMIT_LONG_MAX: number;
+  REQUEST_JSON_LIMIT_BYTES: number;
+  REQUEST_URLENCODED_LIMIT_BYTES: number;
+  REQUEST_URLENCODED_PARAMETER_LIMIT: number;
+  TRUST_PROXY: false | string[];
 }
 
 const appDefaults = {
@@ -160,6 +283,51 @@ function getLoggingDefaults(
   }
 }
 
+interface SecurityEnvironmentDefaults {
+  SECURITY_HELMET_ENABLED: boolean;
+  CORS_ENABLED: boolean;
+  CORS_ALLOWED_ORIGINS: string;
+  CORS_CREDENTIALS: boolean;
+  CORS_MAX_AGE_SECONDS: number;
+  RATE_LIMIT_ENABLED: boolean;
+  RATE_LIMIT_SHORT_TTL_MS: number;
+  RATE_LIMIT_SHORT_MAX: number;
+  RATE_LIMIT_MEDIUM_TTL_MS: number;
+  RATE_LIMIT_MEDIUM_MAX: number;
+  RATE_LIMIT_LONG_TTL_MS: number;
+  RATE_LIMIT_LONG_MAX: number;
+  REQUEST_JSON_LIMIT_BYTES: number;
+  REQUEST_URLENCODED_LIMIT_BYTES: number;
+  REQUEST_URLENCODED_PARAMETER_LIMIT: number;
+  TRUST_PROXY: string;
+}
+
+function getSecurityDefaults(
+  environment: Environment,
+): SecurityEnvironmentDefaults {
+  return {
+    SECURITY_HELMET_ENABLED: true,
+    CORS_ENABLED: true,
+    CORS_ALLOWED_ORIGINS:
+      environment === Environment.Production
+        ? ''
+        : 'http://localhost:4200',
+    CORS_CREDENTIALS: false,
+    CORS_MAX_AGE_SECONDS: 600,
+    RATE_LIMIT_ENABLED: environment !== Environment.Test,
+    RATE_LIMIT_SHORT_TTL_MS: 1_000,
+    RATE_LIMIT_SHORT_MAX: 10,
+    RATE_LIMIT_MEDIUM_TTL_MS: 60_000,
+    RATE_LIMIT_MEDIUM_MAX: 60,
+    RATE_LIMIT_LONG_TTL_MS: 3_600_000,
+    RATE_LIMIT_LONG_MAX: 1_000,
+    REQUEST_JSON_LIMIT_BYTES: 1_048_576,
+    REQUEST_URLENCODED_LIMIT_BYTES: 102_400,
+    REQUEST_URLENCODED_PARAMETER_LIMIT: 100,
+    TRUST_PROXY: 'false',
+  };
+}
+
 function parseBoolean(value: unknown): unknown {
   if (value === true || value === false) {
     return value;
@@ -184,6 +352,17 @@ function parsePositiveInteger(value: unknown): unknown {
   return Number.isSafeInteger(parsed) ? parsed : value;
 }
 
+function parseStrictInteger(value: unknown): unknown {
+  if (typeof value === 'number') {
+    return Number.isSafeInteger(value) ? value : String(value);
+  }
+  if (typeof value !== 'string' || !/^(?:0|[1-9]\d*)$/u.test(value)) {
+    return value;
+  }
+  const parsed = Number(value);
+  return Number.isSafeInteger(parsed) ? parsed : value;
+}
+
 export function validateEnvironment(
   config: Readonly<Record<string, unknown>>,
 ): ValidatedEnvironment {
@@ -195,6 +374,7 @@ export function validateEnvironment(
     ? (rawEnvironment as Environment)
     : Environment.Development;
   const loggingDefaults = getLoggingDefaults(environment);
+  const securityDefaults = getSecurityDefaults(environment);
   const input = {
     NODE_ENV: rawEnvironment,
     APP_NAME:
@@ -229,11 +409,97 @@ export function validateEnvironment(
       config.LOG_SLOW_REQUEST_THRESHOLD_MS === undefined
         ? loggingDefaults.LOG_SLOW_REQUEST_THRESHOLD_MS
         : config.LOG_SLOW_REQUEST_THRESHOLD_MS,
+    SECURITY_HELMET_ENABLED: parseBoolean(
+      config.SECURITY_HELMET_ENABLED === undefined
+        ? securityDefaults.SECURITY_HELMET_ENABLED
+        : config.SECURITY_HELMET_ENABLED,
+    ),
+    CORS_ENABLED: parseBoolean(
+      config.CORS_ENABLED === undefined
+        ? securityDefaults.CORS_ENABLED
+        : config.CORS_ENABLED,
+    ),
+    CORS_ALLOWED_ORIGINS:
+      config.CORS_ALLOWED_ORIGINS === undefined
+        ? securityDefaults.CORS_ALLOWED_ORIGINS
+        : config.CORS_ALLOWED_ORIGINS,
+    CORS_CREDENTIALS: parseBoolean(
+      config.CORS_CREDENTIALS === undefined
+        ? securityDefaults.CORS_CREDENTIALS
+        : config.CORS_CREDENTIALS,
+    ),
+    CORS_MAX_AGE_SECONDS:
+      config.CORS_MAX_AGE_SECONDS === undefined
+        ? securityDefaults.CORS_MAX_AGE_SECONDS
+        : config.CORS_MAX_AGE_SECONDS,
+    RATE_LIMIT_ENABLED: parseBoolean(
+      config.RATE_LIMIT_ENABLED === undefined
+        ? securityDefaults.RATE_LIMIT_ENABLED
+        : config.RATE_LIMIT_ENABLED,
+    ),
+    RATE_LIMIT_SHORT_TTL_MS:
+      config.RATE_LIMIT_SHORT_TTL_MS === undefined
+        ? securityDefaults.RATE_LIMIT_SHORT_TTL_MS
+        : config.RATE_LIMIT_SHORT_TTL_MS,
+    RATE_LIMIT_SHORT_MAX:
+      config.RATE_LIMIT_SHORT_MAX === undefined
+        ? securityDefaults.RATE_LIMIT_SHORT_MAX
+        : config.RATE_LIMIT_SHORT_MAX,
+    RATE_LIMIT_MEDIUM_TTL_MS:
+      config.RATE_LIMIT_MEDIUM_TTL_MS === undefined
+        ? securityDefaults.RATE_LIMIT_MEDIUM_TTL_MS
+        : config.RATE_LIMIT_MEDIUM_TTL_MS,
+    RATE_LIMIT_MEDIUM_MAX:
+      config.RATE_LIMIT_MEDIUM_MAX === undefined
+        ? securityDefaults.RATE_LIMIT_MEDIUM_MAX
+        : config.RATE_LIMIT_MEDIUM_MAX,
+    RATE_LIMIT_LONG_TTL_MS:
+      config.RATE_LIMIT_LONG_TTL_MS === undefined
+        ? securityDefaults.RATE_LIMIT_LONG_TTL_MS
+        : config.RATE_LIMIT_LONG_TTL_MS,
+    RATE_LIMIT_LONG_MAX:
+      config.RATE_LIMIT_LONG_MAX === undefined
+        ? securityDefaults.RATE_LIMIT_LONG_MAX
+        : config.RATE_LIMIT_LONG_MAX,
+    REQUEST_JSON_LIMIT_BYTES:
+      config.REQUEST_JSON_LIMIT_BYTES === undefined
+        ? securityDefaults.REQUEST_JSON_LIMIT_BYTES
+        : config.REQUEST_JSON_LIMIT_BYTES,
+    REQUEST_URLENCODED_LIMIT_BYTES:
+      config.REQUEST_URLENCODED_LIMIT_BYTES === undefined
+        ? securityDefaults.REQUEST_URLENCODED_LIMIT_BYTES
+        : config.REQUEST_URLENCODED_LIMIT_BYTES,
+    REQUEST_URLENCODED_PARAMETER_LIMIT:
+      config.REQUEST_URLENCODED_PARAMETER_LIMIT === undefined
+        ? securityDefaults.REQUEST_URLENCODED_PARAMETER_LIMIT
+        : config.REQUEST_URLENCODED_PARAMETER_LIMIT,
+    TRUST_PROXY:
+      config.TRUST_PROXY === undefined
+        ? securityDefaults.TRUST_PROXY
+        : config.TRUST_PROXY,
   };
   const normalizedInput = {
     ...input,
     LOG_SLOW_REQUEST_THRESHOLD_MS: parsePositiveInteger(
       input.LOG_SLOW_REQUEST_THRESHOLD_MS,
+    ),
+    CORS_MAX_AGE_SECONDS: parseStrictInteger(input.CORS_MAX_AGE_SECONDS),
+    RATE_LIMIT_SHORT_TTL_MS: parseStrictInteger(input.RATE_LIMIT_SHORT_TTL_MS),
+    RATE_LIMIT_SHORT_MAX: parseStrictInteger(input.RATE_LIMIT_SHORT_MAX),
+    RATE_LIMIT_MEDIUM_TTL_MS: parseStrictInteger(
+      input.RATE_LIMIT_MEDIUM_TTL_MS,
+    ),
+    RATE_LIMIT_MEDIUM_MAX: parseStrictInteger(input.RATE_LIMIT_MEDIUM_MAX),
+    RATE_LIMIT_LONG_TTL_MS: parseStrictInteger(input.RATE_LIMIT_LONG_TTL_MS),
+    RATE_LIMIT_LONG_MAX: parseStrictInteger(input.RATE_LIMIT_LONG_MAX),
+    REQUEST_JSON_LIMIT_BYTES: parseStrictInteger(
+      input.REQUEST_JSON_LIMIT_BYTES,
+    ),
+    REQUEST_URLENCODED_LIMIT_BYTES: parseStrictInteger(
+      input.REQUEST_URLENCODED_LIMIT_BYTES,
+    ),
+    REQUEST_URLENCODED_PARAMETER_LIMIT: parseStrictInteger(
+      input.REQUEST_URLENCODED_PARAMETER_LIMIT,
     ),
   };
   const validated = plainToInstance(EnvironmentVariables, normalizedInput, {
@@ -245,6 +511,54 @@ export function validateEnvironment(
       (message) => error.property + ': ' + message,
     ),
   );
+
+  let corsOrigins: string[] = [];
+  try {
+    corsOrigins = parseCorsAllowedOrigins(
+      normalizedInput.CORS_ALLOWED_ORIGINS,
+      environment,
+      validated.CORS_ENABLED === true,
+    );
+  } catch (error) {
+    messages.push(
+      'CORS_ALLOWED_ORIGINS: ' +
+        (error instanceof Error ? error.message : 'must be a valid origin list'),
+    );
+  }
+
+  let trustedProxy: false | string[] = false;
+  try {
+    trustedProxy = parseTrustedProxyConfiguration(normalizedInput.TRUST_PROXY);
+  } catch (error) {
+    messages.push(
+      'TRUST_PROXY: ' +
+        (error instanceof Error
+          ? error.message
+          : 'must be false or an explicit proxy allowlist'),
+    );
+  }
+
+  if (
+    environment === Environment.Production &&
+    validated.CORS_ENABLED === true &&
+    config.CORS_ALLOWED_ORIGINS === undefined
+  ) {
+    messages.push(
+      'CORS_ALLOWED_ORIGINS: must be explicitly configured when CORS is enabled in production',
+    );
+  }
+  if (
+    environment === Environment.Production &&
+    validated.SECURITY_HELMET_ENABLED !== true
+  ) {
+    messages.push('SECURITY_HELMET_ENABLED: must be true in production');
+  }
+  if (
+    environment === Environment.Production &&
+    validated.RATE_LIMIT_ENABLED !== true
+  ) {
+    messages.push('RATE_LIMIT_ENABLED: must be true in production');
+  }
 
   if (
     validated.NODE_ENV === Environment.Production &&
@@ -270,5 +584,22 @@ export function validateEnvironment(
     LOG_PRETTY: validated.LOG_PRETTY,
     LOG_HTTP_REQUESTS: validated.LOG_HTTP_REQUESTS,
     LOG_SLOW_REQUEST_THRESHOLD_MS: validated.LOG_SLOW_REQUEST_THRESHOLD_MS,
+    SECURITY_HELMET_ENABLED: validated.SECURITY_HELMET_ENABLED,
+    CORS_ENABLED: validated.CORS_ENABLED,
+    CORS_ALLOWED_ORIGINS: corsOrigins,
+    CORS_CREDENTIALS: validated.CORS_CREDENTIALS,
+    CORS_MAX_AGE_SECONDS: validated.CORS_MAX_AGE_SECONDS,
+    RATE_LIMIT_ENABLED: validated.RATE_LIMIT_ENABLED,
+    RATE_LIMIT_SHORT_TTL_MS: validated.RATE_LIMIT_SHORT_TTL_MS,
+    RATE_LIMIT_SHORT_MAX: validated.RATE_LIMIT_SHORT_MAX,
+    RATE_LIMIT_MEDIUM_TTL_MS: validated.RATE_LIMIT_MEDIUM_TTL_MS,
+    RATE_LIMIT_MEDIUM_MAX: validated.RATE_LIMIT_MEDIUM_MAX,
+    RATE_LIMIT_LONG_TTL_MS: validated.RATE_LIMIT_LONG_TTL_MS,
+    RATE_LIMIT_LONG_MAX: validated.RATE_LIMIT_LONG_MAX,
+    REQUEST_JSON_LIMIT_BYTES: validated.REQUEST_JSON_LIMIT_BYTES,
+    REQUEST_URLENCODED_LIMIT_BYTES: validated.REQUEST_URLENCODED_LIMIT_BYTES,
+    REQUEST_URLENCODED_PARAMETER_LIMIT:
+      validated.REQUEST_URLENCODED_PARAMETER_LIMIT,
+    TRUST_PROXY: trustedProxy,
   };
 }

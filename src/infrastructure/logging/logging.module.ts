@@ -1,4 +1,4 @@
-import { Module, type DynamicModule } from '@nestjs/common';
+import { Global, Module, type DynamicModule } from '@nestjs/common';
 import { ConfigModule, type ConfigType } from '@nestjs/config';
 import { LoggerModule } from 'nestjs-pino';
 import type { DestinationStream } from 'pino';
@@ -148,6 +148,7 @@ function createLoggerParams(
   };
 }
 
+@Global()
 @Module({})
 export class LoggingInfrastructureModule {
   static register(destination?: DestinationStream): DynamicModule {

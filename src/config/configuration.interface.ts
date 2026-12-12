@@ -17,3 +17,31 @@ export interface LoggingConfiguration {
   httpRequests: boolean;
   slowRequestThresholdMs: number;
 }
+
+export interface RateLimitPolicyConfiguration {
+  ttlMs: number;
+  limit: number;
+}
+
+export interface SecurityConfiguration {
+  environment: Environment;
+  helmetEnabled: boolean;
+  cors: {
+    enabled: boolean;
+    allowedOrigins: string[];
+    credentials: boolean;
+    maxAgeSeconds: number;
+  };
+  rateLimit: {
+    enabled: boolean;
+    short: RateLimitPolicyConfiguration;
+    medium: RateLimitPolicyConfiguration;
+    long: RateLimitPolicyConfiguration;
+  };
+  requestBody: {
+    jsonLimitBytes: number;
+    urlencodedLimitBytes: number;
+    urlencodedParameterLimit: number;
+  };
+  trustedProxy: false | string[];
+}

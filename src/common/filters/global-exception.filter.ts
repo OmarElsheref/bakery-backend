@@ -16,7 +16,7 @@ import type { ApiErrorResponse } from '../interfaces/error-response.interface.js
 import type { LocalizedMessage } from '../interfaces/localized-message.interface.js';
 import { BusinessException } from '../exceptions/business.exception.js';
 import { ValidationException } from '../exceptions/validation.exception.js';
-import { createResponseMeta } from '../utils/response-meta.util.js';
+import { createApiErrorResponse } from '../utils/api-error-response.util.js';
 import { ApplicationLoggerService } from '../../infrastructure/logging/application-logger.service.js';
 import { getSafeExceptionType } from '../utils/log-redaction.util.js';
 
@@ -126,18 +126,13 @@ export class GlobalExceptionFilter implements ExceptionFilter {
     errors: ApiErrorResponse['errors'],
     request: unknown,
   ): ApiErrorResponse {
-    return {
-      success: false,
+    return createApiErrorResponse({
       statusCode,
       errorCode,
-      message: { en: message.en, ar: message.ar },
-      errors: errors.map((error) => ({
-        field: error.field,
-        code: error.code,
-        message: { en: error.message.en, ar: error.message.ar },
-      })),
-      meta: createResponseMeta(request),
-    };
+      message,
+      errors,
+      request,
+    });
   }
 }
 

@@ -17,6 +17,7 @@ describe('Pino HTTP configuration', () => {
       LOG_PRETTY: 'false',
       LOG_HTTP_REQUESTS: 'true',
       LOG_SLOW_REQUEST_THRESHOLD_MS: '1000',
+      CORS_ENABLED: 'false',
     });
     const options = createPinoHttpOptions(
       createAppConfiguration(environment),

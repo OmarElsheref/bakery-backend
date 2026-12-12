@@ -4,12 +4,14 @@ import { createAppConfigModuleOptions } from './config/app.config.js';
 import { GLOBAL_HTTP_PROVIDERS } from './common/http.providers.js';
 import { RequestContextModule } from './common/request-context.module.js';
 import { LoggingInfrastructureModule } from './infrastructure/logging/logging.module.js';
+import { SecurityInfrastructureModule } from './infrastructure/security/security.module.js';
 
 @Module({
   imports: [
     ConfigModule.forRoot(createAppConfigModuleOptions()),
     RequestContextModule,
     LoggingInfrastructureModule.register(),
+    SecurityInfrastructureModule.register(),
   ],
   providers: GLOBAL_HTTP_PROVIDERS,
 })
