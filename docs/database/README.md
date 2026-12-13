@@ -31,6 +31,10 @@ The [Customers, Employees, and Branches Database Design](customers-employees-bra
 
 The [Product and Customization Database Design](products-customization/README.md) proposes 22 entities for categories, products, sellable variants, media metadata, tags, scoped allergen assessment, immutable configuration revisions, customization/options, exact variant price history, branch catalog offering, and product lifecycle. It reuses the Phase 4.3 `Branch` and Phase 4.2 `User`; product configuration is separated from stock, recipes, production capacity, order snapshots, promotions, and payment. `ProductBundleComponent` is justified by the documented curated-gift-box screen. All open catalog/pricing/branch decisions remain open; see [Phase 4.4 readiness and traceability](products-customization/open-decisions.md) and [ADR 005](../decisions/005-products-customization-schema.md). Documentation only; no schema or application behavior is implemented.
 
+## Phase 4.5 — Suppliers and procurement
+
+The [Suppliers and Procurement Database Design](suppliers-procurement/README.md) proposes 25 entities for supplier records/items/prices, purchase-order revisions, versioned approval policies, approval decisions, PO-backed receipt and inspection facts, discrepancies, and returns. `PurchaseOrderRevisionItem`, `PurchaseApprovalPolicyVersion`, and `PurchaseReturnStatusHistory` are justified additions for immutable line terms, frozen authority policy, and return lifecycle history. It references Phase 4.2 User/RBAC and Phase 4.3 Branch; Ingredient, UnitOfMeasure, StockLocation, InventoryLot and StockMovement remain forward references to Phase 4.6. Finance retains invoices, payables, credits/refunds and settlement. OQ-PROC-001/002, OQ-ORG-003, OQ-INV-004..006 and financial/audit questions remain open. See [Phase 4.5 open decisions](suppliers-procurement/open-decisions.md) and [ADR 006](../decisions/006-suppliers-procurement-schema.md). Documentation only; no database or application behavior is implemented.
+
 ## Current implementation facts
 
 - The application is a NestJS/TypeScript modular-monolith foundation.
