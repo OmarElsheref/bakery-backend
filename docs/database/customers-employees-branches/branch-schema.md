@@ -39,4 +39,6 @@ There is no `business_id`, `tenant_id`, subscription status, or per-tenant confi
 
 The proposed catalog-side relationship is documented as `BranchProduct`/`BranchProductVariant` in [Phase 4.4](../products-customization/branch-product-availability-schema.md). It does not add fields to Branch or make inventory/orderability/branch pricing Organization-owned.
 
+Phase 4.5 purchase orders, receipts and returns also reference the Phase 4.3 `Branch` for staff scope and receiving destination; procurement details remain in [the Suppliers/Procurement design](../suppliers-procurement/README.md). A Branch reference does not imply purchasing authorization, which must be checked through Identity/RBAC and the approved employee assignment rules.
+
 **Lifecycle/privacy/trace:** Public contact and physical-location data; restrict administration, apply authorized archive flow, and preserve financial/order/inventory references. FR-ORG-001/002/004; BR-ORG-001..004; OQ-ORG-001..004, OQ-ADM-001, OQ-DATA-001, OQ-AUD-001/002.

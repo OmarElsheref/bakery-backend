@@ -30,6 +30,8 @@ The business and architecture documents are the planning reference for future fe
 - [ADR 004: proposed customers, employees, and branches schema](docs/decisions/004-customers-employees-branches-schema.md)
 - [Products and customization database design (Phase 4.4; proposed)](docs/database/products-customization/README.md)
 - [ADR 005: proposed product customization and variant architecture](docs/decisions/005-products-customization-schema.md)
+- [Suppliers and procurement database design (Phase 4.5; proposed)](docs/database/suppliers-procurement/README.md)
+- [ADR 006: proposed supplier, purchasing, approval, and receiving architecture](docs/decisions/006-suppliers-procurement-schema.md)
 - [Development roadmap](docs/roadmap/development-roadmap.md)
 - [Current API and infrastructure notes](#api-prefix-and-versioning)
 

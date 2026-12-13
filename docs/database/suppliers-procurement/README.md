@@ -1,0 +1,67 @@
+# Suppliers and Procurement Database Design — Phase 4.5
+
+> **Status: Proposed conceptual/logical design for owner review.** This directory contains documentation only. It does not create APIs, executable Prisma schema, migrations, database tables, seed records, inventory behavior, or financial behavior.
+
+## Scope and dependencies
+
+This phase designs supplier records and procurement commitments, immutable purchase revisions, configurable approval policies, receipt/inspection/discrepancy history, and supplier returns. It follows [Phase 4.1 standards](../README.md), reuses `User` and scoped `UserRoleAssignment` from [Phase 4.2](../identity-authorization/README.md), actual `Branch` from [Phase 4.3](../customers-employees-branches/README.md), and the product-specific standards from [Phase 4.4](../products-customization/README.md). PostgreSQL and Prisma are still not configured in this repository.
+
+Phase 4.6 has not been designed. `Ingredient`, `UnitOfMeasure`, `StockLocation`, `InventoryLot`, and `StockMovement` appear only as named forward references; this phase does not define their columns or behavior. Finance remains the owner of invoices, accounts payable, supplier credits/refunds, settlement, tax and landed-cost policy. No standalone Phase 3.2 decision document was found; no decision from an undocumented source is treated as approved.
+
+## Entity inventory
+
+This proposal contains **25 entities**. Three are justified additions beyond the candidate list: `PurchaseOrderRevisionItem` preserves line-level commercial facts for each immutable revision; `PurchaseApprovalPolicyVersion` pins each approval decision to one effective policy definition; `PurchaseReturnStatusHistory` preserves physical-return and settlement transitions without rewriting the return header.
+
+1. Supplier management: `Supplier`, `SupplierContact`, `SupplierAddress`, `SupplierDocument`, `SupplierStatusHistory`.
+2. Sourcing and price: `SupplierIngredient`, `SupplierPriceHistory`.
+3. Purchase commitments: `PurchaseOrder`, `PurchaseOrderItem`, `PurchaseOrderRevision`, `PurchaseOrderRevisionItem`, `PurchaseOrderStatusHistory`, `PurchaseOrderAttachment`.
+4. Approval: `PurchaseApprovalPolicy`, `PurchaseApprovalPolicyVersion`, `PurchaseApprovalStep`, `PurchaseApproval`.
+5. Receiving and quality: `GoodsReceipt`, `GoodsReceiptItem`, `GoodsReceiptLot`, `QualityInspection`, `ReceiptDiscrepancy`.
+6. Returns: `PurchaseReturn`, `PurchaseReturnItem`, `PurchaseReturnStatusHistory`.
+
+## Reading guide
+
+1. [Domain overview and project assessment](domain-overview.md)
+2. [Supplier profile](supplier-schema.md)
+3. [Supplier contacts and addresses](supplier-contacts-addresses-schema.md)
+4. [Supplier documents](supplier-documents-schema.md)
+5. [Supplier ingredient mappings](supplier-ingredients-schema.md)
+6. [Supplier price history](supplier-price-history-schema.md)
+7. [Supplier lifecycle](supplier-lifecycle-schema.md)
+8. [Purchase order aggregate](purchase-orders-schema.md)
+9. [Purchase order line identity and terms](purchase-order-items-schema.md)
+10. [Immutable revisions](purchase-order-revisions-schema.md)
+11. [Purchase lifecycle](purchase-order-lifecycle.md)
+12. [Approval policies and versions](purchase-approval-policies.md)
+13. [Approval decisions](purchase-approvals-schema.md)
+14. [Goods receipts](goods-receipts-schema.md)
+15. [Receipt line quantities](goods-receipt-items-schema.md)
+16. [Receipt lots](receipt-lots-schema.md)
+17. [Quality inspections](quality-inspections-schema.md)
+18. [Receipt discrepancies](receipt-discrepancies-schema.md)
+19. [Partial receiving](partial-receiving.md)
+20. [Purchase returns](purchase-returns-schema.md)
+21. [Inventory integration boundary](inventory-integration.md)
+22. [Finance integration boundary](finance-integration.md)
+23. [Supplier performance measures](supplier-performance.md)
+24. [Worked examples](business-examples.md)
+25. [Entity dictionary](entity-dictionary.md)
+26. [ER diagrams](suppliers-procurement-erd.md)
+27. [Constraints and indexes](constraints-and-indexes.md)
+28. [Transaction boundaries and concurrency](transaction-boundaries.md)
+29. [Illustrative Prisma fragments](proposed-prisma-models.md)
+30. [Requirements traceability](requirements-traceability.md)
+31. [Open decisions and blockers](open-decisions.md)
+32. [ADR 006](../../decisions/006-suppliers-procurement-schema.md)
+
+The Procurement domain owns supplier commercial metadata, sourcing relationships, purchasing requests and revisions, approval evidence, receiving facts, inspections, discrepancies and return requests. Inventory alone owns stock locations, lots, movements, balances and reservations. Finance alone owns invoices, payables, credit/refund and settlement facts. A PO approval is not supplier payment; receiving does not itself settle an invoice.
+
+## Provisional design principles
+
+- Preserve approved supplier terms on immutable PurchaseOrderRevision and PurchaseOrderRevisionItem rows. A later SupplierPriceHistory change never rewrites an approved purchase.
+- Separate draft/submitted revision editing, approval decisions, supplier commitment, receipt progress, and financial settlement. Receipt progress is derived from receipt/inspection facts; settlement belongs to Finance.
+- Only inspected and approved accepted quantities may be posted to Inventory. PO creation/approval alone never changes stock.
+- Keep exact quantity/price decimals and UOM/conversion snapshots. Precision, rounding, currency, tax, costing, tolerance and conversion policy remain open.
+- Keep all branch-scoped activity linked to Phase 4.3 `branches.id`; authorization remains in Identity/RBAC and is checked at the server boundary.
+- Use forward references to Phase 4.6 and do not add duplicate Ingredient, Unit, InventoryLot, StockMovement, or Finance models.
+
