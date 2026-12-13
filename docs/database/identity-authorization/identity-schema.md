@@ -16,7 +16,7 @@
 | `created_at` | `createdAt` | `timestamptz` | NOT NULL; database default proposed | Creation instant, stored/handled as UTC. |
 | `updated_at` | `updatedAt` | `timestamptz` | NOT NULL; authority TBD | Last mutable account change; a database default/trigger or ORM authority must be chosen consistently. |
 
-**Primary/foreign keys:** `id` primary key. No profile, branch, or role foreign key is stored on this row. Future `customer_profiles.user_id` and `employees.user_id` should reference it with an explicit FK after Phase 4.3 owns those tables.
+**Primary/foreign keys:** `id` primary key. No profile, branch, or role foreign key is stored on this row. The proposed `customer_profiles.user_id` and `employee_profiles.user_id` in [Phase 4.3](../customers-employees-branches/README.md) each reference it with an explicit FK.
 
 **Constraints and indexes:** check `account_status` candidate values; check `preferred_language IN ('en','ar')`; check `authorization_version > 0`. Candidate indexes: `id` PK; `(account_status, created_at)` only if measured support/admin listing requires it. Do not index last-login without an actual operational query.
 

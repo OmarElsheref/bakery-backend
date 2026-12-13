@@ -8,7 +8,7 @@
 - Event instants use PostgreSQL timestamptz with UTC application semantics. The exact timestamp precision/default authority is not set here.
 - Physical names are plural snake_case; proposed Prisma models are singular PascalCase and fields camelCase with explicit maps.
 - Durable history uses RESTRICT rather than broad cascade deletion. Deletion/anonymization must follow OQ-DATA-001 and OQ-AUD-001.
-- FKs to branches point to the future Organization-owned Branch model; that model is not defined or counted here.
+- Branch FKs point to the separately proposed Organization-owned Branch in [Phase 4.3](../customers-employees-branches/README.md); it is not defined or counted among these Phase 4.2 entities.
 
 ## Entity inventory
 

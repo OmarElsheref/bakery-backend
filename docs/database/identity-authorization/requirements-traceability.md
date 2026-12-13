@@ -13,13 +13,13 @@
 | FR-ID-005 | APPROVED | Guest is not persisted as User, Role, or assignment. | Public browse remains outside identity persistence. |
 | FR-ID-006 | PROPOSED | UserIdentifier verification state plus revocable UserSession/RefreshToken model. | Verification method and session/token policy remain open. |
 | FR-ID-007 | TBD | Schema can represent versioned contacts, credential policy, expiry/rotation, and versioned consent. | No related policy is marked final. |
-| FR-CUS-001 | PROPOSED | Future Customer profile references users.id; no customer profile table/name/address is defined in this phase. | OQ-DATA-001; Phase 4.3 owns profile fields. |
-| FR-CUS-002 | PROPOSED | Delivery-address data, default selection, and address ownership are outside this schema; future Customer profile/address design owns them. | OQ-DATA-001; Phase 4.3 and delivery workflow design. |
-| FR-CUS-003 | DESIGN_DERIVED | Favorites are not identity records and are not modeled here; future Customer/Catalog ownership defines them. | Phase 4.3/customer feature design. |
+| FR-CUS-001 | PROPOSED | Customer profile references users.id; profile/name/address fields are defined separately in [Phase 4.3](../customers-employees-branches/README.md), not in this phase. | OQ-DATA-001; Customer Management owns profile fields. |
+| FR-CUS-002 | PROPOSED | Delivery-address data, default selection, and address ownership are outside this schema; Customer Management specifies them in [Phase 4.3](../customers-employees-branches/README.md). | OQ-DATA-001; order snapshot remains future Sales design. |
+| FR-CUS-003 | DESIGN_DERIVED | Favorites are not identity records and are not modeled here; future Customer/Catalog ownership defines them. | They remain outside Phase 4.3's 11 entities as well. |
 | FR-CUS-004 | PROPOSED | Consent/privacy evidence is purpose-specific and append-only, with retention not invented. | Purpose, legal basis, retention, deletion, and withdrawal unresolved. |
 | FR-ORG-001 | APPROVED | Business-wide role scope is implicit within one business; no tenant/business key. | Preserves ADR 001. |
-| FR-ORG-002 | PROPOSED | Branch identity, address, contacts, operating hours, and operational settings belong to the Organization-owned Branch model, not Identity. | Phase 4.3 owns the Branch schema; no branch master table is introduced here. |
-| FR-ORG-003 | PROPOSED | UserRoleAssignment supports different branch-scoped roles; branch_id references future Organization Branch. | OQ-ORG-003 and Phase 4.3 Branch/Employee design. |
+| FR-ORG-002 | PROPOSED | Branch identity, address, contacts, operating hours, and lifecycle belong to the Organization-owned model specified in [Phase 4.3](../customers-employees-branches/README.md), not Identity. | The Phase 4.2 set does not introduce a branch table. |
+| FR-ORG-003 | PROPOSED | UserRoleAssignment supports branch-scoped roles; `branch_id` references Organization Branch, while EmployeeBranchAssignment separately records membership in [Phase 4.3](../customers-employees-branches/README.md). | OQ-ORG-003; both facts may be required for staff access, and neither implies the other. |
 | FR-ORG-004 | TBD | Branch authorization is server-side and independent of customer branch-selection behavior. | OQ-ORG-001; does not decide branch discovery/default selection. |
 | FR-AN-002 | PROPOSED | Identity-owned SecurityEvent records selected sensitive account/access events and emits through a future contract. | OQ-AUD-001/002; not a new central AuditLog. |
 
@@ -58,7 +58,7 @@ The candidate Super Admin and initial employee-role set reproduce the proposed u
 - **WF-002 — Password recovery:** public responses do not disclose account existence; proof is bounded and single-use as a proposed policy; credential change revokes sessions in one transaction.
 - **WF-003 — Guest browsing:** guest is an unauthenticated visitor; no persisted guest principal/role.
 - **Domain boundaries:** Identity owns credentials and authorization decisions; Customer owns profile/address data; Organization owns Employee/Branch data; Audit owns cross-domain review/read projections.
-- **Module dependencies:** no module writes another module's records directly. Identity uses a future Branch reference and profile/employee contracts without importing their persistence models.
+- **Module dependencies:** no module writes another module's records directly. Identity references the proposed Branch and uses profile/employee contracts in [Phase 4.3](../customers-employees-branches/README.md) without importing their persistence models.
 - **ADR 001:** accepted topology remains single business with branches.
 - **ADR 002 / Phase 4.1:** UUID/naming/data/transaction/security standards are proposed; PostgreSQL/Prisma are still unconfigured.
 - **Existing runtime:** NestJS, request context, bilingual responses, API versioning, security middleware, and Vitest stay unchanged.

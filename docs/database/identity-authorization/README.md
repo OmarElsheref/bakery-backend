@@ -6,7 +6,7 @@
 
 This set designs the future Identity, Authentication, Session, Authorization, MFA, Employee Invitation, Legal Consent, and identity Security Event data for the single-business backend. It follows the [Phase 4.1 database standards](../README.md) and preserves the approved single-business/multi-branch architecture. Branch is an operational scope; no tenant identifiers or tenant isolation are introduced.
 
-This phase does not add database configuration or application behavior. Customer and Employee profile entities are intentionally left for Phase 4.3. The identity domain owns the common `User` principal; future Customer and Employee profiles reference it through `user_id`. Full `Branch` is also deferred; scoped assignment documents a future FK contract to the Organization-owned branch table without defining it here.
+This phase does not add database configuration or application behavior. Customer and Employee profiles and the Organization-owned Branch model are specified separately in [Phase 4.3](../customers-employees-branches/README.md). This Phase 4.2 set still owns only the common `User` principal, authentication records, and authorization grants; its proposed profile/branch FKs point to those separately owned models. Those Phase 4.3 definitions remain proposals, not implemented tables.
 
 ## Proposed entity set
 
@@ -65,4 +65,4 @@ The logical ID type is PostgreSQL `uuid`, with UUIDv7 proposed. Before implement
 
 ## Documentation-only constraint
 
-Fenced PostgreSQL and Prisma blocks are incomplete illustrations. Do not run them, create `schema.prisma`, or treat their syntax as verified against an installed dependency. Exact token-duration values are marked proposed/TBD. The existing app remains unchanged, and Phase 4.3 is not included.
+Fenced PostgreSQL and Prisma blocks are incomplete illustrations. Do not run them, create `schema.prisma`, or treat their syntax as verified against an installed dependency. Exact token-duration values are marked proposed/TBD. The existing app remains unchanged; Phase 4.3 is a separate design set linked above.

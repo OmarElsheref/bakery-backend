@@ -1,6 +1,6 @@
 # Identity and Authorization ER Diagrams
 
-> **Status: Proposed conceptual ERD.** Entities in UPPER_SNAKE_CASE are the 20 proposed Identity/Authorization tables. BRANCHES, CUSTOMER_PROFILES, EMPLOYEES, and central audit are external/future owners and are not created here.
+> **Status: Proposed conceptual ERD.** Entities in UPPER_SNAKE_CASE are the 20 proposed Identity/Authorization tables. BRANCHES, CUSTOMER_PROFILES, EMPLOYEE_PROFILES, and central audit belong to separately proposed domains and are not created here.
 
 ## 1. Principal, credentials, sessions, verification, MFA, security events
 
@@ -24,12 +24,12 @@ erDiagram
   USER_SESSIONS o|--o{ SECURITY_EVENTS : context
   BRANCHES o|--o{ SECURITY_EVENTS : optional_scope
   USERS ||--o| CUSTOMER_PROFILES : may_link_to
-  USERS ||--o| EMPLOYEES : may_link_to
+  USERS ||--o| EMPLOYEE_PROFILES : may_link_to
 ```
 
 **Cardinality:** Each credential belongs to exactly one user; a user has zero or one local password credential. A user has zero or many identifiers, sessions, verification/recovery records, MFA methods, recovery codes, and security events. Each session has zero or many refresh-token generations. Each verification/reset proof references exactly one user and one target identifier, which must belong to that user. Each security event has zero or one actor, subject, session, and branch context.
 
-The final two links refer to the future profile tables. Identity owns neither table. A person may have both a customer profile and an employee profile.
+The profile links refer to the separately proposed CustomerProfile and EmployeeProfile tables in [Phase 4.3](../customers-employees-branches/README.md). Identity owns neither table. A person may have both profiles.
 
 ## 2. RBAC, branch scope, and employee invitations
 
@@ -47,7 +47,7 @@ erDiagram
   BRANCHES o|--o{ EMPLOYEE_INVITATION_GRANTS : optional_scope
 ```
 
-**Cardinality:** A role and permission are related through many historical RolePermission rows; at most one active row per pair. Users and roles are many-to-many through historical UserRoleAssignment rows. Each active assignment is either business-wide with no branch or branch-scoped with exactly one future Branch reference. One invitation may contain one or more intended role/scope grants; each grant has one role and, for BRANCH scope, one branch. The inviter is required; the accepting user is optional until accepted.
+**Cardinality:** A role and permission are related through many historical RolePermission rows; at most one active row per pair. Users and roles are many-to-many through historical UserRoleAssignment rows. Each active assignment is either business-wide with no branch or branch-scoped with exactly one Organization Branch reference proposed in [Phase 4.3](../customers-employees-branches/README.md). One invitation may contain one or more intended role/scope grants; each grant has one role and, for BRANCH scope, one branch. The inviter is required; the accepting user is optional until accepted.
 
 ## 3. Versioned documents and consent evidence
 
@@ -63,7 +63,7 @@ Each consent event references exactly one user and one exact language/version of
 ## Boundary notes
 
 - Mermaid edges represent candidate FK/cardinality intent, not installed tables or a validated Prisma graph.
-- Branches is owned by Organization; customer_profiles by Customer Management; employees by Organization. Their IDs and lifecycle are cross-domain contracts pending Phase 4.3.
+- Branches is owned by Organization; customer_profiles by Customer Management; employee_profiles by Organization. Their proposed identifiers and lifecycle are documented in [Phase 4.3](../customers-employees-branches/README.md); the diagrams here retain them as external to the 20 Identity/Authorization entities.
 - No branch_id is attached to a user principal. Branch scope lives on assignments/invitation grants and is resolved server-side.
 - No tenant/business_id node or tenant relation exists. BUSINESS scope is implicit in the approved single-business topology.
 - SecurityEvent is the Identity-owned source event. A future Audit/Analytics module may consume a contract; no duplicate AuditLog FK/table is added.

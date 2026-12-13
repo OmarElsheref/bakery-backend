@@ -68,7 +68,7 @@ ALTER TABLE user_role_assignments
   );
 ```
 
-The CHECK proves only the row shape. It does not prove target branch validity, role scope policy, grantor authority, or current employee status. The future Branch FK and application authorization transaction address those separate invariants.
+The CHECK proves only the row shape. It does not prove target branch validity, role scope policy, grantor authority, current employee status, or active branch membership. The Branch/EmployeeBranchAssignment targets are proposed in [Phase 4.3](../customers-employees-branches/README.md); an application authorization transaction must address the cross-row invariants.
 
 ## Refresh-token chain constraints
 
