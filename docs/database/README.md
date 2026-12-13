@@ -19,6 +19,10 @@ Every convention here is **PROPOSED** until explicitly accepted by the project o
 9. [Database design readiness](database-design-readiness.md) — traceability, open decisions, and gates before detailed ERD/schema decisions.
 10. [ADR 002](../decisions/002-database-standards.md) — a proposed record of the standards for owner review.
 
+## Phase 4.2 — Identity and authorization schema design
+
+The [Identity and Authorization Database Design](identity-authorization/README.md) documents the proposed logical and physical design for user identity, credentials, sessions, recovery, MFA, scoped authorization, employee invitations, legal consent, and security events. Its 20 entities and example Prisma shapes are documentation only; all unresolved policy values remain proposed or TBD. See [ADR 003](../decisions/003-identity-authorization-schema.md) for the decision record.
+
 ## Current implementation facts
 
 - The application is a NestJS/TypeScript modular-monolith foundation.

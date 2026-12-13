@@ -1,0 +1,68 @@
+# Identity and Authorization Database Design — Phase 4.2
+
+> **Status: Proposed design for review.** This is conceptual/logical database documentation with illustrative physical details. It is not an approved identity policy, executable Prisma schema, migration, or implementation.
+
+## Scope
+
+This set designs the future Identity, Authentication, Session, Authorization, MFA, Employee Invitation, Legal Consent, and identity Security Event data for the single-business backend. It follows the [Phase 4.1 database standards](../README.md) and preserves the approved single-business/multi-branch architecture. Branch is an operational scope; no tenant identifiers or tenant isolation are introduced.
+
+This phase does not add database configuration or application behavior. Customer and Employee profile entities are intentionally left for Phase 4.3. The identity domain owns the common `User` principal; future Customer and Employee profiles reference it through `user_id`. Full `Branch` is also deferred; scoped assignment documents a future FK contract to the Organization-owned branch table without defining it here.
+
+## Proposed entity set
+
+The design contains **20 proposed entities**:
+
+1. User
+2. UserIdentifier
+3. UserCredential
+4. UserSession
+5. RefreshToken
+6. EmailVerificationToken
+7. PhoneVerificationChallenge
+8. PasswordResetToken
+9. MfaMethod
+10. MfaRecoveryCode
+11. Role
+12. Permission
+13. RolePermission
+14. UserRoleAssignment
+15. EmployeeInvitation
+16. EmployeeInvitationGrant
+17. LegalDocument
+18. LegalDocumentVersion
+19. UserConsent
+20. SecurityEvent
+
+`Branch`, `Customer`, `Employee`, and central `AuditLog` are external/future domain concepts, not counted in these 20 entities. No generic token table or duplicate central audit table is proposed.
+
+## Navigation
+
+- [Domain overview](domain-overview.md)
+- [Identity and identifiers](identity-schema.md)
+- [Password credentials](credentials-schema.md)
+- [Sessions and refresh tokens](session-schema.md)
+- [Verification and recovery](verification-recovery-schema.md)
+- [MFA](mfa-schema.md)
+- [Roles and permissions](roles-permissions-schema.md)
+- [Scoped role assignments](scoped-authorization-schema.md)
+- [Employee invitations](employee-invitations-schema.md)
+- [Legal documents and consent](legal-consent-schema.md)
+- [Security events](security-events-schema.md)
+- [Entity dictionary](entity-dictionary.md)
+- [ER diagrams](identity-authorization-erd.md)
+- [Constraints and indexes](constraints-and-indexes.md)
+- [Transaction boundaries](transaction-boundaries.md)
+- [Illustrative Prisma fragments](proposed-prisma-models.md)
+- [Requirements traceability](requirements-traceability.md)
+- [Open decisions and blockers](open-decisions.md)
+- [ADR 003: proposed identity and scoped authorization](../../decisions/003-identity-authorization-schema.md)
+
+## Standards and decision labels
+
+All technical choices are **PROPOSED** unless this set explicitly marks an existing requirement **APPROVED** or **DESIGN_DERIVED**. An open question remains **TBD** until the owner decides it. In particular, the attached phase's password limits, token lifetimes, verification gates, MFA policy, and initial role list are recommendations only. Their presence in an example does not approve them.
+
+The logical ID type is PostgreSQL `uuid`, with UUIDv7 proposed. Before implementation, select the minimum PostgreSQL and Prisma versions and one ID-generation authority. Current PostgreSQL `uuidv7()` is available from PostgreSQL 18; the current Prisma ORM v7 reference shows ORM-generated `uuid(7)`. That generation occurs in Prisma, so other writers need a compatible ID source. Neither option has been installed or validated in this repository.
+
+## Documentation-only constraint
+
+Fenced PostgreSQL and Prisma blocks are incomplete illustrations. Do not run them, create `schema.prisma`, or treat their syntax as verified against an installed dependency. Exact token-duration values are marked proposed/TBD. The existing app remains unchanged, and Phase 4.3 is not included.
