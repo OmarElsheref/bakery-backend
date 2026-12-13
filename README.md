@@ -24,6 +24,8 @@ The business and architecture documents are the planning reference for future fe
 - [Database standards (Phase 4.1; proposed)](docs/database/README.md)
 - [Database design readiness and unresolved decisions](docs/database/database-design-readiness.md)
 - [ADR 002: proposed database conventions](docs/decisions/002-database-standards.md)
+- [Identity and authorization database design (Phase 4.2; proposed)](docs/database/identity-authorization/README.md)
+- [ADR 003: proposed identity and authorization schema](docs/decisions/003-identity-authorization-schema.md)
 - [Development roadmap](docs/roadmap/development-roadmap.md)
 - [Current API and infrastructure notes](#api-prefix-and-versioning)
 
