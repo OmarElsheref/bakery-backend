@@ -1,0 +1,34 @@
+# Open Decisions and Database Readiness Blockers
+
+> **Open means owner decision required.** These are not resolved by this proposed schema or by the reference cake fixture.
+
+| Decision/question | Status | Impact on model or implementation | Bounded proposal for review |
+| --- | --- | --- | --- |
+| Add-on pricing basis (OQ-CAT-001 / BR-PRC-007) | OPEN / TBD | `ProductOptionValue.pricing_basis`, quote formula, price display and cart snapshot | Begin discussion with explicit PER_UNIT, PER_SELECTION, PER_LINE definitions. Omit PER_ORDER from Catalog. Collapse redundant bases if owner does not need them. |
+| Option requiredness, maximum, repeated value quantity, rules (OQ-CAT-002 / FR-CAT-008) | OPEN / TBD | ProductOptionGroup cardinality, quantity columns, rule language, UI/quote validation | Derive required from min > 0; use finite typed constraints and deterministic, bounded pairwise rules. Decide whether NULL max means unlimited. |
+| Inscription max and Unicode counting (OQ-CAT-003) | OPEN / TBD | ProductCustomField limit and API/user-facing validation | Configure per product. For the example only, illustrate 32; normalize NFC and count grapheme clusters after runtime Unicode version is pinned. |
+| Branch pricing (OQ-ORG-002 / BR-PRC-009) | OPEN / PROPOSED | Additional effective-dated branch price source and precedence; historical quote changes | Initial centralized variant price only. Add BranchProductPriceHistory only after approval, with explicit override/fallback rules. |
+| Sales quantity and cart freshness (OQ-SALES-001/002) | OPEN | Bounds, quote lifetime, config/price conflict policy, idempotent add-to-cart | Catalog never sets a max quantity or guarantees an old price; Sales revalidates at acceptance under owner-defined UX. |
+| Ready-made vs made-to-order behavior (OQ-PROD-001) | OPEN | Variant fulfillment classification, inventory identity, capacity promise, branch availability | Keep proposed per-variant `fulfillment_mode` as descriptive planning data only. Production and Inventory own actual acceptance. |
+| Currency, EGP, precision, scale, rounding (OQ-FIN-001/002) | OPEN | `numeric(p,s)`, allowed ISO currencies, conversion/display and calculations | Use exact decimal and ISO code; `numeric(19,4)` is a candidate only. No FX/tax rounding rule is selected. EGP is not globally confirmed. |
+| Currency of option deltas and multiple-currency variants | OPEN / design follow-up | Adjustment association and same-currency constraints | Require one currency per configuration quote initially; decide whether a version can publish multiple currency prices with matching adjustment semantics. |
+| Bundle behavior (SCR-007) | PROPOSED | Component quantity/substitution, independent price, stock reservation/consumption and component availability | Model fixed composition as ProductBundleComponent; explicit variant price. Future Inventory/Production chooses consumption/reservation behavior. |
+| Fulfillment classification scope and HYBRID meaning | OPEN | Product vs Variant vs Branch choice and inventory linking | Candidate per-variant field; confirm whether one product may mix modes. No stock/production rules encoded. |
+| Product/option label snapshot mechanism | DESIGN BLOCKER before implementation | Mutable shared definitions could rewrite historical display and quote | Copy bilingual labels onto version mappings or introduce immutable reusable-definition revisions; choose one before schema is executable. |
+| Price and configuration period coupling | DESIGN BLOCKER before implementation | Current price lookup and scheduled publication can disagree | Proposed atomic same-period publication and one price per version/currency; test before scheduling feature. |
+| Primary category and product publication prerequisites | OPEN | Whether product can be public without category/media/primary variant | Proposed require one active default variant and reviewed category; media requirement remains owner policy. |
+| Product/variant combination recycle and slug/code reuse | PROPOSED | Links to inventory, orders, recipes and public URLs | Never recycle codes/SKUs/slugs; restoration reuses stable identity. Confirm owner policy. |
+| Dietary/allergen evidence list, reviewers, completeness and publication | OPEN | Safety claims, who can assert VERIFIED_ABSENT, records/retention | Empty assessment is unknown; require evidence/reviewer for verified absence; Recipes/food-safety process remains authoritative. |
+| Branch option availability and availability windows | OPEN | Additional branch configuration relation and current read behavior | Global configuration inherited; BranchProductVariant can restrict. Add branch-level option rows only when an explicit need is approved. |
+| Search language behavior | OPEN implementation decision | Arabic/English normalization, transliteration, synonyms, typo search, ranking | Evaluate PostgreSQL text search with representative Arabic corpus; `pg_trgm` is optional pending extension/ops approval. |
+| Admin role/authorization and audit policy (OQ-ADM-001/OQ-AUD-001/002) | OPEN | Catalog write, publication/price approvals, access to notes and history | Reuse Phase 4.2 scoped `UserRoleAssignment`; do not infer permission from employee role/branch membership. |
+| Retention, anonymization, deletion, legal hold (OQ-DATA-001) | OPEN | History and actor references, media object cleanup, notes | Restrict destructive delete and preserve order references; owner/legal review defines periods. |
+| Phase 3.2 decisions | Missing repository dependency | Cannot claim any off-repository discussion is approved | No standalone Phase 3.2 decision document exists in current docs; rely only on checked registers/DEC identifiers until source is added. |
+| PostgreSQL/Prisma version, UUID generator, extension and migrations | OPEN technical gate | Native types, UUIDv7, partial/exclusion indexes, generated search indexes | Pin versions and verify docs/runtime/deployment before executable schema. |
+
+## Database design blockers and next review
+
+The conceptual model is reviewable, but executable physical schema is blocked by currency scale/rounding, option/pricing semantics, label snapshot strategy, configuration/price schedule coupling, branch-price policy, fulfillment ownership, database/ORM versions, and PostgreSQL-specific index/constraint support. Other parts may proceed to owner review without pretending these are settled. Requirements remain in their source statuses.
+
+Recommended next action is owner review of Phase 4.4 and resolution/bounding of OQ-CAT-001..003 plus OQ-ORG-002/OQ-SALES-001/002/OQ-PROD-001 and Finance currency policy. Then continue with the roadmap's next explicitly planned database/domain package. Do not begin persistence implementation until the Phase 4.1 gates and selected versions are satisfied.
+
