@@ -56,9 +56,9 @@
 3. Obtain legal approval for consent semantics, versions, retention, and withdrawal (OQ-ID-005/OQ-DATA-001).
 4. Select the account deletion/anonymization and audit/security retention design (OQ-DATA-001/OQ-AUD-001/002).
 5. Pin PostgreSQL and Prisma versions; verify UUID generation, native types, custom partial indexes, checks, and composite FKs against the actual toolchain.
-6. Define the future Customer/Employee/Branch FK interfaces in Phase 4.3 without introducing tenant IDs.
+6. Review the proposed CustomerProfile/EmployeeProfile/Branch FK interfaces in [Phase 4.3](../customers-employees-branches/README.md) without introducing tenant IDs; resolve the cited OQs before persistence implementation.
 7. Review key management, delivery retry/outbox ownership, monitoring, backup/restore, and security incident procedures before production.
 
 ## Next phase boundary
 
-The next roadmap step is Phase 4.3 for Customer/Employee/Branch profile schema, after owner review of the scope dependencies above. This document does not start Phase 4.3 or persistence integration.
+The separate Phase 4.3 design for Customer/Employee/Branch profiles is now available at [customers-employees-branches](../customers-employees-branches/README.md). It remains proposed and does not start persistence integration.

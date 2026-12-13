@@ -23,6 +23,10 @@ Every convention here is **PROPOSED** until explicitly accepted by the project o
 
 The [Identity and Authorization Database Design](identity-authorization/README.md) documents the proposed logical and physical design for user identity, credentials, sessions, recovery, MFA, scoped authorization, employee invitations, legal consent, and security events. Its 20 entities and example Prisma shapes are documentation only; all unresolved policy values remain proposed or TBD. See [ADR 003](../decisions/003-identity-authorization-schema.md) for the decision record.
 
+## Phase 4.3 — Customers, employees, and branches
+
+The [Customers, Employees, and Branches Database Design](customers-employees-branches/README.md) extends Phase 4.2 with proposed customer profiles/addresses, employee and employment records, branch membership, branches, local working hours, special hours, and lifecycle history. It contains 11 proposed entities; CustomerPreference and BranchSetting are documented decisions to omit pending requirements. Design status, cross-domain ownership, and unresolved questions are tracked in the [readiness register](database-design-readiness.md). See [ADR 004](../decisions/004-customers-employees-branches-schema.md). No database or application behavior is implemented.
+
 ## Current implementation facts
 
 - The application is a NestJS/TypeScript modular-monolith foundation.

@@ -33,6 +33,8 @@ flowchart TD
 
 Arrows mean “may depend on a public application/domain contract or read model,” not “may import another module's entities/repositories.” The diagram is a starting proposal to be refined alongside use cases.
 
+The [Phase 4.3 data design](../database/customers-employees-branches/README.md) clarifies that Organization owns employee branch membership while Identity owns `UserRoleAssignment`. Effective branch authorization needs both facts, but does not justify direct cross-module repository reads or circular Nest module imports. A future authorization/application coordinator should use narrow contracts or a reviewed same-database read boundary, with the use-case owner and transaction direction documented before implementation. CustomerProfile and EmployeeProfile each reference the Phase 4.2 User without copying its authentication data.
+
 ## Dependency rules
 
 1. **No circular imports between business modules.** If two modules need each other's operations, extract the business orchestration to one use case or define a narrow event/contract direction.

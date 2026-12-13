@@ -12,7 +12,7 @@
 | `user_id` | `userId` | `uuid` | NOT NULL FK → users.id | Assigned principal. |
 | `role_id` | `roleId` | `uuid` | NOT NULL FK → roles.id | Assigned role. |
 | `scope_type` | `scopeType` | `text` | NOT NULL | BUSINESS or BRANCH; check constrained. |
-| `branch_id` | `branchId` | `uuid` | NULL; future FK → branches.id | Required iff scope_type is BRANCH; Branch is Organization-owned and deferred to Phase 4.3. |
+| `branch_id` | `branchId` | `uuid` | NULL; FK → Organization `branches.id` in the combined future schema | Required iff scope_type is BRANCH; see the proposed Branch and EmployeeBranchAssignment in [Phase 4.3](../customers-employees-branches/README.md). |
 | `assignment_status` | `assignmentStatus` | `text` | NOT NULL | PENDING_APPROVAL, ACTIVE, REVOKED, EXPIRED, DENIED; check constrained. |
 | `effective_at` | `effectiveAt` | `timestamptz` | NULL until approval | Time from which the grant is eligible. |
 | `expires_at` | `expiresAt` | `timestamptz` | NULL for no scheduled end | Optional end; exact policy is TBD. |
@@ -67,4 +67,4 @@ Grant, revoke, role archive, user suspension/deactivation, and any future employ
 
 ## Cross-domain boundary and trace
 
-The branch relation points to a future Organization-owned Branch row; it does not define branch profile, status, employee lifecycle, or tenant ownership. Employee profile creation remains Phase 4.3. Identity owns assignment policy and stores the User principal; Organization owns employment facts. FR-ORG-001/003/004; NFR-SEC-001/003, NFR-DATA-001; BR-ORG-001/003, BR-AUD-001; OQ-ORG-003/004, OQ-ADM-001, OQ-AUD-001/002.
+The branch relation references the proposed Organization-owned Branch in [Phase 4.3](../customers-employees-branches/README.md). Identity owns role assignment policy and stores the User principal; Organization owns EmployeeProfile and EmployeeBranchAssignment. A branch-scoped grant's eligibility can depend on active employment/membership, but those records do not grant permission. No tenant ownership is introduced. FR-ORG-001/003/004; NFR-SEC-001/003, NFR-DATA-001; BR-ORG-001/003, BR-AUD-001; OQ-ORG-003/004, OQ-ADM-001, OQ-AUD-001/002.

@@ -166,7 +166,7 @@ CREATE UNIQUE INDEX uq_user_role_branch_active
   WHERE scope_type = 'BRANCH' AND assignment_status = 'ACTIVE';
 ```
 
-The Branch FK is omitted from the Prisma fragment because the Organization Branch model is deferred to Phase 4.3. Once both domains are modeled in a shared schema, add an explicit relation and ON DELETE RESTRICT. Until then, this is a documented cross-domain key, not a created table.
+The Branch FK is omitted from the Phase 4.2 illustrative fragment. The proposed Organization-owned Branch model is now documented in [Phase 4.3](../customers-employees-branches/README.md). When assembling a later shared executable schema, add explicit relations from these identity models and Organization-owned models with `ON DELETE RESTRICT`, then validate the combined graph; this documentation does not create those relations in a Prisma file.
 
 ## References
 

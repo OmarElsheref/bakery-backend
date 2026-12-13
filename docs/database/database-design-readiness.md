@@ -11,6 +11,7 @@ Phase 4 can begin with conceptual discovery and a provisional ERD, as the [roadm
 | Database and ORM | PostgreSQL and Prisma are intended future stack, not installed/configured | Version compatibility and operational platform are roadmap decisions; OQ-OPS-001/002 affect operation | Standards may be reviewed. Executable schema waits for pinned versions, connection/migration plan, and acceptance. |
 | Business topology | **APPROVED:** one business with multiple branches; no tenant IDs | OQ-ORG-001..004, OQ-ADM-001; branch ownership, price scope, assignments, RBAC, admin workflows | Preserve business/branch scope; no tenant key. Affected branch relationships remain provisional. |
 | Identity and privacy | Identity/account capabilities are future scope; privacy minimization is proposed | OQ-ID-001..009, OQ-DATA-001 | Email/phone uniqueness, verification, session/token tables, consent evidence, deletion shape, and token retention are not final. |
+| Customer, employee, and branch records | Phase 4.3 has a proposed 11-entity logical design linked to Phase 4.2 User and UserRoleAssignment; no executable schema exists | OQ-ORG-001..004, OQ-ADM-001, OQ-DATA-001, OQ-AUD-001/002, OQ-FUL-001..004, OQ-SALES-002 | Profile/address requiredness, address default fallback, employee assignment/status, branch lifecycle, local schedule/DST behavior, retention, and cross-domain authorization remain owner decisions. Review [Phase 4.3 design](customers-employees-branches/README.md); it does not close OQs. |
 | Catalog and sales | Product catalog and order journey are planned | OQ-CAT-001..003, OQ-SALES-001..003, OQ-ORG-002 | Option relationships, price ownership, snapshots, cart/order states, and idempotency scope need decisions. |
 | Procurement | Purchase and receipt records are planned | OQ-PROC-001..002 | Supplier identity, approval, price history, discrepancies, and receipt-to-stock facts remain provisional. |
 | Inventory and production | Branch-aware inventory and production are planned | OQ-INV-001..006, OQ-PROD-001..004 | Units/conversions, stock availability, reservation/release, negative stock, costing, recipes, batch history, capacity, and scheduling block affected invariants. |
@@ -41,6 +42,10 @@ FR-ENG-001/003 and NFR-API-001, NFR-ERR-001, NFR-LOC-001, NFR-LOG-001, NFR-LOG-0
 The functional-requirement families, BR families, and database-relevant NFR families above enumerate the identifiers present in the current registers. A future requirement change must update its source register and the relevant row here together.
 
 ## Proposed readiness gates
+
+### Phase 4.3 design status
+
+[Phase 4.3 customer/employee/branch documents](customers-employees-branches/README.md) provide a proposed logical design and trace the relevant FR-CUS, FR-ORG, BR-CUS, BR-ORG, and OQ records. The model contains 11 proposed entities and intentionally omits a generic CustomerPreference and BranchSetting. This is a design milestone only: no owner policy is closed, no partial-index/check has been tested against a selected server, and no schema/migration is authorized. The ERD and data dictionary mark cross-domain User/Branch relations; Sales still owns cart/order branch selection and address snapshots, Fulfillment owns serviceability/capacity, and Identity owns grants.
 
 Before detailed logical schema is accepted:
 

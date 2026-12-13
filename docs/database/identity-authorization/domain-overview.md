@@ -12,7 +12,7 @@ The application is a NestJS modular monolith. The future Identity module should 
 
 - The repository contains the documented NestJS infrastructure, API versioning, bilingual response/error contract, validation, request tracking, security middleware, and Vitest scripts.
 - PostgreSQL and Prisma remain future roadmap items. Phase 4.1 standards exist. There is no database client, executable Prisma schema, database connection, or migration to validate these proposed models against.
-- Existing roadmap Phase 4 is gated database design; Phase 5 is persistence integration. This document set remains inside Phase 4.2 and does not proceed to Phase 4.3.
+- Existing roadmap Phase 4 is gated database design; Phase 5 is persistence integration. This document set remains scoped to Phase 4.2; the separately proposed profile/branch model is in [Phase 4.3](../customers-employees-branches/README.md).
 - The accepted business topology is one business with multiple branches. No tenant IDs, tenant isolation, or SaaS role are modeled.
 
 ## Existing requirements and status
@@ -64,7 +64,7 @@ Disable/suspend/revoke through status transitions and append-only event facts. D
 
 ## Entity count and cross-domain dependencies
 
-The detailed design contains 20 Identity/Authorization-owned entities, listed in [the dictionary](entity-dictionary.md). The external references are the future `branches`, `customer_profiles`, and `employees` tables, plus the future central audit contract. The identity schema does not create those tables or a general audit table.
+The detailed design contains 20 Identity/Authorization-owned entities, listed in [the dictionary](entity-dictionary.md). Its cross-domain `branches`, `customer_profiles`, and `employee_profiles` references are proposed in [Phase 4.3](../customers-employees-branches/README.md); the future central audit contract remains separately owned. This Phase 4.2 set does not duplicate those tables or create a general audit table.
 
 ## Main design trade-offs
 
