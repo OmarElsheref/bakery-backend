@@ -37,4 +37,6 @@ There is no `business_id`, `tenant_id`, subscription status, or per-tenant confi
 
 **Cross-domain references:** Catalog may reference branches for publication/availability scope; Inventory, Procurement, and Production reference the operational branch; Sales/Orders store the confirmed historical branch; Fulfillment references branch for pickup, zones, slots, and dispatch; Finance may record branch attribution for cash; Identity uses Branch for scoped grants; Customer Management may store a preferred branch. Each module owns its own record and rules; this document does not finalize those schemas or price/stock/fulfillment behavior.
 
+The proposed catalog-side relationship is documented as `BranchProduct`/`BranchProductVariant` in [Phase 4.4](../products-customization/branch-product-availability-schema.md). It does not add fields to Branch or make inventory/orderability/branch pricing Organization-owned.
+
 **Lifecycle/privacy/trace:** Public contact and physical-location data; restrict administration, apply authorized archive flow, and preserve financial/order/inventory references. FR-ORG-001/002/004; BR-ORG-001..004; OQ-ORG-001..004, OQ-ADM-001, OQ-DATA-001, OQ-AUD-001/002.

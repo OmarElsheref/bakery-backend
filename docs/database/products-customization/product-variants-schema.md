@@ -1,0 +1,28 @@
+# Product Variants, Variant Values, and Fixed Bundles
+
+> **Status: Proposed hybrid sellable-item model.** Inventory and production semantics remain owned by later phases.
+
+## ProductVariant
+
+`ProductVariant` (`product_variants`) is the durable sellable identity: one SKU, one future inventory/recipe reference, and one explicitly configured price per currency/version period. Proposed columns: `id uuid PK`, `product_id uuid NOT NULL`, `sku varchar(80) NOT NULL`, optional `variant_code varchar(64)`, bilingual display labels, optional `fulfillment_mode text` candidate `READY_MADE|MADE_TO_ORDER|HYBRID`, optional `preparation_minutes integer`, `is_default boolean NOT NULL DEFAULT false`, `status text NOT NULL` candidate `ACTIVE|ARCHIVED`, `combination_key varchar(64) NOT NULL`, UTC create/update timestamps, and optional archive instant. Unique `(product_id, sku)` and `(product_id, id)`; SKU is never recycled. `ON DELETE RESTRICT` protects historical links. Checks enforce nonblank SKU, positive prep time if present, known status, allowed fulfillment mode when present, and at most one active default per product via a partial unique index.
+
+Every published product has at least one active sellable variant and exactly one default. A `SIMPLE` product has exactly one active variant with no defining selections. A `CUSTOMIZABLE` product may have multiple variants only where the choice changes stable stock/recipe/sellable identity. An `8-inch` cake can be a distinct variant if inventory or recipe needs it; optional filling, message, candle, or gift wrap remains a selection and does not generate a SKU for every possible combination. Candidate fulfillment mode is a planning classification, not authoritative stock or production availability; `OQ-PROD-001` remains open.
+
+There is no Product `base_price`. The default variant's effective price acts as a simple product's display price. For multi-variant products, the starting price is a derived minimum over eligible variants in the current published revision, currency, and branch catalog visibility.
+
+## ProductVariantValue
+
+`ProductVariantValue` (`product_variant_values`) relates a variant to one version-specific `ProductOptionValue` whose group is marked `variant_defining=true`. Columns: `id uuid PK`, `product_variant_id uuid NOT NULL`, `configuration_version_id uuid NOT NULL`, `product_option_group_id uuid NOT NULL`, `product_option_value_id uuid NOT NULL`, and creation instant. A unique key prevents repeating a value on the same variant; a composite FK proves the value is configured by the referenced group/version. The write/publication validator requires each required defining group to have exactly one valid selection and enforces group min/max. It also prevents two active variants from claiming the same canonical choice set.
+
+### Canonical combination key
+
+Compute a deterministic digest from sorted stable group-code/value-code pairs for the full defining selection set. Store the digest on the variant and enforce unique `(product_id, combination_key)`. Verify the actual pairs after a digest match to guard against collisions. A simple product has the canonical empty set, which permits only one active/default combination. Use stable codes, canonical normalization, explicit separators/length prefixes, and one documented hash algorithm. Do not allow a deleted/archived combination to be recreated as a second SKU: reactivate the existing identity or explicitly version a new SKU under an owner-approved rule. Serialize concurrent variant creation by locking the product/configuration revision and rely on the unique constraint as the final race guard.
+
+Variant-defining values must have zero ordinary option adjustment; their price effect is included exactly once in the variant price. At publish, reject any nonzero adjustment for a defining value. This prevents double charging size twice. New selections in the cart later must identify configuration version + variant + optional values, then Sales stores a historical snapshot; this phase does not define that payload.
+
+## ProductBundleComponent
+
+The brief's SCR-007 curated gift boxes justify one additional table, `product_bundle_components`, beyond the listed entity catalogue. It records fixed composition only: `id uuid PK`, `configuration_version_id uuid`, `bundle_product_id uuid`, `component_product_id uuid`, `component_configuration_version_id uuid`, optional `component_variant_id uuid`, positive integer `quantity` (default 1), `display_order integer`, `is_visible_to_customer boolean`, and UTC timestamps. Use restrictive Product and version FKs; a composite FK proves the pinned component version belongs to `component_product_id`, and an optional variant FK proves the variant belongs to the same product. Unique `(configuration_version_id, bundle_product_id, component_product_id, component_variant_id)` prevents duplicate components in a bundle revision. A positive quantity check and self-reference check apply. Pinning the component configuration prevents a later edit from silently changing published bundle contents; publishing validates that referenced component revision is eligible. The publication validator rejects recursive bundle cycles and unpublished/archived components. Bundle price is an explicit sellable-variant price; component sum is not authoritative. Inventory reservation/consumption, component substitution, component branch availability, and whether bundles are stock tracked are later-domain decisions, not implied by this table.
+
+**Trace:** FR-CAT-002/003/004/007/008; BR-ORG-002; BR-PRC-001/004/005/008; SCR-007/008/009; OQ-SALES-001/002, OQ-ORG-002, OQ-PROD-001.
+

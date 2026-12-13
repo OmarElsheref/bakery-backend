@@ -35,6 +35,8 @@ Arrows mean “may depend on a public application/domain contract or read model,
 
 The [Phase 4.3 data design](../database/customers-employees-branches/README.md) clarifies that Organization owns employee branch membership while Identity owns `UserRoleAssignment`. Effective branch authorization needs both facts, but does not justify direct cross-module repository reads or circular Nest module imports. A future authorization/application coordinator should use narrow contracts or a reviewed same-database read boundary, with the use-case owner and transaction direction documented before implementation. CustomerProfile and EmployeeProfile each reference the Phase 4.2 User without copying its authentication data.
 
+The [Phase 4.4 Catalog design](../database/products-customization/README.md) keeps Product, variants, configuration and catalog price history inside Catalog, while Branch remains Organization-owned. Sales consumes a quote/read contract and owns accepted cart/order snapshots; Inventory owns stock, Recipes own composition, Production owns capacity, and Fulfillment owns serviceability. These dependencies are contracts/projections, not direct repository imports or shared-write permissions.
+
 ## Dependency rules
 
 1. **No circular imports between business modules.** If two modules need each other's operations, extract the business orchestration to one use case or define a narrow event/contract direction.

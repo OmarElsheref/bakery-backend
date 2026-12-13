@@ -27,6 +27,10 @@ The [Identity and Authorization Database Design](identity-authorization/README.m
 
 The [Customers, Employees, and Branches Database Design](customers-employees-branches/README.md) extends Phase 4.2 with proposed customer profiles/addresses, employee and employment records, branch membership, branches, local working hours, special hours, and lifecycle history. It contains 11 proposed entities; CustomerPreference and BranchSetting are documented decisions to omit pending requirements. Design status, cross-domain ownership, and unresolved questions are tracked in the [readiness register](database-design-readiness.md). See [ADR 004](../decisions/004-customers-employees-branches-schema.md). No database or application behavior is implemented.
 
+## Phase 4.4 — Products and customization
+
+The [Product and Customization Database Design](products-customization/README.md) proposes 22 entities for categories, products, sellable variants, media metadata, tags, scoped allergen assessment, immutable configuration revisions, customization/options, exact variant price history, branch catalog offering, and product lifecycle. It reuses the Phase 4.3 `Branch` and Phase 4.2 `User`; product configuration is separated from stock, recipes, production capacity, order snapshots, promotions, and payment. `ProductBundleComponent` is justified by the documented curated-gift-box screen. All open catalog/pricing/branch decisions remain open; see [Phase 4.4 readiness and traceability](products-customization/open-decisions.md) and [ADR 005](../decisions/005-products-customization-schema.md). Documentation only; no schema or application behavior is implemented.
+
 ## Current implementation facts
 
 - The application is a NestJS/TypeScript modular-monolith foundation.

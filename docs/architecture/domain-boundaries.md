@@ -7,7 +7,7 @@ Boundaries below identify business ownership and collaboration points for the fu
 | Identity and Access | Credentials, verification, sessions, recovery, permission grants, authentication decisions | Customer order pricing, product stock, or payment settlement |
 | Customer Management | Customer profile, saved addresses, justified customer preferences, favorites, and customer-owned relationships ([Phase 4.3 proposed schema](../database/customers-employees-branches/README.md)) | Staff roles/branch assignment or authoritative product catalog |
 | Organization and Branches | Single-business branch records, employee profiles/history, department/position catalogues, operational branch assignments and hours ([Phase 4.3 proposed schema](../database/customers-employees-branches/README.md)) | Tenant lifecycle or SaaS subscriptions; authorization grants remain Identity-owned |
-| Product Catalog | Product/category definitions, media metadata, option groups/values, tags/collections, publication and catalog-side availability configuration | Inventory quantities or settled order-line prices |
+| Product Catalog | Product/category definitions, media metadata, option groups/values, variant/SKU identity, versioned customization and catalog price inputs, editorial tags, allergen assessments, lifecycle, and branch offering ([Phase 4.4 proposed design](../database/products-customization/README.md)) | Inventory quantities/reservations, recipes, production capacity, actual orderability, order snapshots, promotions/tax/payment/delivery fees |
 | Procurement | Suppliers, supplier price history, purchase commitments, receipt reconciliation workflow | Directly bypassing inventory movement rules |
 | Inventory | Ingredient/raw material/finished quantities, lots, locations, movements, reservations, transfers, adjustments, waste | Product marketing copy, customer payment state, or recipe authoring policy |
 | Production | Recipe definitions/versions, production orders/batches, planned/actual input/output/yield/waste | Supplier purchase approval or customer payment settlement |
@@ -32,6 +32,7 @@ Boundaries below identify business ownership and collaboration points for the fu
 8. **One business, many branches.** Do not introduce `tenantId`, tenant guards, schema-per-tenant, tenant headers, or subscription lifecycle.
 9. **Operational membership is not authorization.** An EmployeeBranchAssignment records Organization membership; an Identity UserRoleAssignment grants a role at a scope. A staff action must satisfy both the approved employment/branch eligibility rule and the permission/resource checks. Reporting-manager relationships and job positions do not grant permissions.
 10. **Mutable customer addresses are not order history.** Sales/Orders snapshots the delivery details and branch at confirmation; later changes to a saved address/profile do not rewrite a confirmed order. See Phase 4.3 design and Phase 4.8 order modeling.
+11. **Catalog price inputs are not accepted order prices.** Catalog versions the variant price and configuration; Sales validates a quote and stores the accepted commercial snapshot. BranchProduct expresses Catalog offering only; Inventory, Production, Branch operations and Fulfillment own the other availability facts. See [Phase 4.4](../database/products-customization/README.md).
 
 ## Boundary decision tests
 
