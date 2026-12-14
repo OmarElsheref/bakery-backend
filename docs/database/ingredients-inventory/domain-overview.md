@@ -19,7 +19,7 @@ Phase 4.5 forward refs now have proposed targets: SupplierIngredient → Ingredi
 | Product Catalog | Product/Variant, configuration and price; optional InventoryItem source |
 | Procurement | Supplier, PO/revision, receipt/inspection/return source facts |
 | Inventory | Ingredients, units, stock item, storage, lot, quality, balance, movement, reservations, valuation proposal, transfer, adjustment, count, waste, reorder and alert |
-| Production, future 4.7 | Recipe/batch facts and typed source operations |
+| Production (proposed Phase 4.7) | Recipe/version/BOM, batch facts and typed source operations; see [design](../recipes-production/README.md) |
 | Sales/Finance/Fulfillment | Order/payment/accounting/delivery facts; no duplicated finance or order ledger here |
 | Audit/Notifications/Analytics | Future audit, delivery and reporting projections |
 
@@ -34,9 +34,9 @@ Phase 4.5 forward refs now have proposed targets: SupplierIngredient → Ingredi
 
 ## Consequences and dependencies
 
-Only physically stocked ProductVariants receive an InventoryItem; made-to-order items do not create phantom finished stock. A semi-finished output must use a concrete stockable ProductVariant until Phase 4.7 defines another FK-enforced subtype. Availability is derived; it is not copied onto catalog records.
+Only physically stocked ProductVariants receive an InventoryItem; made-to-order items do not create phantom finished stock. Phase 4.7 preserves this subtype contract, so semi-finished output currently requires a concrete stockable ProductVariant. Supporting internal non-catalog subassemblies would require a separately reviewed Phase 4.6 extension. Availability is derived; it is not copied onto catalog records.
 
-OQ-INV-001..006, OQ-PROC-002, OQ-PROD-001, OQ-FIN-001/002, OQ-ORG-003, OQ-AUD-001/002 and OQ-DATA-001 affect implementation. Recipe/production, Sales, Finance, Notifications and central Audit schemas are absent. Cross-domain FKs and transaction deployment model remain contracts, not completed schema.
+OQ-INV-001..006, OQ-PROC-002, OQ-PROD-001..004, OQ-FIN-001/002, OQ-ORG-003, OQ-AUD-001/002 and OQ-DATA-001 affect implementation. Recipe/Production has a proposed Phase 4.7 design; Sales, Finance, Notifications and central Audit schemas remain absent. Cross-domain FKs and transaction deployment model remain contracts, not completed schema.
 
 Future Inventory module should use current DTO validation, bilingual errors, request ID/logger, Swagger and health behavior. A branch ID in a request is not authority. Cost reads need separate scoped permissions from quantity reads.
 
@@ -69,8 +69,8 @@ Business history retains actor, action, target, branch, occurred/posted time, re
 | Branch and employees | Branch FK, Warehouse scope, employee assignment check | Phase 4.3; OQ-ORG-003 |
 | Product catalog | Optional ProductVariant source, fulfillment mode read | Phase 4.4; OQ-PROD-001 |
 | Procurement | Accepted GoodsReceipt/lot and PurchaseReturn typed operations | Phase 4.5; OQ-PROC-002 |
-| Recipes | Ingredient/UOM references and conversion snapshots | Future 4.7 |
-| Production | Reservation, lot-specific consumption/output and genealogy operation | Future 4.7; OQ-PROD-001..004 |
+| Recipes | Ingredient/UOM references and conversion snapshots | Proposed Phase 4.7; OQ-PROD-002, OQ-INV-006 |
+| Production | Reservation, lot-specific consumption/output and genealogy operation | Proposed [Phase 4.7](../recipes-production/README.md); OQ-PROD-001..004 |
 | Sales and orders | Ready-made reservation, issue, cancel/release source | Future Sales design; OQ-INV-001/002 |
 | Finance | Acquisition-cost basis, supplier credit, landed cost and accounting currency | Finance owner; OQ-FIN-001/002/007 |
 | Fulfillment | Branch/use date, finished-item allocation and handoff | Future Fulfillment design |

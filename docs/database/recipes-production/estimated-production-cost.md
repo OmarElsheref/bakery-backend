@@ -1,0 +1,7 @@
+# Estimated Production Cost
+
+`ProductionCostEstimate` is a versioned estimate for one RecipeVersion, output InventoryItem and planned batch quantity, with currency code, calculation instant, cost-basis version, source Inventory history instant, status and creator/approver. `ProductionCostEstimateLine` stores one exact category/source snapshot: material, packaging, direct labor, equipment, energy, manufacturing overhead or other approved direct cost; quantity/rate/amount; source InventoryItem/InventoryCostHistory or capacity/overhead rule; conversion and rate version; currency. No current supplier quote is used as historical actual cost.
+
+`total_estimated = sum(line amounts in one currency)` and `estimated unit cost = total / planned output quantity` only when quantity is positive and same output/UOM scope. Do not add different currencies without an approved conversion rate/effective date. Missing price/rate is reported as unavailable, not zero. Cost fields are exact numeric with precision TBD and explicit currency code.
+
+Store the estimate snapshot used at order approval; later recipe, price, labor or overhead changes create a new estimate and do not rewrite it. Catalog price is not a manufacturing cost. EGP is not assumed as the only currency. Finance and inventory-costing method remain open (OQ-INV-005, OQ-FIN-001/002). Restricted permission `production.cost.view`; trace FR-PROD-003, BR-PROD-004.

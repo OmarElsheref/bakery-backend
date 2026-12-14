@@ -26,7 +26,7 @@
 | Stock count movement handling | PROPOSED | Freeze grain or reconcile movements at checkpoint/cutoff |
 | Reporting/cost currency | OPEN | Denominators, date ranges, branch-local dates, cross-branch currency presentation |
 | PostgreSQL/Prisma versions | TECHNICAL GATE | Pin supported GA versions and server minimum; test NULL-safe uniqueness, indexes, constraints, locking |
-| Phase 4.7 models | NOT YET DESIGNED | Recipe/RecipeVersion, production orders/batches/consumption/output/genealogy |
+| Phase 4.7 models | PROPOSED DESIGN EXISTS | See [47-entity recipe/production proposal](../recipes-production/README.md); owner approval, Sales/Finance typed sources and unresolved OQs remain |
 | Sales/Finance/Audit schemas | NOT YET DESIGNED | Typed FK targets and outbox/reconciliation contract |
 | Phase 3.2 decision source | MISSING FROM REPOSITORY | No standalone docs/decisions record found; do not infer unpublished decisions |
 
@@ -38,6 +38,6 @@ Executable schema is blocked by base-unit/rounding, reservation timing/release, 
 
 1. Owner decides OQ-INV-001..006 and OQ-PROC-002; Finance reviews costing/currency.
 2. Owner confirms warehouse/transit and InventoryItem source policy with Organization/Product owners.
-3. Complete Phase 4.7 recipe and production design, then formal Sales/Finance source contracts.
+3. Review the Phase 4.7 recipe/production proposal and complete formal Sales/Finance source contracts.
 4. Pin PostgreSQL/Prisma and validate native types, uniqueness, constraints and transaction approach.
 5. Only after explicit approval, plan Phase 5 executable schema/migrations; this phase does not authorize them.

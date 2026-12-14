@@ -1,0 +1,25 @@
+# Recipes and Production Database Design - Phase 4.7
+
+> **Status: proposed design for owner review.** Documentation only. No application behavior, executable schema, database, migration, or seed data is created.
+
+This design covers recipe identity/versioning, multi-level BOM, order demand, batches, actual inputs/outputs, scheduling/capacity, quality, rework, cost evidence and lot genealogy. It extends Phase 4.4 Catalog, Phase 4.6 Inventory, Phase 4.3 Branch/Employee and Phase 4.2 Identity/RBAC.
+
+Catalog owns Product/ProductVariant and option configuration. Inventory owns Ingredient, InventoryItem, units, lots, balances, movements, reservations, waste and inventory cost history. Production owns recipes, orders, batches, execution, quality evidence and manufacturing cost facts. Production references InventoryItem for all inputs/outputs; Inventory alone posts physical stock. Sales owns accepted order/customer snapshots; Production stores only the production-relevant pinned configuration.
+
+## Documents
+
+- [Domain overview](domain-overview.md), [recipes](recipes-schema.md), [versions](recipe-versions-schema.md), [version lifecycle](recipe-version-lifecycle.md)
+- [BOM inputs](recipe-ingredients-schema.md), [outputs](recipe-outputs-schema.md), [scaling](recipe-scaling.md), [steps](recipe-steps-schema.md), [substitutions](recipe-substitutions-schema.md), [customization](recipe-customization-integration.md), [multi-level BOM](multi-level-bom.md)
+- [Production types](production-types.md), [orders](production-orders-schema.md), [order lifecycle](production-order-lifecycle.md), [batches](production-batches-schema.md), [batch inputs](production-batch-inputs-schema.md), [outputs](production-batch-outputs-schema.md), [steps](production-batch-steps-schema.md), [status history](production-status-history.md)
+- [Workstations](production-workstations-schema.md), [equipment](production-equipment-schema.md), [capacity](production-capacity-rules.md), [scheduling](production-scheduling-schema.md), [resource allocation](production-resource-allocations.md), [employee assignments](production-employee-assignments.md), [labor](production-labor-entries.md)
+- [Material planning](material-requirement-planning.md), [Inventory reservations](inventory-reservation-integration.md), [consumption variance](material-consumption-variance.md), [yield](production-yield.md)
+- [Quality templates](quality-check-templates-schema.md), [checks](production-quality-checks-schema.md), [disposition](quality-disposition.md), [waste](production-waste-integration.md), [rework](production-rework-schema.md)
+- [Estimated cost](estimated-production-cost.md), [actual cost](actual-production-cost.md), [overhead](production-overhead-rates.md), [cost summaries](production-cost-summaries.md), [Inventory valuation](inventory-valuation-integration.md)
+- [Traceability](batch-traceability.md), [Sales integration](sales-integration.md), [reporting](production-reporting.md), [38 worked examples](business-examples.md)
+- [Entity dictionary](entity-dictionary.md), [ERDs](recipes-production-erd.md), [constraints](constraints-and-indexes.md), [transactions](transaction-boundaries.md), [Prisma examples](proposed-prisma-models.md), [traceability](requirements-traceability.md), [open decisions](open-decisions.md), [ADR 008](../../decisions/008-recipes-production-architecture.md)
+
+The proposal contains **47 Production-owned entities**: the 30 candidates in the brief plus 17 justified records for lifecycle events, step/material relations, scaling, immutable configuration snapshots, schedule slots, capability joins, planning snapshots, template versioning and cost allocation. [The dictionary](entity-dictionary.md) lists every entity and its integrity/lifecycle contract.
+
+Released RecipeVersion content is immutable; approved items and batches pin the exact version. BOM explosion is planning only. If a semi-finished InventoryItem is physically consumed, its raw inputs are not consumed again. Inventory movement entries remain the only physical ledger. Quality/status/cost projections do not independently make stock available.
+
+OQ-PROD-001..004, OQ-INV-001..006, Catalog/Sales/Finance, food safety, staff availability, retention and database-version questions remain open. See [open decisions](open-decisions.md). Phase 4.8 has not started.

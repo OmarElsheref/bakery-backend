@@ -1,0 +1,7 @@
+# Production Workstations
+
+`ProductionWorkstationType` is a configurable lookup (preparation, mixing, oven, cooling, assembly, decoration, inspection, packaging are examples, not enums). `ProductionWorkstation` has UUID, Branch FK, unique branch/code, bilingual name, type FK, status `ACTIVE|UNAVAILABLE|RETIRED`, max concurrent workload/capacity basis, optional notes and UTC audit fields. It does not own a duplicate branch schedule; candidate operating windows come from Organization branch working hours plus versioned Production schedules.
+
+`ProductionCapability` is a controlled business catalog and `WorkstationCapability` joins type-independent capability IDs to a workstation with optional capacity/unit/effectivity. Unique workstation/capability. Capabilities such as temperature-controlled or high-speed are descriptors, not safety certification. RecipeStep required capability is validated against the selected workstation/equipment at release/schedule time.
+
+A workstation may have multiple equipment units and can support multiple parallel jobs only when capacity rules permit. Maintenance state is simple availability metadata; this is not a maintenance-management system. Preserve history of state changes via ProductionStatusHistory. Archive/retire only when no active allocation exists. FKs RESTRICT; index `(branch_id,status,type_id)` and capability join lookup. Trace OQ-PROD-003/004 OPEN.

@@ -12,10 +12,13 @@ flowchart TD
   Procurement[Procurement] --> Inventory[Inventory]
   Production[Production] --> Inventory
   Production --> Catalog
+  Production --> Organization
+  Production --> Identity
   Sales[Sales and Orders] --> Identity
   Sales --> Customer
   Sales --> Catalog
   Sales --> Inventory
+  Sales --> Production
   Sales --> Marketing[Marketing and Loyalty]
   Sales --> Finance[Finance and Payments]
   Sales --> Fulfillment[Fulfillment]
@@ -38,6 +41,8 @@ The [Phase 4.3 data design](../database/customers-employees-branches/README.md) 
 The [Phase 4.4 Catalog design](../database/products-customization/README.md) keeps Product, variants, configuration and catalog price history inside Catalog, while Branch remains Organization-owned. Sales consumes a quote/read contract and owns accepted cart/order snapshots; Inventory owns stock, Recipes own composition, Production owns capacity, and Fulfillment owns serviceability. These dependencies are contracts/projections, not direct repository imports or shared-write permissions.
 
 The [Phase 4.5 Procurement design](../database/suppliers-procurement/README.md) has Procurement coordinate with Inventory for idempotent receipt posting and with Finance for invoice/credit/settlement references. Organization owns Branch; Identity owns `UserRoleAssignment`; Procurement may not update inventory balances or Finance ledgers. [Phase 4.6](../database/ingredients-inventory/README.md) now proposes the authoritative Ingredient, UOM, StockLocation, InventoryLot, balance, movement and receipt contract. Production, order and Finance FK targets remain future schemas; these dependencies are contracts, not direct repository imports or shared writes.
+
+The [Phase 4.7 Recipes and Production design](../database/recipes-production/README.md) assigns recipe/version/BOM, order/batch and execution facts to Production. Production reads Catalog versions/variants and Organization/Identity scope through contracts, and asks Inventory to reserve/consume/post output; Inventory alone owns stock movements and quality-state quantities. Sales/Custom Creations remain typed forward sources because their schemas are not present. Scheduling reservations and stock reservations require a coordinating use case with idempotent recovery, not cross-module table writes.
 
 ## Dependency rules
 

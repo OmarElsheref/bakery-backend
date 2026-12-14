@@ -1,0 +1,7 @@
+# Production Cost Summaries
+
+`ProductionCostSummary` is a query projection or controlled finalized snapshot by Batch, currency and revision. It derives estimated total, actual material/packaging/labor/equipment/energy/overhead/other costs, actual total, accepted quantity, unit manufacturing cost, estimate variance and costing status. It is never a second source of cost facts; recalculate from immutable estimate lines and ProductionCostEntry rows, reconcile after posting, and version finalized snapshots.
+
+`ProductionCostAllocation` distributes a batch cost pool across specific BatchOutputs and cost entries using an approved basis/weight. Validate allocated sum equals eligible pool for one currency and allocation version. By-products, co-products, accepted vs rejected output, semi-finished stock, normal vs abnormal loss and rework need explicit accounting policy; no default allocation is approved.
+
+`Unit cost = allocated cost / accepted output` only for accepted quantity > 0 and a single compatible output UOM/currency. Zero accepted output has no unit cost; retain batch cost as unallocated pending approved loss treatment. Variance = actual minus approved estimate for same scope/currency; percentage undefined when estimate denominator is zero. Late costs append a new entry and summary revision; no historical movement rewrite. Trace FR-PROD-003, BR-PROD-004, OQ-INV-005, OQ-FIN-001/002.

@@ -1,13 +1,11 @@
-# Production Integration — Future Phase 4.7
+# Production Integration — Phase 4.7 Proposal
 
-> **Status: Forward contract only.** Phase 4.7 recipe and production schemas are not designed here.
+> **Status: typed forward contract.** The detailed conceptual/logical proposal is in [Recipes and Production](../recipes-production/README.md); no executable schema exists.
 
-Future Recipe/RecipeVersion references Ingredient and UnitOfMeasure; planned requirement converts to InventoryItem base unit and snapshots conversion version. Production order/batch links typed to InventoryOperation. ReservationAllocation pins location/lot and quantity. Consumption posts negative physical and matching reserved deltas once; actual quantity/yield and waste are separate source facts. Production output posts positive quantity against a stockable ProductVariant/InventoryItem and an output InventoryLot.
+RecipeVersion and its ingredient/output records reference InventoryItem and shared UnitOfMeasure. Recipe quantities preserve conversion version and exact base quantities. ProductionOrder/Batch facts are owned by Production. Batch inputs/outputs link exact Inventory MovementEntry rows; inventory movement remains authoritative for physical quantities. The [transaction design](../recipes-production/transaction-boundaries.md) defines same-database atomicity and future outbox/reconciliation if domains separate.
 
-Lot genealogy: each output batch/lot must link to all consumed input lots and operation IDs through future production-consumption records; Inventory movements alone show stock effect but do not replace recipe/batch genealogy. Rework, substitutions, partial batches and yield variance remain OQ-PROD-002. Production capacity/scheduling remains OQ-PROD-003/004.
+Production reservations use Phase 4.6 StockReservation/StockReservationAllocation. Actual issue consumes physical and reserved quantity exactly once; returns add a typed movement; unused allocation is released. FEFO/expiry/quality eligibility is checked by Inventory at reserve and consume. A consumed semi-finished InventoryItem is not expanded into its child recipe during execution.
 
-Made-to-order variant: reserve ingredients and production capacity when approved; do not create finished StockBalance until output is physically posted. Ready-made variant: reserve existing finished stock. Hybrid policy is unresolved under OQ-PROD-001. Avoid double reservation of ingredients already consumed into finished stock.
+ProductionBatchOutput references an InventoryItem, InventoryLot, destination StockLocation and unique movement entry. Inspection and Inventory quality disposition are separate; only an authorized Inventory release makes quantity AVAILABLE. Cost history stays Inventory-owned; Production supplies cost evidence and Finance/Inventory determine valuation/finalization. InventoryWasteRecord remains the disposal ledger; production loss already included in consumed input is not deducted twice.
 
-All consumed quantities revalidate lot quality/expiry at operation time and release matching reservation exactly once. Inventory records base-unit movement and cost snapshot; Production owns batch/recipe facts and Finance decides valuation/COGS treatment. No recipe, production API, schedule or schema is introduced in 4.6.
-
-Trace: FR-PROD-001..005, BR-PROD-001..006, WF-010/011/012, NFR-TX-001/CONC-001/IDEMP-001; OQ-PROD-001..004, OQ-INV-002/005/006.
+Lot genealogy connects receipt lot -> Inventory lot -> batch input -> batch -> output lot -> transfer and future Sales line. Production owns recipe/rework linkage; Inventory owns lot movements/custody. OQ-PROD-001..004, OQ-INV-002/004/005/006 and cross-domain source schemas remain open. See Phase 4.7 [traceability](../recipes-production/requirements-traceability.md) and [open decisions](../recipes-production/open-decisions.md).
