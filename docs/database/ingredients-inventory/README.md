@@ -1,0 +1,19 @@
+# Ingredients and Inventory Database Design — Phase 4.6
+
+> **Status: proposed design for owner review.** Documentation only. PostgreSQL/Prisma are future targets, not configured here.
+
+This phase defines ingredients, stockable items, units/conversions, warehouses/locations, lots/quality, balances, movements, reservations, costing, transfers, adjustments, counts, waste, expiry, reorder and alert state. It resolves Phase 4.5 refs using Inventory-owned entities without duplicating Supplier, PO, receipt, return, Product or ProductVariant. It reuses Phase 4.2 User/RBAC and Phase 4.3 Branch.
+
+The architecture remains one business with branches and dynamic RBAC. Recipe/Production, Sales/payment, Finance, Notifications, central Audit and Analytics remain future owners. Phase 4.7 has not begun.
+
+Proposed **31 Inventory-owned entities**: IngredientCategory, Ingredient, UnitOfMeasure, UnitConversion, IngredientUnitConversion, InventoryItem, Warehouse, StockLocation, InventoryLot, StockBalance, InventoryOperation, StockMovement, StockMovementEntry, StockReservation, StockReservationItem, StockReservationAllocation, InventoryCostHistory, StockTransfer, StockTransferItem, StockTransferDispatch, StockTransferDispatchItem, StockTransferReceipt, StockTransferReceiptItem, StockAdjustment, StockAdjustmentItem, InventoryCount, InventoryCountItem, InventoryCountRecount, InventoryWasteRecord, InventoryReorderRule and InventoryAlert. See [entity dictionary](entity-dictionary.md); cross-domain entities are not counted.
+
+
+- [Overview](domain-overview.md), [categories](ingredient-categories-schema.md), [ingredients](ingredients-schema.md), [unified items](inventory-items-schema.md)
+- [Units](units-of-measure-schema.md), [conversions](unit-conversions-schema.md), [warehouses](warehouses-schema.md), [locations](stock-locations-schema.md), [lots](inventory-lots-schema.md)
+- [Quality](inventory-quality-states.md), [balances](stock-balances-schema.md), [movements](stock-movements-schema.md), [reservations](stock-reservations-schema.md), [lifecycle](reservation-lifecycle.md), [allocation](allocation-strategies.md)
+- [Costing](inventory-costing.md), [transfers](stock-transfers-schema.md), [transfer receipts](transfer-receipts-schema.md), [transfer lifecycle](transfer-lifecycle.md), [adjustments](stock-adjustments-schema.md), [counts](inventory-counts-schema.md), [count lifecycle](inventory-count-lifecycle.md)
+- [Waste](waste-management-schema.md), [expiry](expiration-management.md), [reorder rules](reorder-rules-schema.md), [alerts](inventory-alerts-schema.md), [Procurement](procurement-integration.md), [Production](production-integration.md), [Sales/Fulfillment](sales-integration.md), [reporting](inventory-reporting.md), [examples](business-examples.md)
+- [Entity dictionary](entity-dictionary.md), [ERDs](ingredients-inventory-erd.md), [constraints](constraints-and-indexes.md), [transactions](transaction-boundaries.md), [Prisma examples](proposed-prisma-models.md), [traceability](requirements-traceability.md), [open decisions](open-decisions.md), [ADR 007](../../decisions/007-ingredients-inventory-architecture.md)
+
+Every example is illustrative. This proposal approves no accounting policy, quality limit or legal requirement.

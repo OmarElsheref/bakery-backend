@@ -37,7 +37,7 @@ The [Phase 4.3 data design](../database/customers-employees-branches/README.md) 
 
 The [Phase 4.4 Catalog design](../database/products-customization/README.md) keeps Product, variants, configuration and catalog price history inside Catalog, while Branch remains Organization-owned. Sales consumes a quote/read contract and owns accepted cart/order snapshots; Inventory owns stock, Recipes own composition, Production owns capacity, and Fulfillment owns serviceability. These dependencies are contracts/projections, not direct repository imports or shared-write permissions.
 
-The [Phase 4.5 Procurement design](../database/suppliers-procurement/README.md) has Procurement call/coordinate with Inventory for idempotent receipt posting and with Finance for invoice/credit/settlement references. Organization owns Branch; Identity owns `UserRoleAssignment`; Procurement may not update inventory balances or Finance ledgers directly. Phase 4.6 must define Ingredient, UnitOfMeasure, StockLocation, InventoryLot, StockMovement and the receipt-posting contract before implementation.
+The [Phase 4.5 Procurement design](../database/suppliers-procurement/README.md) has Procurement coordinate with Inventory for idempotent receipt posting and with Finance for invoice/credit/settlement references. Organization owns Branch; Identity owns `UserRoleAssignment`; Procurement may not update inventory balances or Finance ledgers. [Phase 4.6](../database/ingredients-inventory/README.md) now proposes the authoritative Ingredient, UOM, StockLocation, InventoryLot, balance, movement and receipt contract. Production, order and Finance FK targets remain future schemas; these dependencies are contracts, not direct repository imports or shared writes.
 
 ## Dependency rules
 

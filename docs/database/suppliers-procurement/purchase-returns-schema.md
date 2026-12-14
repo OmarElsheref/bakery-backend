@@ -29,3 +29,6 @@ All statuses are candidates from the phase brief; transitions and authorities re
 
 **Trace:** FR-PROC-003/004; FR-INV-003/004; BR-INV-002/004/008/010/012; BR-AUD-001; WF-009; OQ-PROC-002, OQ-INV-004/005/006, OQ-FIN-001..007, OQ-ORG-003.
 
+
+
+Typed Phase 4.6 source link: on approved return dispatch, PurchaseReturn records the unique InventoryOperation reference for stock effects; Inventory validates available lot quantity and posts movement/balance. Return header and purchase-return status history remain Procurement-owned; credit/refund remains Finance-owned. See [Phase 4.6 return integration](../ingredients-inventory/procurement-integration.md).

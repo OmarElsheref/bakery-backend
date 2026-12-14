@@ -6,7 +6,7 @@
 
 This phase designs supplier records and procurement commitments, immutable purchase revisions, configurable approval policies, receipt/inspection/discrepancy history, and supplier returns. It follows [Phase 4.1 standards](../README.md), reuses `User` and scoped `UserRoleAssignment` from [Phase 4.2](../identity-authorization/README.md), actual `Branch` from [Phase 4.3](../customers-employees-branches/README.md), and the product-specific standards from [Phase 4.4](../products-customization/README.md). PostgreSQL and Prisma are still not configured in this repository.
 
-Phase 4.6 has not been designed. `Ingredient`, `UnitOfMeasure`, `StockLocation`, `InventoryLot`, and `StockMovement` appear only as named forward references; this phase does not define their columns or behavior. Finance remains the owner of invoices, accounts payable, supplier credits/refunds, settlement, tax and landed-cost policy. No standalone Phase 3.2 decision document was found; no decision from an undocumented source is treated as approved.
+Phase 4.6 now documents proposed authoritative Ingredient, UnitOfMeasure, StockLocation, InventoryLot, StockBalance, and StockMovement targets; Procurement retains supplier/receipt facts and Inventory owns all stock effects. See [Phase 4.6](../ingredients-inventory/README.md) and its [receipt contract](../ingredients-inventory/procurement-integration.md). Finance remains owner of invoices, payables, credits/refunds, settlement, tax and landed-cost policy. No standalone Phase 3.2 decision record was found.
 
 ## Entity inventory
 

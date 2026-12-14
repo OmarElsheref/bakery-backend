@@ -31,3 +31,6 @@ Commercial files are attached to one PO revision through `purchase_order_attachm
 
 **Trace:** FR-PROC-002/004; BR-INV-008/009/012; BR-AUD-001; WF-008/009; OQ-PROC-001/002, OQ-ORG-003, OQ-INV-005/006, OQ-FIN-001/002, OQ-AUD-001/002.
 
+
+
+Receiving location now targets Phase 4.6 [StockLocation](../ingredients-inventory/stock-locations-schema.md), with Warehouse-to-Branch scope; endpoint ownership and final composite FK require coordinated schema approval.

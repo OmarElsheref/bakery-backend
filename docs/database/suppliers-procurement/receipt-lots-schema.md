@@ -1,6 +1,6 @@
 # Goods Receipt Lots
 
-> **Status: Proposed receipt-to-inventory-lot link.** InventoryLot is a Phase 4.6 forward reference; Procurement does not create a second authoritative lot catalogue.
+> **Status: Proposed receipt-to-inventory-lot link.** InventoryLot is defined by [Phase 4.6](../ingredients-inventory/inventory-lots-schema.md); Procurement does not create a second authoritative lot catalogue.
 
 ## GoodsReceiptLot (`goods_receipt_lots`)
 
