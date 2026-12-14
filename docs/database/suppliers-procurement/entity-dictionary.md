@@ -33,7 +33,7 @@
 ## Shared referential and data rules
 
 - User actor IDs refer to Phase 4.2 `users.id`; branch IDs refer to Phase 4.3 `branches.id`. Purchase/receipt branch scope is checked server-side against actual grants. A job title/branch assignment is not permission.
-- `Ingredient`, `UnitOfMeasure`, `StockLocation`, `InventoryLot`, `StockMovement`, Finance invoice/settlement and Audit references are forward contracts only; no Phase 4.6/Finance model is finalized.
+- Ingredient, UnitOfMeasure, StockLocation, InventoryLot and StockMovement now target proposed authoritative Phase 4.6 records; executable columns/FK actions remain subject to approval. Finance and Audit references remain future contracts. See ../ingredients-inventory/entity-dictionary.md.
 - Quantity and money use exact `numeric`, with unit/currency snapshots. Suggested precisions are candidates, not adopted scale/rounding. No binary float.
 - Cross-row totals, conversion consistency, policy ambiguity, inspection coverage, cumulative receipt/return caps and approval distinctness need transaction validation plus database uniqueness/FKs where possible.
 - Restricted commercial data includes supplier registration/contact/document, negotiated price, PO totals, approval reasons, receipt lots and inspection evidence. Access requires scoped authorization; retention and legal periods remain open.

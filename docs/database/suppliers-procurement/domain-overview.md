@@ -8,7 +8,7 @@
 - Phase 4.1 defines proposed data types, naming, relationships, constraints, security, lifecycle, and transaction standards. Phase 4.2 proposes `User`, `UserRoleAssignment`, and Identity security entities. Phase 4.3 proposes `Branch`, employees, and employee branch assignments. Phase 4.4 proposes catalog/SKU/configuration/price entities. All remain documentation-only designs.
 - The approved topology is one business with multiple branches. Procurement rows use branch scope where operationally needed, not a tenant/business ID.
 - No standalone Phase 3.2 decision document exists in `docs/decisions`; only documented DEC entries and current FR/BR/WF/OQ registers are authoritative.
-- Phase 4.6 Ingredient, UnitOfMeasure, StockLocation, InventoryLot and StockMovement models do not yet exist. They are forward references only. No names, keys, conversion factors, lot statuses, stock balance or movement columns are finalized here.
+- Phase 4.6 now documents proposed Ingredient, UnitOfMeasure, StockLocation, InventoryLot, StockBalance and StockMovement targets. Procurement still does not own those models or stock effects; final physical FK/schema approval remains open. See [Phase 4.6](../ingredients-inventory/README.md).
 
 ## Ownership boundaries
 

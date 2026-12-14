@@ -72,7 +72,7 @@ erDiagram
     STOCK_MOVEMENT o|--o{ PURCHASE_RETURN : return_dispatch
 ```
 
-`STOCK_LOCATION`, `INVENTORY_LOT`, and `STOCK_MOVEMENT` are future Phase 4.6 references, not defined schema. `STOCK_MOVEMENT` is shown as the Inventory-owned posting boundary; Procurement does not write its own ledger. A QualityInspection targets one receipt line or one lot line, with transaction validation preventing duplicate quantity coverage.
+STOCK_LOCATION, INVENTORY_LOT and STOCK_MOVEMENT target the proposed Phase 4.6 relations; final physical FK and migration ordering remain review gates. Procurement does not write the Inventory ledger. A QualityInspection targets one receipt line or lot line, with transaction validation preventing duplicate quantity coverage. See ../ingredients-inventory/ingredients-inventory-erd.md.
 
 ## Complete domain relationship cardinalities
 

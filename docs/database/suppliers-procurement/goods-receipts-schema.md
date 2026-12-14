@@ -14,3 +14,6 @@ Inspection state is derived from `QualityInspection`; receiving progress is deri
 
 **Trace:** FR-PROC-003/004; FR-INV-003/004; BR-INV-002/004/008/010; WF-009; OQ-PROC-002, OQ-INV-004..006, OQ-ORG-003.
 
+
+
+Typed Phase 4.6 source link: GoodsReceipt.inventory_posting_reference resolves to InventoryOperation.id with a unique FK, not an unvalidated freeform ID. One posted receipt operation can contain many movement entries for accepted lines/lots. Receipt, operation, movement, lot association, balance projection and posting state commit atomically where a shared database is used. See [Phase 4.6 receipt integration](../ingredients-inventory/procurement-integration.md).

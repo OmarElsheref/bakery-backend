@@ -21,3 +21,6 @@ Unit conversion must match approved compatible-unit definitions from Phase 4.6/O
 
 **Trace:** FR-PROC-003; FR-INV-002..006; BR-INV-001..010; NFR-TX-001, NFR-CONC-001, NFR-IDEMP-001; WF-009; OQ-PROC-002, OQ-INV-004..006.
 
+
+
+Phase 4.6 now defines the target [operation/movement model](../ingredients-inventory/stock-movements-schema.md), [balance grain](../ingredients-inventory/stock-balances-schema.md), [lot record](../ingredients-inventory/inventory-lots-schema.md), and [end-to-end posting contract](../ingredients-inventory/procurement-integration.md). Final executable FK direction awaits schema approval and version pinning.

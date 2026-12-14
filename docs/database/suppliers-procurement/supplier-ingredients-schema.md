@@ -1,6 +1,6 @@
 # Supplier Ingredient Catalogue Relationship
 
-> **Status: Proposed cross-domain association.** Ingredient and UnitOfMeasure are forward references to Phase 4.6; this phase does not create either catalogue.
+> **Status: Proposed cross-domain association.** Ingredient and UnitOfMeasure are Inventory-owned cross-domain references defined by the proposed Phase 4.6 design; this Procurement phase does not create either catalogue.
 
 ## SupplierIngredient (`supplier_ingredients`)
 
@@ -32,3 +32,6 @@ Do not copy Ingredient name, base unit, density, recipe facts, conversion matrix
 
 **Trace:** FR-PROC-001/002; FR-INV-002; BR-INV-009; WF-008/009; OQ-PROC-001, OQ-ORG-003, OQ-INV-006.
 
+
+
+The target Ingredient and shared UnitOfMeasure are now specified in [Phase 4.6](../ingredients-inventory/ingredients-schema.md) and [its UOM catalogue](../ingredients-inventory/units-of-measure-schema.md); item-specific package conversion is defined in [conversion design](../ingredients-inventory/unit-conversions-schema.md). OQ-INV-006 remains open.
