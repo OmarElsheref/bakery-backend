@@ -1,0 +1,7 @@
+# Production Capacity Rules
+
+`ProductionCapacityRule` defines effective-dated capacity scope: exactly one target among workstation, equipment or capability; Branch FK; `capacity_unit`; maximum concurrent jobs/capacity per window; available minutes; setup/cleaning time; expected efficiency ratio; optional product/recipe classification; effective `[from,to)`; approver/status. Checks require positive capacity, nonnegative durations, efficiency in a bounded range, same-branch target and valid interval.
+
+Capacity is not ingredient stock. For one candidate plan, available capacity = approved window capacity - overlapping allocated workload using the same basis. Bottleneck capacity is the minimum of all required equipment, workstation, cooling/storage, packaging and employee resources. Avoid adding unlike workload units or multiplying independent limits as though they were equivalent. Storage/cooling slots require an explicitly configured resource/capability and unit.
+
+Exclusive resources use PostgreSQL range exclusion over `tstzrange(start,end,'[)')` and resource key, with a reviewed GiST operator class/extension. Shared resources serialize by locking the relevant capacity rule and summing intersecting allocation segments under a defined isolation level; split intervals at start/end boundaries to test peak aggregate use. Application pre-check alone is unsafe. Rule versions and approvals are preserved. Numeric capacity basis, utilization target and lead-time promise remain OQ-PROD-003/004.

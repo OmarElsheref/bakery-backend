@@ -1,0 +1,7 @@
+# Production Batch Outputs
+
+`ProductionBatchOutput` records one actual output/lot slice: Batch FK, RecipeOutput FK, output InventoryItem, InventoryLot FK, produced/accepted/rejected/quarantined quantities, base unit and conversion snapshot, manufacturing/expiry dates when allowed, destination StockLocation, quality disposition, allocated preliminary/final cost and currency snapshot, unique Inventory MovementEntry FK, posting idempotency key, actor/time. Unique `(batch_id,recipe_output_id,line_number)` and unique movement entry. Every InventoryItem must match the RecipeOutput; Inventory creates/reuses lot according to Phase 4.6 rules.
+
+Reconciliation per output: `produced = accepted + rejected + quarantined + pending_disposition` for the same base UOM and posting boundary. Accepted quantity cannot exceed produced. Partial output is allowed; cumulative posted quantity cannot exceed authorized plan except with an approved variance. Rejected/quarantined physical quantity remains in non-available Inventory quality state; only Inventory quality transitions can release it.
+
+InventoryOperation/MovementEntry posts physical +quantity once. Quality release is a separate Inventory reclassification; a Production status flag cannot create available stock. Dates are UTC instants/date snapshots per Inventory lot policy; shelf-life policy is not defined here. Cost may be preliminary and later adjusted through Inventory/Finance contract, never by rewriting movement history. Trace FR-PROD-002/003; BR-PROD-002; OQ-INV-004/005.

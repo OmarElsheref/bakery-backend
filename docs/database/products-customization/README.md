@@ -41,6 +41,10 @@ The design contains **22 proposed entities**: Category, Product, ProductCategory
 
 ## Deliberate modeling decisions
 
+### Phase 4.7 production integration
+
+The [Recipes and Production design](../recipes-production/README.md) proposes recipe/version selection and approved effects for exact ProductConfigurationVersion/option values. Catalog continues to own Product, ProductVariant, option configuration, price inputs, and ProductAllergen; Production owns recipe content and production snapshots. The catalog proposal does not grant allergen safety from missing assessment data or approve option cardinality/pricing rules. OQ-CAT-001..003, FR-CAT-008, OQ-PROD-001 and Sales snapshot decisions remain open.
+
 - A sellable `ProductVariant` is the stable downstream SKU/inventory identity. Every publishable product has at least one variant; a simple product has one default variant. Optional fillings, inscription, and add-ons do not multiply into variant rows.
 - Product prices live in `ProductPriceHistory` at variant scope, never in a duplicated Product `base_price` or computed `starting_price`. Product display starting price is derived from eligible published variants for the requested branch/currency.
 - `ProductConfigurationVersion` is the immutable published revision for prices, option mappings, compatibility, custom fields, variant-defining mappings, and bundle composition. Drafts are mutable; published content is not edited in place.

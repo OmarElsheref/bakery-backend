@@ -1,0 +1,9 @@
+# Production Batch Inputs
+
+`ProductionBatchInput` captures one actual material line for a batch: RecipeIngredient FK when planned (nullable only for approved additional material); actual InventoryItem, lot, stock location and UOM; planned and actual base quantity; original quantity/unit; conversion factor/version snapshot; optional Inventory StockReservationAllocation FK; optional substitution rule; issued/returned/consumed amount snapshots; unit cost/currency snapshot; loss quantity; actor/time/reason. A check distinguishes planned line from approved additional use.
+
+`ProductionBatchInputMovement` links each issue, partial issue, return or reversal to one unique Inventory StockMovementEntry and operation. It has effect kind, exact signed quantity and timestamp. Inventory MovementEntry remains the authoritative physical ledger. Reserved issues consume matching allocation exactly once; extra quantity requires a new approved allocation or authorized issue, never negative stock. Returned unused material is an Inventory inbound movement tied to the original lot/location; it is not erased consumption.
+
+For each input: net issued quantity = issue postings - returned postings; process loss is a subset of issued material and is not a second stock deduction. Separate reported net use and process loss only with compatible units and approval. Do not infer waste by subtracting unlike units. Partial consumption is represented by multiple append-only entries, not replacing a prior quantity.
+
+Unique movement entry prevents duplicate consumption. Validate lot/item/location, quality and expiry at issue time; lock Inventory balances/allocations in stable order. Cost comes from the exact Inventory snapshot, never current supplier price. Trace FR-PROD-002/003; BR-PROD-002; WF-011; NFR-CONC-001/TX-001/IDEMP-001.

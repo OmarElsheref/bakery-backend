@@ -22,7 +22,7 @@
 | FR-PROD-002 — Record planned/actual ingredient consumption, output, waste, responsible batch | PROPOSED | Future Production source operations to Inventory ledger; do not duplicate batch model |
 | FR-PROD-003 — Calculate estimated/actual ingredient/production costs from traceable source | PROPOSED | Inventory cost snapshots; accounting and cost method open |
 | FR-PROD-004 — Distinguish ready-made finished stock from made-to-order production | PROPOSED | ProductVariant remains owner of fulfillment classification; only stocked variants have item |
-| FR-PROD-005 — Decide recipe effectiveness, open-order pinning, rework/yield variance | TBD | Future 4.7 blocker |
+| FR-PROD-005 — Decide recipe effectiveness, open-order pinning, rework/yield variance | TBD | Phase 4.7 proposes immutable version pins and append-only rework/yield facts; owner decision remains a blocker |
 
 ## Business rules
 
@@ -40,12 +40,12 @@
 | BR-INV-010 distinct waste, spoilage, expiry and adjustment movements | PROPOSED | Separate records/reasons and movement types |
 | BR-INV-011 configurable branch/location low-stock threshold | PROPOSED | ReorderRule and Alert; delivery open |
 | BR-INV-012 choose costing and supplier/landed-cost/waste treatment | TBD | MWA candidate only |
-| BR-PROD-001 released recipe uses ingredient/unit/yield/product-size | PROPOSED | Future 4.7 relation |
-| BR-PROD-002 planned/actual consumption, output, yield variance, waste distinct | PROPOSED | Future typed operations; no duplicate waste deduction |
-| BR-PROD-003 recipe version remains identifiable | PROPOSED | Future recipe snapshot |
-| BR-PROD-004 estimated vs actual cost traceable | PROPOSED | Cost snapshots/history |
-| BR-PROD-005 ready-made vs made-to-order behavior explicit | PROPOSED | ProductVariant signal + InventoryItem existence; actual policy open |
-| BR-PROD-006 rework/substitution/partial batches/yield/release approval | TBD | Future 4.7 blocker |
+| BR-PROD-001 released recipe uses ingredient/unit/yield/product-size | PROPOSED | Proposed Phase 4.7 RecipeVersion, BOM and output relations |
+| BR-PROD-002 planned/actual consumption, output, yield variance, waste distinct | PROPOSED | Proposed typed batch facts and Inventory operations; no duplicate waste deduction |
+| BR-PROD-003 recipe version remains identifiable | PROPOSED | Proposed immutable RecipeVersion pin on order item/batch |
+| BR-PROD-004 estimated vs actual cost traceable | PROPOSED | Proposed separate estimate, cost entry and valuation boundary |
+| BR-PROD-005 ready-made vs made-to-order behavior explicit | PROPOSED | ProductVariant signal + InventoryItem and proposed Production type; actual policy open |
+| BR-PROD-006 rework/substitution/partial batches/yield/release approval | TBD | Bounded Phase 4.7 proposal; owner decision remains a blocker |
 | BR-AUD-001 sensitive changes include actor/action/target/branch/time/reason; exclude secrets/payment details | PROPOSED | Actor, scope, reason snapshots and Audit forward contract |
 
 ## NFR, workflow and open-question trace

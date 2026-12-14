@@ -66,3 +66,5 @@ This matrix is a design proposal only. It is not enforced by the current applica
 | Loyalty adjustment | Customer support request and ledger approval separated | OQ-MKT-003 |
 
 Do not implement this matrix until the owner approves role names, branch ownership, permissions, and approval policy.
+
+Phase 4.7 proposes granular recipe, order, schedule, material, batch, quality, cost and report permissions under existing dynamic RBAC. See the [Production authorization and audit boundary](../database/recipes-production/domain-overview.md#authorization-and-audit-boundary). These permission names are candidates only; this does not add roles or approve segregation-of-duties thresholds.

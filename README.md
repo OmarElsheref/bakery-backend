@@ -34,6 +34,8 @@ The business and architecture documents are the planning reference for future fe
 - [ADR 006: proposed supplier, purchasing, approval, and receiving architecture](docs/decisions/006-suppliers-procurement-schema.md)
 - [Ingredients and inventory database design (Phase 4.6; proposed)](docs/database/ingredients-inventory/README.md)
 - [ADR 007: proposed inventory ledger, balance, reservation, lot, transfer, and valuation architecture](docs/decisions/007-ingredients-inventory-architecture.md)
+- [Recipes and production database design (Phase 4.7; proposed)](docs/database/recipes-production/README.md)
+- [ADR 008: proposed recipe versioning, production batch, scheduling, and costing architecture](docs/decisions/008-recipes-production-architecture.md)
 - [Development roadmap](docs/roadmap/development-roadmap.md)
 - [Current API and infrastructure notes](#api-prefix-and-versioning)
 

@@ -9,7 +9,7 @@
 | Reservation confirm | Lock reservation/items; validate payment/order source and stock | Conditional transition; late payment cannot auto-confirm expired hold |
 | Reservation consume | Lock allocation and balances; post entries, reduce physical/reserved, update consumed | Unique consumption key; cannot consume twice |
 | Release/expire | Lock reservation and balances; release outstanding only | Compare-and-set status; exact-once release |
-| Production consume/output | Future typed Production operation; lock sorted lot balances/reservations | Multi-line atomicity; Phase 4.7 defines source |
+| Production consume/output | Typed ProductionBatchInput/Output and InventoryOperation/MovementEntry; lock sorted lot balances/reservations | Multi-line atomicity and idempotency per [Phase 4.7 contract](../recipes-production/transaction-boundaries.md) |
 | Transfer dispatch | Lock transfer/lines and source; source-to-transit entries | Unique dispatch key; no negative source |
 | Transfer receive | Lock receipt/dispatch and transit/destination; reduce transit, add accepted, retain remainder | Received <= dispatched; no duplicate |
 | Adjustment/waste | Lock target balance and reservations; approval, movement, projection | Unique source posting |

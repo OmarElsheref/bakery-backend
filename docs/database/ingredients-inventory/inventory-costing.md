@@ -28,7 +28,7 @@ Illustration only: 10 kg at 100 EGP/kg has value 1,000. Receive 5 kg at 130 EGP/
 - Later supplier price does not rewrite posted cost.
 - Freight/tax/landed cost allocation is defined by Finance. Late adjustments append a linked valuation correction, preserving original history.
 - Transfer moves quantity with its chosen cost snapshot, not a new purchase cost.
-- Production consumption/output and WIP cost belong to future Production/Finance integration.
+- Production consumption/output and manufacturing cost evidence are documented in [Phase 4.7](../recipes-production/inventory-valuation-integration.md); valuation and WIP policy remain Finance/Inventory decisions.
 - Waste/expiry removes value only at approved disposal; quarantine alone changes no physical quantity/value.
 - Purchase return uses defined historical/return basis; customer return needs quality and accounting policy.
 

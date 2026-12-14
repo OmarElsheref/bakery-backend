@@ -1,0 +1,7 @@
+# Material Requirement Planning Data
+
+`ProductionMaterialPlan` is an immutable planning snapshot with branch, requested output/item, exact RecipeVersion/configuration, planning timestamp, Inventory projection/read version, demand window, planner and status. `ProductionMaterialRequirement` stores each exploded line: parent/child level, InventoryItem, UOM/base gross quantity, existing eligible on-hand snapshot, existing reserved snapshot, typed Procurement PurchaseOrderRevisionItem/receipt reference and expected time, net shortage, child RecipeVersion selection, lead-time assumption and trace path to source RecipeIngredient.
+
+Gross requirements aggregate compatible InventoryItem/base units only. Net requirements subtract eligible available stock and active reservations once; expected receipts count only if their procurement source and date meet an approved rule. A quantity already reserved to another order cannot offset twice. Semi-finished netting happens before child demand expansion. Planning records are stale after inventory/recipe/config changes and must be revalidated before approval/reservation.
+
+This is data capture for future MRP integration, not an algorithm, auto-purchase feature or promise engine. No Procurement PO is created by this model. A plan may create a typed ProductionOrder request only after manager authorization. Planning snapshots are retained as decisions, but not authoritative physical stock. Trace FR-PROD-001, FR-INV-002/005, OQ-INV-001/002, OQ-PROD-001/004.

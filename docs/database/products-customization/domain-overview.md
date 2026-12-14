@@ -50,7 +50,7 @@ BranchProduct records if Catalog offers a product at a branch, optional catalog 
 
 ## Allergen and editorial metadata
 
-Allergen assessments have explicit statuses such as CONTAINS, POSSIBLE_CROSS_CONTACT, UNKNOWN, and VERIFIED_ABSENT, scoped to product, variant, or one configured option value and tied to configuration version. No row means not assessed, never “free of allergens.” Selected option/variant assessments require conservative aggregation; recipes and ingredient substitutions remain authoritative in future domains. Tags are editorial labels; a tag like “Eggless” or “Best Seller” cannot prove safety or sales ranking. Computed sales badges belong to a reviewed Sales/Analytics projection.
+Allergen assessments have explicit statuses such as CONTAINS, POSSIBLE_CROSS_CONTACT, UNKNOWN, and VERIFIED_ABSENT, scoped to product, variant, or one configured option value and tied to configuration version. No row means not assessed, never “free of allergens.” Selected option/variant assessments require conservative aggregation; the proposed [Phase 4.7 recipe/substitution design](../recipes-production/recipe-substitutions-schema.md) does not define ingredient allergen composition or certify safety. Tags are editorial labels; a tag like “Eggless” or “Best Seller” cannot prove safety or sales ranking. Computed sales badges belong to a reviewed Sales/Analytics projection.
 
 ## Requirement status and blockers
 
