@@ -1,0 +1,7 @@
+# Idempotency Key Schema
+
+`IdempotencyKey` (`idempotency_keys`) is a durable claim for sensitive retryable operations. Candidate fields: `id uuid PK`; actor/customer scope UUID and scope kind; operation scope text; client key text/hash; canonical request fingerprint bytea; processing status; result resource kind plus typed nullable result IDs for known Sales resources (avoid generic polymorphic references where a typed FK is possible); safe response metadata/version; created, updated and expiry timestamptz; lease/claimed timestamp and row version. Never store unrestricted body, secrets or payment response.
+
+Unique `(actor_scope, operation_scope, key_hash)`. Same key and same canonical payload returns the safe prior result; same key and different payload conflicts. Atomic insert/claim handles concurrent callers. An in-progress claim may be reclaimed only after lease expiry and proof of operation state; completed claims are replayable; retryable failures have explicit policy; expired key reuse depends on approved TTL and retained uniqueness history. Idempotency records cannot be deleted while the underlying operation can still be retried safely.
+
+Indexes by status/lease for recovery and `(expires_at)` for retention. CheckoutAttempt references the claim; Order also has unique checkout/idempotency source. No process-local-only cache. NFR-IDEMP-001, NFR-CONC-001/TX-001, BR-SALES-005; OQ-SALES-003, OQ-DATA-001.

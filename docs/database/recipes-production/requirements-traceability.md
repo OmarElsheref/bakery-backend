@@ -24,10 +24,10 @@ Statuses below reproduce the source registers; this document does not approve or
 | BR-PRC-002/003/004 | Configured option validity/cardinality and versioned price basis - PROPOSED | Exact Catalog configuration/value IDs are inputs; Production rules do not own price |
 | BR-PRC-005/006 | Historical option/price snapshot and exact monetary arithmetic - PROPOSED | Sales snapshot remains owner; Production stores only execution details needed |
 | BR-PRC-007 | Add-on pricing basis - TBD | Production does not calculate or duplicate price |
-| FR-SALES-002 | Add configured product to cart - DESIGN_DERIVED | Typed forward order-line reference |
-| FR-SALES-003..005 | Cart persistence/revalidation/history - PROPOSED | Pin accepted config; Sales schema not present |
+| FR-SALES-002 | Add configured product to cart - DESIGN_DERIVED | Catalog selection can be referenced from the proposed [Phase 4.8 cart](../cart-orders-pricing/cart-items-schema.md) |
+| FR-SALES-003..005 | Cart persistence/revalidation/history - PROPOSED | Phase 4.8 proposes quote/OrderItem snapshots; Production pins only execution-relevant accepted config |
 | FR-SALES-007 | Cart/order expiry/cancel/release policy - TBD | Do not decide in Production |
-| BR-SALES-002..005 | Server revalidation, payment/order separation, historical option snapshot, retry idempotency - PROPOSED | Production accepts a typed confirmed source and deduplicates commands |
+| BR-SALES-002..005 | Server revalidation, payment/order separation, historical option snapshot, retry idempotency - PROPOSED | Production accepts a typed source to proposed Sales OrderItem, while Finance still owns payment |
 | FR-FUL-001/002 | Delivery/pickup and capacity slots - PROPOSED | Production output feeds readiness, Fulfillment owns promise |
 | FR-FUL-003 | Branch/fulfillment reassignment after checkout - TBD | No branch-change behavior is assumed |
 | FR-ORG-003 / BR-ORG-003 | Employee branch assignment and staff branch scope - PROPOSED | Membership and Identity permission both checked |

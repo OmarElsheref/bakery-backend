@@ -8,7 +8,7 @@
 | Inventory (4.6) | Ingredient, InventoryItem, UOM/conversions, locations/lots/quality, balance, movements/reservations, waste/cost history | Typed FKs and base-unit snapshots; Production never edits balance |
 | Production (4.7) | Recipe/version/BOM/steps, order/batch, schedules/resources, execution, quality evidence, rework and manufacturing costs | Owns these models and transitions |
 | Organization (4.3)/Identity (4.2) | Branch, EmployeeProfile/branch assignment, User and dynamic RBAC | Branch and actor FKs, authorization contract |
-| Sales/Custom Creations | Accepted order lines, customer config, quotation revisions and payment linkage | Typed forward references; owner schemas are absent |
+| Sales/Custom Creations | Accepted order lines and customer commercial snapshots as proposed in [Phase 4.8](../cart-orders-pricing/README.md); Custom Creations quote revisions remain future | Typed forward references; executable schema integration/owner approval remains pending |
 | Finance/Audit/Analytics | Accounting choices, centralized audit/retention, cross-domain reports | Source/read contracts, not duplicate ledgers |
 
 A Recipe is a stable definition. A released RecipeVersion has one or more RecipeOutput rows. Each output and each ingredient input references InventoryItem. Product identity is reached through InventoryItem.product_variant_id; Ingredient metadata through its Ingredient subtype. A version can have alternative recipes and multiple outputs. Selection is explicit on the order item; there is no implicit recipe default while OQ-PROD-001/002 remain open.
@@ -33,4 +33,4 @@ ProductionConfigurationSnapshot owns a unique `production_order_item_id` FK; Pro
 
 ## Blockers
 
-OQ-PROD-001..004 and OQ-INV-005/006 remain OPEN. Sales order, custom quote, staff roster, food-safety and Finance expense sources are absent. Historical pinning is a design recommendation, not an approval of operating, quality, schedule, or cost policy. See [traceability](requirements-traceability.md) and [open decisions](open-decisions.md).
+OQ-PROD-001..004 and OQ-INV-005/006 remain OPEN. Sales has a proposed Phase 4.8 logical design, while Custom Creations quote, staff roster, food-safety and Finance expense sources are future. Historical pinning is a design recommendation, not an approval of operating, quality, schedule, or cost policy. See [traceability](requirements-traceability.md) and [open decisions](open-decisions.md).

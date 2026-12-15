@@ -1,0 +1,7 @@
+# Order Adjustments and Price Components
+
+`OrderAdjustment` (`order_adjustments`) represents an approved commercial decision: order, optional line, category, typed source reference when owner exists, reason, status, actor/approver and timestamps. It is not a payment. `OrderPriceComponent` (`order_price_components`) stores immutable amount, currency, basis/rate, application scope, source/policy version, calculation reference, optional allocation link, posting/acceptance timestamp and line/order relationship. Candidate components include base/option price, product or coupon discount, delivery/packaging/service fee, tax, and approved commercial adjustment; Finance/Fulfillment/Marketing decide their own rules.
+
+An adjustment is not posted until permission and required approval are recorded. Exactly one scope (order or line) is valid; component amount sign is category-specific. Allocation components must sum to their source amount, and all order components must reconcile to current accepted commercial total. Cross-row sums need a transaction invariant/deferred/custom constraint. Monetary precision awaits OQ-FIN-001/002. Preserve original component and append a reversal/correction instead of editing confirmed history.
+
+FKs RESTRICT. Index `(order_id, posting_at)`, `(order_item_id, posting_at)` and typed source for reconciliation. Trace BR-PRC-001/005/006, BR-SALES-004, FR-SALES-005; OQ-MKT-001, OQ-FIN-001/002/006/007, OQ-AUD-002.

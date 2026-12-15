@@ -4,7 +4,7 @@
 
 This phase defines ingredients, stockable items, units/conversions, warehouses/locations, lots/quality, balances, movements, reservations, costing, transfers, adjustments, counts, waste, expiry, reorder and alert state. It resolves Phase 4.5 refs using Inventory-owned entities without duplicating Supplier, PO, receipt, return, Product or ProductVariant. It reuses Phase 4.2 User/RBAC and Phase 4.3 Branch.
 
-The architecture remains one business with branches and dynamic RBAC. Recipe/Production now has a proposed Phase 4.7 design; Sales/payment, Finance, Notifications, central Audit and Analytics schemas remain future owners. Phase 4.8 has not begun.
+The architecture remains one business with branches and dynamic RBAC. Recipe/Production has a proposed Phase 4.7 design and Sales now has a proposed Phase 4.8 design. Finance, Notifications, central Audit and Analytics schemas remain future owners. The Phase 4.8 Sales proposal is documentation only; payment policies and runtime behavior remain open/unimplemented.
 
 Proposed **31 Inventory-owned entities**: IngredientCategory, Ingredient, UnitOfMeasure, UnitConversion, IngredientUnitConversion, InventoryItem, Warehouse, StockLocation, InventoryLot, StockBalance, InventoryOperation, StockMovement, StockMovementEntry, StockReservation, StockReservationItem, StockReservationAllocation, InventoryCostHistory, StockTransfer, StockTransferItem, StockTransferDispatch, StockTransferDispatchItem, StockTransferReceipt, StockTransferReceiptItem, StockAdjustment, StockAdjustmentItem, InventoryCount, InventoryCountItem, InventoryCountRecount, InventoryWasteRecord, InventoryReorderRule and InventoryAlert. See [entity dictionary](entity-dictionary.md); cross-domain entities are not counted.
 

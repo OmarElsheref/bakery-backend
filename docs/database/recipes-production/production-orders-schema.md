@@ -4,7 +4,7 @@
 
 `production_orders`: UUID PK; unique non-recycled order number; Branch FK; production type/priority; planned start, due and completion instants; branch-local schedule date/time-zone snapshot; requester/manager/approver User FKs; independent approval/schedule/material/execution/quality state projections; notes; idempotency key; row_version and UTC timestamps. One order contains many output items.
 
-Typed sources: nullable `sales_order_line_id` (future Sales), `custom_quote_revision_id` (future Custom Creations), `material_plan_id` (Production); checks require a source compatible with type. Manual replenishment records requester/reason. No polymorphic source_type/source_id. Sales/quote tables are absent, so final FK DDL is blocked. Validate source and branch consistency transactionally.
+Typed sources: nullable `sales_order_line_id` (proposed Sales target in [Phase 4.8](../cart-orders-pricing/order-items-schema.md)), `custom_quote_revision_id` (future Custom Creations), `material_plan_id` (Production); checks require a source compatible with type. Manual replenishment records requester/reason. No polymorphic source_type/source_id. Phase 4.8 supplies a proposed Sales entity target, but final FK DDL remains blocked on owner approval, executable schemas and cross-domain transaction design. Validate source and branch consistency transactionally.
 
 ## ProductionOrderItem
 

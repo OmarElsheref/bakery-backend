@@ -1,6 +1,6 @@
 # Product Configuration Versioning and Publication
 
-> **Status: Proposed immutable published revisions.** Cart/order snapshot structure remains in later Sales phases.
+> **Status: Proposed immutable published revisions.** Proposed Cart/Order snapshot references are documented in [Phase 4.8](../cart-orders-pricing/order-snapshots.md).
 
 ## ProductConfigurationVersion
 
@@ -20,7 +20,7 @@ At minimum, the publishing transaction ensures: product is not archived; categor
 
 ## Historical use
 
-Future Cart/Order records should retain product ID, configuration-version ID, variant/SKU identity, exact quote values, currency, selected values and human-readable snapshots, quantity, and accepted timestamps. They must not rely on the catalog's current mutable display. This phase defines no Cart/Order tables and does not decide OQ-SALES-002 price freshness or retention. Configuration revision is a reference and evidence, not a replacement for order snapshots.
+Proposed Phase 4.8 Cart/Order records retain product ID, configuration-version ID, variant/SKU identity, exact quote values, currency, selected values and human-readable snapshots, quantity, and accepted timestamps. They must not rely on the catalog's current mutable display. This phase defines no Cart/Order tables and does not decide OQ-SALES-002 price freshness or retention. Configuration revision is a reference and evidence, not a replacement for order snapshots.
 
 **Trace:** FR-CAT-004/005/008/009; BR-PRC-002/003/004/005/007/008; WF-004; SCR-009; OQ-CAT-001..003, OQ-SALES-002.
 

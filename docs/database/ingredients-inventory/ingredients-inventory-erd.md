@@ -1,6 +1,6 @@
 # Ingredients and Inventory ER Diagrams
 
-> **Status: Proposed logical cardinalities.** Cross-domain Production entities are linked to the proposed Phase 4.7 design; later Sales/Finance owners remain future.
+> **Status: Proposed logical cardinalities.** Cross-domain Production entities link to proposed Phase 4.7; Sales targets are proposed in [Phase 4.8](../cart-orders-pricing/README.md); Finance remains future.
 
 ## Catalogue and units
 

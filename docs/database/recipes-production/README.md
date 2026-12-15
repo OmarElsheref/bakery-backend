@@ -4,7 +4,7 @@
 
 This design covers recipe identity/versioning, multi-level BOM, order demand, batches, actual inputs/outputs, scheduling/capacity, quality, rework, cost evidence and lot genealogy. It extends Phase 4.4 Catalog, Phase 4.6 Inventory, Phase 4.3 Branch/Employee and Phase 4.2 Identity/RBAC.
 
-Catalog owns Product/ProductVariant and option configuration. Inventory owns Ingredient, InventoryItem, units, lots, balances, movements, reservations, waste and inventory cost history. Production owns recipes, orders, batches, execution, quality evidence and manufacturing cost facts. Production references InventoryItem for all inputs/outputs; Inventory alone posts physical stock. Sales owns accepted order/customer snapshots; Production stores only the production-relevant pinned configuration.
+Catalog owns Product/ProductVariant and option configuration. Inventory owns Ingredient, InventoryItem, units, lots, balances, movements, reservations, waste and inventory cost history. Production owns recipes, orders, batches, execution, quality evidence and manufacturing cost facts. Production references InventoryItem for all inputs/outputs; Inventory alone posts physical stock. Sales owns accepted order/customer snapshots as proposed in [Phase 4.8](../cart-orders-pricing/README.md); Production stores only the production-relevant pinned configuration.
 
 ## Documents
 
@@ -22,4 +22,4 @@ The proposal contains **47 Production-owned entities**: the 30 candidates in the
 
 Released RecipeVersion content is immutable; approved items and batches pin the exact version. BOM explosion is planning only. If a semi-finished InventoryItem is physically consumed, its raw inputs are not consumed again. Inventory movement entries remain the only physical ledger. Quality/status/cost projections do not independently make stock available.
 
-OQ-PROD-001..004, OQ-INV-001..006, Catalog/Sales/Finance, food safety, staff availability, retention and database-version questions remain open. See [open decisions](open-decisions.md). Phase 4.8 has not started.
+OQ-PROD-001..004, OQ-INV-001..006, Catalog/Sales/Finance, food safety, staff availability, retention and database-version questions remain open. See [open decisions](open-decisions.md) and the proposed [Sales production-requirement contract](../cart-orders-pricing/production-requirements-integration.md).

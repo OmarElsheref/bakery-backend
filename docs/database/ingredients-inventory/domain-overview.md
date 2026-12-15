@@ -36,7 +36,7 @@ Phase 4.5 forward refs now have proposed targets: SupplierIngredient → Ingredi
 
 Only physically stocked ProductVariants receive an InventoryItem; made-to-order items do not create phantom finished stock. Phase 4.7 preserves this subtype contract, so semi-finished output currently requires a concrete stockable ProductVariant. Supporting internal non-catalog subassemblies would require a separately reviewed Phase 4.6 extension. Availability is derived; it is not copied onto catalog records.
 
-OQ-INV-001..006, OQ-PROC-002, OQ-PROD-001..004, OQ-FIN-001/002, OQ-ORG-003, OQ-AUD-001/002 and OQ-DATA-001 affect implementation. Recipe/Production has a proposed Phase 4.7 design; Sales, Finance, Notifications and central Audit schemas remain absent. Cross-domain FKs and transaction deployment model remain contracts, not completed schema.
+OQ-INV-001..006, OQ-PROC-002, OQ-PROD-001..004, OQ-FIN-001/002, OQ-ORG-003, OQ-AUD-001/002 and OQ-DATA-001 affect implementation. Recipe/Production has a proposed Phase 4.7 design and Sales has a proposed [Phase 4.8 design](../cart-orders-pricing/README.md); Finance, Notifications and central Audit schemas remain future. Cross-domain FKs and transaction deployment model remain contracts, not completed schema.
 
 Future Inventory module should use current DTO validation, bilingual errors, request ID/logger, Swagger and health behavior. A branch ID in a request is not authority. Cost reads need separate scoped permissions from quantity reads.
 
@@ -71,7 +71,7 @@ Business history retains actor, action, target, branch, occurred/posted time, re
 | Procurement | Accepted GoodsReceipt/lot and PurchaseReturn typed operations | Phase 4.5; OQ-PROC-002 |
 | Recipes | Ingredient/UOM references and conversion snapshots | Proposed Phase 4.7; OQ-PROD-002, OQ-INV-006 |
 | Production | Reservation, lot-specific consumption/output and genealogy operation | Proposed [Phase 4.7](../recipes-production/README.md); OQ-PROD-001..004 |
-| Sales and orders | Ready-made reservation, issue, cancel/release source | Future Sales design; OQ-INV-001/002 |
+| Sales and orders | Ready-made reservation, issue, cancel/release source | Proposed [Phase 4.8 Sales design](../cart-orders-pricing/README.md); policy OQ-INV-001/002 remains open |
 | Finance | Acquisition-cost basis, supplier credit, landed cost and accounting currency | Finance owner; OQ-FIN-001/002/007 |
 | Fulfillment | Branch/use date, finished-item allocation and handoff | Future Fulfillment design |
 | Notifications | Receives alert events through contract; no delivery in Inventory | OQ-ENG-002 |

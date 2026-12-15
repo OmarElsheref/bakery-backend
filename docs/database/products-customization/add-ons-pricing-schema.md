@@ -18,7 +18,7 @@ Catalog add-ons (candle, calligraphy card, gift wrap) use `OptionGroup`/`OptionV
 
 ## Variant interaction
 
-A size or other variant-defining choice is included in the sellable `ProductVariant` price. Its configured option adjustment must be zero. Optional add-ons add once according to the selected basis. Do not both select an 8-inch priced variant and add the 8-inch delta again. Promotions, coupon reductions, loyalty redemption, taxes, payment fees, and delivery fees are outside this model. Final transaction snapshots and client-price freshness belong to Sales/Orders.
+A size or other variant-defining choice is included in the sellable `ProductVariant` price. Its configured option adjustment must be zero. Optional add-ons add once according to the selected basis. Do not both select an 8-inch priced variant and add the 8-inch delta again. Promotions, coupon reductions, loyalty redemption, taxes, payment fees, and delivery fees are outside this model. Final transaction snapshots and client-price freshness are proposed in [Phase 4.8 Sales](../cart-orders-pricing/pricing-architecture.md).
 
 ## Validation requirements
 

@@ -1,6 +1,6 @@
 # Batch Traceability and Lot Genealogy
 
-Backward chain: supplier -> Phase 4.5 purchase order/revision -> GoodsReceipt/ReceiptLot -> Phase 4.6 Ingredient InventoryLot -> ProductionBatchInput -> ProductionBatch -> ProductionBatchOutput -> finished InventoryLot -> future Sales order line. Phase 4.6 transfer movement and lot references preserve branch custody. Every edge is a typed FK/source reference; no generic polymorphic genealogy table is required in the first proposal.
+Backward chain: supplier -> Phase 4.5 purchase order/revision -> GoodsReceipt/ReceiptLot -> Phase 4.6 Ingredient InventoryLot -> ProductionBatchInput -> ProductionBatch -> ProductionBatchOutput -> finished InventoryLot -> proposed [Phase 4.8 Sales OrderItem](../cart-orders-pricing/order-items-schema.md). Phase 4.6 transfer movement and lot references preserve branch custody. Every edge is a typed FK/source reference; no generic polymorphic genealogy table is required in the first proposal. Executable cross-domain FKs remain gated on owner approval.
 
 One batch can consume multiple lots and produce multiple output lots. Semi-finished output is a ProductVariant InventoryItem and can later appear as a batch input. Rework links original output, rework batch and new lots. Substitution preserves both original RecipeIngredient and actual substitute item/rule. Split/merged lots must retain explicit source/target operation links in Inventory and batch input/output facts.
 
