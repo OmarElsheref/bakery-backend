@@ -14,7 +14,7 @@
 | FR-ID-006 | PROPOSED | UserIdentifier verification state plus revocable UserSession/RefreshToken model. | Verification method and session/token policy remain open. |
 | FR-ID-007 | TBD | Schema can represent versioned contacts, credential policy, expiry/rotation, and versioned consent. | No related policy is marked final. |
 | FR-CUS-001 | PROPOSED | Customer profile references users.id; profile/name/address fields are defined separately in [Phase 4.3](../customers-employees-branches/README.md), not in this phase. | OQ-DATA-001; Customer Management owns profile fields. |
-| FR-CUS-002 | PROPOSED | Delivery-address data, default selection, and address ownership are outside this schema; Customer Management specifies them in [Phase 4.3](../customers-employees-branches/README.md). | OQ-DATA-001; order snapshot remains future Sales design. |
+| FR-CUS-002 | PROPOSED | Delivery-address data, default selection, and address ownership are outside this schema; Customer Management specifies them in [Phase 4.3](../customers-employees-branches/README.md). | OQ-DATA-001; [Phase 4.8 Sales](../cart-orders-pricing/order-addresses-schema.md) proposes the immutable order-time address snapshot; retention remains open. |
 | FR-CUS-003 | DESIGN_DERIVED | Favorites are not identity records and are not modeled here; future Customer/Catalog ownership defines them. | They remain outside Phase 4.3's 11 entities as well. |
 | FR-CUS-004 | PROPOSED | Consent/privacy evidence is purpose-specific and append-only, with retention not invented. | Purpose, legal basis, retention, deletion, and withdrawal unresolved. |
 | FR-ORG-001 | APPROVED | Business-wide role scope is implicit within one business; no tenant/business key. | Preserves ADR 001. |

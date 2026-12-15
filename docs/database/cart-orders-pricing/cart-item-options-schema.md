@@ -1,0 +1,7 @@
+# Cart Item Options and Customization
+
+`CartItemOption` (`cart_item_options`) is the explicit join fact between a mutable cart item and a versioned Catalog selection. Candidate fields: `id uuid PK`; `cart_item_id`, `configuration_version_id`, `option_group_id`, `option_value_id` (typed UUID FKs, NOT NULL); `selected_quantity integer NOT NULL DEFAULT 1`; optional bounded `customer_text text`; `created_at timestamptz NOT NULL`. Catalog relationships must prove group/value membership in the same configuration version; separate FKs alone do not guarantee that invariant.
+
+Candidate unique `(cart_item_id, option_value_id)` if repeated selections are disallowed; otherwise store stable selection ordinal and approved multiplicity. CHECK `selected_quantity > 0`. Requiredness, min/max and compatibility are loaded from immutable ProductConfigurationVersion; OQ-CAT-002 is open. User text is validated against the applicable CustomFieldDefinition; the shown 32-character inscription is illustrative only (FR-CAT-009, OQ-CAT-003). Restrict access to customer and authorized production/staff contexts; sanitize on output and minimize copies.
+
+Cart selections are not historical evidence. Quote snapshots the names, IDs, version and price effect used. Accepted orders retain bilingual option labels and selected value even after rename/archive. Production receives only the minimum resolved configuration it needs through its typed contract. Trace FR-CAT-004/005, FR-CAT-008 TBD, FR-SALES-002, BR-PRC-002..005.

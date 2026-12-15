@@ -1,0 +1,22 @@
+# Cart, Orders, and Pricing Database Design — Phase 4.8
+
+> **Status: proposed design for review.** This phase creates documentation only. No API, application behavior, dependency, database schema, or migration is implemented.
+
+## Scope
+
+This design documents authenticated carts, product customization selections, server-authoritative quotes, checkout, immutable commercial orders, revisions, cancellation/returns, and typed integration boundaries to Catalog, Marketing, Inventory, Production, Finance, and Fulfillment. It preserves the approved one-business/multiple-branch architecture and all existing requirement and open-question statuses.
+
+The proposed Sales/checkout design evaluates 30 entities: 28 retained candidate entities after consolidating `OrderItemSnapshot` into `OrderItem` and choosing a view instead of a stored `OrderFinancialSummary`, plus two justified additions (`OrderRevisionItem` for normalized changed-line history and `DomainEventOutbox` for atomic publication intent). The count includes the centralized cross-domain `IdempotencyKey`; responsibilities are in [entity dictionary](entity-dictionary.md). All values and example policies remain proposals where source requirements are proposed or TBD.
+
+## Reading order
+
+1. [Domain overview](domain-overview.md), [carts](carts-schema.md), and [cart lifecycle](cart-lifecycle.md).
+2. [Pricing authority](pricing-architecture.md), [calculation sequence](pricing-calculation-rules.md), [money](monetary-precision-and-rounding.md), [quotes](price-quotes-schema.md), and [coupon contract](coupon-integration.md).
+3. [Checkout sessions](checkout-sessions-schema.md), [validation](checkout-validation.md), [attempts](checkout-attempts-schema.md), and [idempotency](idempotency-schema.md).
+4. [Orders](orders-schema.md), [items](order-items-schema.md), [snapshots](order-snapshots.md), [lifecycle](order-status-lifecycle.md), [revisions](order-revisions-schema.md), [cancellation](order-cancellations-schema.md), and [returns](order-returns-schema.md).
+5. Cross-domain contracts: [Inventory](inventory-allocation-integration.md), [Production](production-requirements-integration.md), [reservation timing](reservation-timing.md), [Finance](payment-integration-boundaries.md), [Fulfillment](fulfillment-integration-boundaries.md).
+6. [ERDs](cart-orders-pricing-erd.md), [constraints and indexes](constraints-and-indexes.md), [transaction boundaries](transaction-boundaries.md), [illustrative Prisma](proposed-prisma-models.md), [48 examples](business-examples.md), [traceability](requirements-traceability.md), and [open decisions](open-decisions.md).
+
+## Decision and implementation gates
+
+The design deliberately leaves currency/scale/tax, cart retention/quantity, option rules, coupon stacking, reservation timing, order transition policy, payment capture/refund, fulfillment slots, and privacy retention open. See [open decisions](open-decisions.md) for exact IDs and blockers. PostgreSQL and Prisma versions are not pinned; Prisma examples are not validated and must not be copied into executable schema. Phase 4.9 is not started.

@@ -1,6 +1,6 @@
 # Recipes and Production ER Diagrams
 
-> Proposed logical cardinalities only. External Phase 4.2-4.6 entities are references; future Sales/Finance tables are labeled as forward contracts. Diagram edges show FK ownership, not permission to write another domain.
+> Proposed logical cardinalities only. External Phase 4.2-4.6 entities are references; Phase 4.8 proposes the Sales target while Finance remains future. All cross-domain edges are forward contracts until schemas are integrated. Diagram edges show FK ownership, not permission to write another domain.
 
 ## 1. Recipes and versioned BOM
 

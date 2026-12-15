@@ -10,7 +10,7 @@ No approved requirement enumerates a durable set of Organization-owned branch se
 | --- | --- |
 | `delivery_enabled`, delivery zones/fees, slots/capacity | Fulfillment owns supported delivery modes, service area, pricing, capacity, and operational availability. A Branch can be the FK context; do not duplicate settings here. |
 | `pickup_enabled` | Fulfillment owns pickup workflow/capability. |
-| `online_ordering_enabled`, temporary order acceptance | Sales/Orders owns order intake policy and reconciliation with branch lifecycle. Do not create a second `is_open` or acceptance truth here. |
+| `online_ordering_enabled`, temporary order acceptance | Sales/Orders owns order intake policy and reconciliation with branch lifecycle (see [Phase 4.8](../cart-orders-pricing/checkout-validation.md)). Do not create a second `is_open` or acceptance truth here. |
 | Preparation defaults/capacity | Production owns scheduling, lead times, capacity, and preparation constraints. |
 | Inventory/catalog availability | Inventory owns stock; Catalog owns publication/branch exposure configuration. Neither is a Branch setting. |
 | Product pricing | Catalog/Sales owns price and confirmed-order snapshots; OQ-ORG-002 remains open. |

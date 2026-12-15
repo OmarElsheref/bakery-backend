@@ -20,7 +20,7 @@
 
 | Source ID | Existing classification | Design response |
 | --- | --- | --- |
-| BR-PRC-001 | PROPOSED | Backend is authoritative; future Sales/quote validates against current configuration, not client totals. |
+| BR-PRC-001 | PROPOSED | Backend is authoritative; the proposed [Phase 4.8 Sales quote](../cart-orders-pricing/pricing-architecture.md) validates current configuration and ignores client totals. |
 | BR-PRC-002 | PROPOSED | Configured value membership is version/product/group scoped and server validated. |
 | BR-PRC-003 | PROPOSED | Required/min/max rules are normalized; required derives from `min_selections > 0`. |
 | BR-PRC-004 | PROPOSED | Adjustment resolution references one immutable published configuration version. |

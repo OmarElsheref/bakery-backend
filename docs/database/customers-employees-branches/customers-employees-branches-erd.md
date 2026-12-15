@@ -13,7 +13,7 @@ erDiagram
 
 Each CustomerProfile has exactly one User and each User has zero or one CustomerProfile. The optional preferred Branch can be shared by many customers. A customer profile has zero or many saved addresses; each address has exactly one owning profile. Profiles and addresses are customer-domain records. User language/contact/authentication and UserConsent remain Identity-owned.
 
-A mutable saved address is not the historical order delivery address. At order confirmation, Sales/Orders copies the necessary values and the selected branch into an immutable order snapshot; Phase 4.8 defines its schema.
+A mutable saved address is not the historical order delivery address. At order confirmation, Sales/Orders copies the necessary values and selected branch into the proposed immutable [Phase 4.8 OrderAddress](../cart-orders-pricing/order-addresses-schema.md).
 
 ## 2. Employee organization and authorization boundary
 

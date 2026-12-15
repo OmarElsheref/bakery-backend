@@ -1,0 +1,7 @@
+# Domain Events and Recovery
+
+Candidate Sales events: `CartUpdated`, `PriceQuoteCreated`, `CheckoutStarted`, `OrderPlaced`, `OrderConfirmed`, `OrderChanged`, `OrderCancelled`, `OrderItemCancelled`, `OrderReady`, `OrderCompleted`, `OrderReturnRequested`, `OrderReturnApproved`. Sales owns commercial event facts; Finance, Inventory, Production, Fulfillment and Marketing own their events. Event IDs are globally unique UUIDs; include aggregate/order ID, sequence, correlation/causation IDs, actor/system, occurred-at instant, schema version and bounded non-sensitive payload.
+
+`DomainEventOutbox` is the one justified additional entity: it stores events in the same database transaction as the owning Sales state change, preventing publish-before-commit and lost-event gaps. A future dispatcher publishes only committed rows; consumers deduplicate event ID and record idempotent handling. No broker or event infrastructure is installed or implemented in this phase. Outbox payload must not copy raw request/address/payment secrets; prefer typed references and minimal event facts.
+
+Outbox rows move `PENDING -> PUBLISHED` with attempts/last error code and published time; errors are bounded/redacted. Retry with backoff and stable ID; dead-letter/replay policy needs operations review. For multi-domain checkout, use saga/compensation and reconciliation rather than pretending independent owner operations are one ACID transaction. Trace NFR-TX-001, NFR-IDEMP-001, NFR-LOG-002; OQ-OPS-001/002, OQ-AUD-001/002.

@@ -1,0 +1,7 @@
+# Order Financial Summary
+
+`OrderFinancialSummary` is evaluated but **not retained as a stored entity**. The proposal is a SQL view derived from accepted OrderItem, OrderPriceComponent, OrderRevision/OrderRevisionItem and cancellation facts. This avoids another independently maintained total. If measured query load later requires a materialized projection, add it only with a source revision/version, `computed_at`, deterministic rebuild, reconciliation alert and explicit staleness contract. Candidate fields would include merchandise/customization subtotal, discount/fee/tax, original/revised/cancellation/current commercial totals and currency. Exact `numeric` and currency await Finance decisions.
+
+The normalized OrderItem, OrderPriceComponent, OrderAdjustment and OrderRevision records are authoritative. The view folds accepted source components and revision/cancellation records in deterministic order. If later materialized, update in the same local transaction where practical or consume outbox events and expose freshness. Compare a rebuild to the projection and alert/reconcile mismatches; never repair by changing historical source facts.
+
+Future values—authorized, captured, cash collected, refunded and outstanding—remain authoritative in Finance. This table must not duplicate those payment facts; at most hold a dated Finance read model reference after Finance contract approval. Do not calculate recognized revenue, gross profit or net profit here. Trace FR-SALES-005/006, BR-SALES-003/004, NFR-DATA-002, OQ-FIN-001..007.

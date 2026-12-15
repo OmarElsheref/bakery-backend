@@ -16,7 +16,7 @@
 | Identity and Access | User principal, authentication/account state, language preference, credentials, sessions, consent evidence, role grants | Customer profile/address or employment lifecycle facts |
 | Customer Management | CustomerProfile, saved CustomerAddress, customer-owned-resource checks | Login/contact identifiers, password, consent ledger, notification delivery preferences, order snapshots |
 | Organization and Branches | EmployeeProfile, employment state/history, department/position catalogues, employee branch membership, Branch and its schedule/lifecycle | Role definitions/grants, tenant identity, product/inventory/price/fulfillment policy |
-| Sales/Orders | Cart-confirmed branch, selected delivery address snapshot, historical order branch and delivery facts | Mutable saved address source of truth |
+| Sales/Orders | Cart-confirmed branch and immutable selected delivery/address snapshots as proposed in [Phase 4.8](../cart-orders-pricing/order-addresses-schema.md) | Mutable saved address source of truth |
 | Fulfillment | Delivery zones, fees, slots/capacity, delivery or pickup availability | General branch identity, opening-hours master data |
 | Identity and Access | Branch-scoped UserRoleAssignment and authorization decisions | EmployeeBranchAssignment membership facts |
 

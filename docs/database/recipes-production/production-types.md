@@ -3,7 +3,7 @@
 | Type | Purpose/source | Reservation and output |
 | --- | --- | --- |
 | MAKE_TO_STOCK | Branch replenishment from a plan or authorized request; no customer source | Capacity/material rules apply; output is posted to stock after quality disposition |
-| MAKE_TO_ORDER | Confirmed future Sales order line | Accepted config snapshot; timing/ingredient/capacity reservation per OQ-PROD-001; no phantom stock |
+| MAKE_TO_ORDER | Confirmed Sales line; proposed owner model in [Phase 4.8](../cart-orders-pricing/order-items-schema.md) | Accepted config snapshot; timing/ingredient/capacity reservation per OQ-PROD-001; no phantom stock |
 | CUSTOM_PRODUCTION | Accepted custom quotation revision, optionally tied to Sales order line | Typed future Custom Creations reference; special instructions/config snapshot |
 | SEMI_FINISHED | Internal intermediate such as ganache or dough | Current Phase 4.6 requires a stockable ProductVariant InventoryItem |
 | REWORK | Authorized transformation of prior batch output | ProductionReworkRecord links original output and a new batch; new genealogy/cost |

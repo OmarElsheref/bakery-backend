@@ -1,6 +1,6 @@
 # Product-Specific Custom Fields
 
-> **Status: Proposed field definitions only.** Customer-entered answers belong to future Sales/Cart/Order data, not Catalog configuration.
+> **Status: Proposed field definitions only.** Customer-entered answers belong to Sales Cart/Order data described in [Phase 4.8](../cart-orders-pricing/cart-item-options-schema.md), not Catalog configuration.
 
 ## ProductCustomField
 

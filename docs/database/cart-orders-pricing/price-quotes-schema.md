@@ -1,0 +1,7 @@
+# Price Quotes Schema
+
+`PriceQuote` (`price_quotes`) is an immutable server calculation/offer for one customer, cart version and branch. Proposed fields: `id uuid PK`; `customer_profile_id`, `cart_id`, `branch_id` UUID NOT NULL; `cart_version bigint NOT NULL`; `currency_code varchar(3) NOT NULL`; `status text NOT NULL`; `input_fingerprint bytea NOT NULL`; algorithm version text NOT NULL; subtotal/discount/fee/tax/total `numeric(p,s)`; `created_at`, `expires_at` timestamptz NOT NULL; nullable `accepted_at`; optional unique accepted checkout session ID. Child collections are `PriceQuoteItem` and `PriceQuoteComponent`.
+
+One cart has many quotes; one quote contains many item/component rows. Quote expiration must follow creation. A conversion can accept at most one quote for a cart version; enforce a unique session/order conversion reference. Candidate TTL 15 minutes is illustrative and does not reserve stock, capacity or coupon usage. Quote status may be `VALID`, `ACCEPTED`, `EXPIRED`, `STALE`, `REJECTED`, all proposed.
+
+FKs to CustomerProfile, Cart, Branch and CheckoutSession use RESTRICT. Candidate indexes: `(customer_profile_id, created_at DESC)`, `(cart_id, cart_version, created_at DESC)`, `(status, expires_at)`. Quotes retained for acceptance evidence/diagnostics under privacy policy. Trace FR-SALES-003..005, BR-PRC-001/004/005/006, BR-SALES-002/004, OQ-SALES-002 and OQ-FIN-001/002.

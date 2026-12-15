@@ -1,0 +1,17 @@
+# Order Commercial Status Lifecycle
+
+Keep commercial order state narrow and independent from payment, production, fulfillment, cancellation, return and refund dimensions. Candidate commercial states: `PENDING_CONFIRMATION`, `CONFIRMED`, `PREPARING`, `READY`, `ON_HOLD`, `PARTIALLY_CANCELLED`, `CANCELLED`, `COMPLETED`. Exact statuses/transitions remain open (OQ-SALES-003); `PREPARING`/`READY` should be derived or moved only by the agreed owning workflow rather than copied from Production/Fulfillment.
+
+| Transition | Preconditions | Permission/responsible owner | Inventory / Production effects | Financial effect | Audit/history |
+|---|---|---|---|---|---|
+| create -> PENDING_CONFIRMATION | Valid accepted quote, checkout session and idempotency claim | Customer-owned checkout or `sales.order.create_staff`; Sales | No stock hold unless OQ-INV policy selects it; MTO requirement only after Production contract | No payment assumed | Snapshot accepted terms and source operation |
+| PENDING_CONFIRMATION -> CONFIRMED | Fresh quote, branch/fulfillment checks and required resource acknowledgments | `sales.order.confirm`; Sales transition coordinator | Inventory reservation and Production capacity refs valid when required | Finance authorization/cash step per OQ-FIN; never inferred | Append actor, reason/source, resource refs and audit fact |
+| CONFIRMED -> ON_HOLD | Explicit operational reason and allowed stage | `sales.order.modify` or system policy; Sales | Existing holds remain until owner-approved release | No automatic capture/refund change | Append reason and restricted visibility |
+| CONFIRMED -> PREPARING | Production/Fulfillment owner reports work started | Sales consumes owner event; Production owns actual state | Production owns materials/capacity; Inventory posts movements | No implied payment transition | Store source event/correlation and history if approved |
+| PREPARING -> READY | Fulfillment readiness/handoff contract accepted | Sales consumes Fulfillment event; Fulfillment owns readiness | Inventory consumes/releases by its contract; Production output must be available | No implied cash/refund | Append source, actor/system and customer visibility class |
+| READY -> COMPLETED | Fulfillment completion proof accepted | Sales applies commercial transition; Fulfillment owns proof | Store owner references; no duplicate movement | Finance independently records cash/refund | Append proof reference and completion event |
+| eligible state -> PARTIALLY_CANCELLED/CANCELLED | Approved quantities and resource/production outcomes | `sales.order.cancel` and approval permission; Sales workflow | Release only unconsumed reservations; never reverse consumed material | Finance decides void/refund/adjustment | Append request, approval, reason and compensation refs |
+
+Every transition has actor/system, reason, source operation, timestamp, required permission, side effect IDs and audit event. Impossible transitions are rejected. Payment callback alone cannot change an unrelated commercial state. Store current state for query; append history for evidence. Trace FR-SALES-006 PROPOSED, BR-SALES-003, OQ-SALES-003, OQ-INV-001/002, OQ-PROD-001, OQ-FIN-004..007, OQ-FUL-003.
+
+Other lifecycle authorities are separate: Finance payment/refund; Production execution/quality; Inventory reservation/allocation; Fulfillment handoff; Sales cancellation/return request; Marketing coupon usage. A customer-facing timeline is a read projection, never a shared mutable mega-status.

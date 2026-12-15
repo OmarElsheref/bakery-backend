@@ -17,7 +17,7 @@
 | Inventory | Stock balances, lots, locations, movements, reservations, transfers, adjustments and waste | Product definition and sellable option display |
 | Recipes | Ingredient composition and recipe revision | Current product sell price and inventory quantity |
 | Production | Production work, actual input/output/yield, scheduling and capacity | Direct catalog or stock mutation outside owning contracts |
-| Sales/Cart/Orders | Current selected branch, quantity/selection payload, quote orchestration, accepted price/option/product/order snapshots, cart freshness | Catalog configuration source, raw stock ledger, taxes/settlement |
+| Sales/Cart/Orders | Current selected branch, quantity/selection payload, quote orchestration, accepted price/option/product/order snapshots, cart freshness ([Phase 4.8 proposal](../cart-orders-pricing/README.md)) | Catalog configuration source, raw stock ledger, taxes/settlement |
 | Marketing/Loyalty/Finance | Promotions/coupon/loyalty, tax/payment/accounting rules | Catalog base price or editable option configuration |
 | Fulfillment/Organization | Delivery/pickup zones/fees/capacity; Branch and opening hours | Catalog product master or stock truth |
 | Reviews/Engagement | Reviews, eligibility, moderation and rating calculations | Review counts/ratings as authoritative Product columns |
@@ -40,7 +40,7 @@ Product is a stable catalog identity with a stable product code/slug and editori
 
 `ProductVariant` is the SKU and future inventory/recipe reference. All published products have at least one variant. For a simple product, the single default variant carries the price. For size variants, each size may be variant-defining when it changes inventory/recipe; its variant price already includes the size, so the corresponding configuration mapping must have zero adjustment. Product “starting price” is a derived minimum of eligible variant prices, not a stored fact.
 
-Pricing is exact decimal arithmetic. For the proposed first catalog basis: per-unit adjustments multiply by line quantity, per-selection adjustments multiply by selected occurrence count, and per-line adjustments apply once per selected value entry on that line. Per-order charges are omitted from Catalog and belong to Sales. Discounts, coupons, taxes, loyalty, payment charges, and delivery fees are separate domains. These bases are examples under unresolved OQ-CAT-001 and BR-PRC-007.
+Pricing is exact decimal arithmetic. For the proposed first catalog basis: per-unit adjustments multiply by line quantity, per-selection adjustments multiply by selected occurrence count, and per-line adjustments apply once per selected value entry on that line. Per-order charges are omitted from Catalog and belong to Sales. Discounts, coupons, taxes, loyalty, payment charges, and delivery fees are separate domains. The proposed Sales application order is in [Phase 4.8 pricing rules](../cart-orders-pricing/pricing-calculation-rules.md). These bases are examples under unresolved OQ-CAT-001 and BR-PRC-007.
 
 ## Product types, fulfillment, and branch availability
 
@@ -54,4 +54,4 @@ Allergen assessments have explicit statuses such as CONTAINS, POSSIBLE_CROSS_CON
 
 ## Requirement status and blockers
 
-FR-CAT-001..005/009 are screen-derived; FR-CAT-006/007 remain PROPOSED and FR-CAT-008 remains TBD. DEC-002/004/005/008/009/010 are existing approved decisions and are preserved. OQ-CAT-001..003, OQ-ORG-002, OQ-SALES-001/002, and OQ-PROD-001 remain OPEN. Full mapping appears in [traceability](requirements-traceability.md) and [open decisions](open-decisions.md).
+FR-CAT-001..005/009 are screen-derived; FR-CAT-006/007 remain PROPOSED and FR-CAT-008 remains TBD. DEC-002/004/005/008/009/010 are existing approved decisions and are preserved. OQ-CAT-001..003, OQ-ORG-002, OQ-SALES-001/002, and OQ-PROD-001 remain OPEN. The proposed Sales quote/snapshot treatment is documented in [Phase 4.8 traceability](../cart-orders-pricing/requirements-traceability.md). Full Catalog mapping appears in [traceability](requirements-traceability.md) and [open decisions](open-decisions.md).

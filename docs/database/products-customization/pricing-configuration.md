@@ -22,7 +22,7 @@ Use one currency for a price and all option deltas in that configuration unless 
 
 ## Rule separation and order snapshot
 
-Catalog supplies price inputs and configuration version. Sales computes a quote and persists the accepted unit/line totals, currency, selected option labels/values, applicable tax/discount/fee components, branch, and configuration identity in its later order model. Catalog never rewrites a historical charge. BR-PRC-005 explicitly puts immutable charged terms on order lines. Cart freshness and whether old quotes may be honored are OQ-SALES-002, not decided here. Price history is detailed in [price history](price-history-schema.md), and versioning in [configuration versioning](configuration-versioning.md).
+Catalog supplies price inputs and configuration version. The proposed Sales quote and order snapshot are in [Phase 4.8](../cart-orders-pricing/pricing-architecture.md) and [OrderItem](../cart-orders-pricing/order-items-schema.md). Catalog never rewrites a historical charge. BR-PRC-005 explicitly puts immutable charged terms on order lines. Cart freshness and whether old quotes may be honored are OQ-SALES-002, not decided here. Price history is detailed in [price history](price-history-schema.md), and versioning in [configuration versioning](configuration-versioning.md).
 
 **Trace:** FR-CAT-005/007; BR-ORG-002, BR-PRC-001/004/005/006/009; OQ-ORG-002, OQ-SALES-002, OQ-FIN-001/002.
 

@@ -4,7 +4,7 @@
 
 ## Entity: `CustomerAddress` → `customer_addresses`
 
-**Owner / purpose:** Customer Management stores reusable delivery addresses and per-address recipient details. Sales/Orders must copy a confirmed delivery address into an immutable order snapshot owned by the order domain; it must never keep a mutable FK as the only historical evidence.
+**Owner / purpose:** Customer Management stores reusable delivery addresses and per-address recipient details. Sales/Orders copies a confirmed delivery address into the proposed immutable snapshot described in [Phase 4.8](../cart-orders-pricing/order-addresses-schema.md); it must never keep a mutable FK as the only historical evidence.
 
 | Database column | Prisma field | Proposed PostgreSQL type | Null/default | Meaning |
 | --- | --- | --- | --- | --- |
@@ -47,4 +47,4 @@
 
 ## Saved record versus order snapshot
 
-At confirmation, Sales/Orders copies the applicable recipient, address, contact, and selected branch facts into its immutable order delivery snapshot. Later customer edits/archive affect future choices only. Current `UserIdentifier` contact and order-time recipient phone are distinct: a customer may use an alternate receiver number without changing login identity. The snapshot entity/fields, retention, and correction process belong to Phase 4.8 and are not created here.
+At confirmation, Sales/Orders copies the applicable recipient, address, contact, and selected branch facts into its immutable order delivery snapshot. Later customer edits/archive affect future choices only. Current `UserIdentifier` contact and order-time recipient phone are distinct: a customer may use an alternate receiver number without changing login identity. Proposed snapshot fields and correction behavior are in [Phase 4.8](../cart-orders-pricing/order-addresses-schema.md); retention remains OQ-DATA-001.
