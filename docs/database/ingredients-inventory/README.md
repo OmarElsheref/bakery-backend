@@ -17,3 +17,7 @@ Proposed **31 Inventory-owned entities**: IngredientCategory, Ingredient, UnitOf
 - [Entity dictionary](entity-dictionary.md), [ERDs](ingredients-inventory-erd.md), [constraints](constraints-and-indexes.md), [transactions](transaction-boundaries.md), [Prisma examples](proposed-prisma-models.md), [traceability](requirements-traceability.md), [open decisions](open-decisions.md), [ADR 007](../../decisions/007-ingredients-inventory-architecture.md)
 
 Every example is illustrative. This proposal approves no accounting policy, quality limit or legal requirement.
+
+### Phase 4.9 forward reference
+
+Fulfillment coordinates availability using the existing Inventory StockReservation and StockReservationAllocation contract; it creates no stock balance, movement or reservation ledger. Failed delivery, cancellation and return require an authorized Inventory disposition and do not automatically restock perishable goods. Finance owns payment/refund facts; Inventory valuation is not inferred from cash or provider settlement. See [Phase 4.9](../payments-fulfillment/README.md); OQ-INV-001..006 and OQ-FUL/FIN/Sales questions remain open.

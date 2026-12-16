@@ -49,4 +49,4 @@
 5. Owner/legal/privacy decisions must set address, customer text, order, quote, attachment, audit and idempotency retention.
 6. PostgreSQL and Prisma versions/generation/deployment are unpinned. Partial indexes/check constraints and UUIDv7 support need version-specific implementation review.
 
-These blockers do not prevent a proposed logical design or review. They do prevent this document from being treated as approved implementation schema. Next roadmap work after owner review is the separately requested Phase 4.9; Phase 4.8 stops here.
+These blockers do not prevent a proposed logical design or review. They do prevent this document from being treated as approved implementation schema. The follow-on [Phase 4.9 payment, fulfillment and cash design](../payments-fulfillment/README.md) documents proposed owner contracts, while Phase 4.8 remains limited to Sales. Its open decisions still require owner review.

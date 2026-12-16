@@ -22,6 +22,12 @@ flowchart TD
   Sales --> Marketing[Marketing and Loyalty]
   Sales --> Finance[Finance and Payments]
   Sales --> Fulfillment[Fulfillment]
+  Finance --> Identity
+  Finance --> Organization
+  Fulfillment --> Organization
+  Fulfillment --> Identity
+  Fulfillment --> Inventory
+  Fulfillment --> Production
   Custom[Custom Creations] --> Sales
   Custom --> Production
   Content[Content Management] --> Catalog
@@ -46,6 +52,8 @@ The [Phase 4.7 Recipes and Production design](../database/recipes-production/REA
 
 The [Phase 4.8 Sales design](../database/cart-orders-pricing/README.md) proposes Sales-owned Cart, PriceQuote, CheckoutSession/Attempt, Order and commercial history. Sales depends on public contracts/read models for Catalog, Inventory, Production, Marketing, Finance and Fulfillment; each owner retains its write model. Custom Creations may initiate conversion through a Sales-owned command carrying its typed accepted quote reference, avoiding a bidirectional module import. Sales' transactional outbox records publication intent in the same local transaction; no broker is implied.
 
+The [Phase 4.9 Payments/Fulfillment design](../database/payments-fulfillment/README.md) defines Finance-owned provider attempts, verified payment/refund/cash facts and Fulfillment-owned slot/capacity/assignment/handoff records. Finance consumes typed Sales obligations and emits verified financial references; Fulfillment consumes accepted Sales order/quote facts and coordinates with Organization, Inventory and Production. Neither module writes another owner's repositories. Shared IdempotencyKey and the DomainEventOutbox convention are reused; no event broker, provider integration or distributed transaction is implied.
+
 ## Dependency rules
 
 1. **No circular imports between business modules.** If two modules need each other's operations, extract the business orchestration to one use case or define a narrow event/contract direction.
@@ -64,6 +72,9 @@ The [Phase 4.8 Sales design](../database/cart-orders-pricing/README.md) proposes
 | Situation | Preferred pattern | Avoid |
 | --- | --- | --- |
 | Checkout needs branch availability | Sales calls an Inventory/Catalog query contract; final reservation is an Inventory command | Direct query/update of stock tables from the controller |
+| Finance collects an order payment | Sales sends a typed obligation request; Finance performs provider attempt, verifies event and emits immutable transaction/allocation facts | Sales storing provider callbacks or Finance rewriting Order status |
+| Fulfillment promises a slot | Fulfillment validates branch hours/capacity and invokes Inventory/Production owner commands idempotently | One global capacity counter, direct stock/production writes, or holding locks across modules |
+| Cash leaves a delivery agent | Finance appends a custody handover/movement linked to the original CashCollection | Recording the handover as another customer payment |
 | Order requires payment initiation | Sales invokes a Finance application contract; Finance owns provider attempt and callback state | Payment state embedded in an unbounded order status enum |
 | Coupon changes the quote | Sales requests a discount calculation/validation from Marketing and stores the applied result in the order snapshot | Client-submitted discount or direct coupon-counter mutation from UI/API code |
 | Production consumes ingredients | Production posts planned/actual consumption through Inventory's movement contract under a transaction strategy | Production changing inventory balances itself |

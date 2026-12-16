@@ -1,0 +1,7 @@
+# Payment Providers
+
+`PaymentProvider` (`payment_providers`) is a provider directory and capability description. Fields: UUID PK; unique stable code; display/legal name; integration environment classification (`TEST`, `LIVE` candidate); enabled state; creation/update timestamps. Individual capabilities belong in `PaymentProviderCapability` rows or another normalized mapping if provider capability variation needs effective dates. Because the proposed candidate list does not include capability entities, initial documentation stores capability codes as a versioned bounded list only if not queried; alternatively a join table is a justified future addition after real provider choice.
+
+Evaluate initiation, hosted checkout, status lookup, authorization, capture, partial/multiple capture, void, full/partial refund, webhook verification, settlement and dispute reporting independently. Do not infer capabilities from provider name or assume every method/currency is supported. Paymob, Fawry, Kashier are examples only; none selected or integrated. Provider-specific protocol lives behind Finance's interface; provider fields do not leak into Order.
+
+Provider is disabled/archived rather than deleted after transactions exist. Unique provider code, optional stable adapter key, enabled/environment index. Secrets never belong in this table. Trace FR-FIN-003/006, BR-FIN-002/003, OQ-FIN-003/004/007.

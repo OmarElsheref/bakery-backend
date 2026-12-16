@@ -66,3 +66,7 @@ The logical ID type is PostgreSQL `uuid`, with UUIDv7 proposed. Before implement
 ## Documentation-only constraint
 
 Fenced PostgreSQL and Prisma blocks are incomplete illustrations. Do not run them, create `schema.prisma`, or treat their syntax as verified against an installed dependency. Exact token-duration values are marked proposed/TBD. The existing app remains unchanged; Phase 4.3 is a separate design set linked above.
+
+### Phase 4.9 forward reference
+
+The [Payments, Refunds, Fulfillment, and Cash Management design](../payments-fulfillment/README.md) uses Identity's User and dynamic, scoped RBAC contracts for payment/refund approval, fulfillment actions, cash sessions and audit. EmployeeBranchAssignment is eligibility data, not authorization; no fixed roles, credentials or provider secrets are duplicated in Finance/Fulfillment. OQ-ORG-004 and OQ-FIN/FUL/AUD decisions remain open.

@@ -44,3 +44,7 @@ Existing classifications are preserved. `APPROVED` applies only to the one-busin
 PostgreSQL `uuid`, `date`, `time without time zone`, `timestamptz`, `numeric`, `char`, `varchar`, and `text` types are proposed where appropriate. UUIDv7 is a candidate, not an approved generator. Weekly hours are local wall-clock values interpreted using each branch's IANA time-zone name; event instants remain UTC. Partial unique indexes are preferred for active defaults and assignments, but exact Prisma support depends on the eventually pinned major version. Range/exclusion constraints for recurring schedules may need custom SQL or remain transactionally validated.
 
 All code blocks are illustrative documentation only. No schema, migration, table, seed, package, connection, API, or application behavior is added. Profile, branch, schedule, address, and lifecycle data must be implemented only after owner review, privacy/retention decisions, and platform version selection.
+
+### Phase 4.9 forward reference
+
+Phase 4.9 uses the Phase 4.3 Branch, CustomerAddress/OrderAddress boundary, EmployeeProfile, EmployeeBranchAssignment, BranchWorkingHour and BranchSpecialHour as typed references. Fulfillment owns zones, fees, promised slots and handoff; it does not duplicate addresses, branch hours, or employee membership. Local service time retains branch timezone context while committed instants are UTC candidates. OQ-ORG-002..004, OQ-FUL-001..004 and OQ-DATA-001 remain open.

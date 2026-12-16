@@ -55,3 +55,7 @@ The [Recipes and Production design](../recipes-production/README.md) proposes re
 ## Documentation-only and compatibility limits
 
 All SQL/Prisma fragments are illustrations and have not been compiled or run. UUIDv7 is a candidate. ISO currency amount scale/rounding and PostgreSQL/Prisma versions are unpinned. Current Prisma major versions differ in mapping/index syntax; version-specific partial indexes, exclusion constraints, generated search vectors, and composite ownership constraints need verification later. No PostgreSQL extension is assumed installed.
+
+### Phase 4.9 forward reference
+
+Phase 4.9 treats Catalog variant/configuration and price as inputs to the accepted Sales quote, while Fulfillment fee rules contribute a separately versioned quote component. Payment and fulfillment do not own Product or catalog price. Accepted order terms and item configuration stay in Phase 4.8 snapshots. OQ-CAT-001..003, OQ-FIN-001/002, OQ-FUL-002 and OQ-SALES-002 remain open.

@@ -65,3 +65,7 @@ The Procurement domain owns supplier commercial metadata, sourcing relationships
 - Keep all branch-scoped activity linked to Phase 4.3 `branches.id`; authorization remains in Identity/RBAC and is checked at the server boundary.
 - Use forward references to Phase 4.6 and do not add duplicate Ingredient, Unit, InventoryLot, StockMovement, or Finance models.
 
+### Phase 4.9 forward reference
+
+Finance in Phase 4.9 owns any future supplier payment, provider settlement and reconciliation facts; Procurement owns supplier terms, receipt and return evidence. An approved purchase order/receipt is not a payment or settlement, and this design adds no duplicate Finance records. Invoice/payable, tax, credit and landed-cost treatment remain open under OQ-FIN-001..007 and Procurement/Inventory decisions.
+
