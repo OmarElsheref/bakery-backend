@@ -1,0 +1,7 @@
+# Payment Attempts
+
+`PaymentAttempt` (`payment_attempts`) captures a single external provider operation request/outcome, distinct from Phase 4.8 `CheckoutAttempt`. Fields: UUID PK; Payment FK; positive attempt number; operation kind (`SESSION_CREATE`, `STATUS_LOOKUP`, `AUTHORIZE`, `CAPTURE`, `VOID` candidates); ProviderAccount FK; provider payment reference; provider idempotency key reference/hash; requested amount/currency; attempt status; safe failure code; retry classification; hosted checkout reference (protected secret/URL reference only); correlation ID; started/expiry/completed UTC timestamps.
+
+Unique `(payment_id, operation_kind, attempt_number)` and scoped operation key. Same key/payload replays prior result; key/payload mismatch conflicts. Do not store card data, hosted access token, unrestricted provider body or raw exception. Hosted URL is sensitive and short lived; store only if needed with encryption and strict ownership/access/expiry. Verify provider status before retrying an unknown outcome.
+
+`PaymentAttempt` tracks outbound operations; verified successful effects become immutable `PaymentTransaction` rows. A failed attempt does not duplicate/close the Payment obligation. Index pending/expired attempts, payment history and provider reference. Reuse Phase 4.8 central `IdempotencyKey`, while retaining separate provider-scoped key. Trace FR-FIN-002/003/005, NFR-IDEMP-001, OQ-FIN-003/004.

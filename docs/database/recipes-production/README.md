@@ -23,3 +23,7 @@ The proposal contains **47 Production-owned entities**: the 30 candidates in the
 Released RecipeVersion content is immutable; approved items and batches pin the exact version. BOM explosion is planning only. If a semi-finished InventoryItem is physically consumed, its raw inputs are not consumed again. Inventory movement entries remain the only physical ledger. Quality/status/cost projections do not independently make stock available.
 
 OQ-PROD-001..004, OQ-INV-001..006, Catalog/Sales/Finance, food safety, staff availability, retention and database-version questions remain open. See [open decisions](open-decisions.md) and the proposed [Sales production-requirement contract](../cart-orders-pricing/production-requirements-integration.md).
+
+### Phase 4.9 forward reference
+
+Fulfillment slot availability must coordinate with Production-owned ProductionScheduleSlot and ProductionResourceAllocation through typed owner commands; it must not duplicate production capacity. Confirmed order/slot state is not production completion or inventory availability. Late payment, rescheduling and cancellation require idempotent recovery between Sales, Finance, Inventory, Production and Fulfillment. See [Phase 4.9](../payments-fulfillment/README.md); OQ-PROD-001..004, OQ-INV-001..006 and OQ-FUL/Sales/Finance decisions remain open.

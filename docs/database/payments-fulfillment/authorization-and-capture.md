@@ -1,0 +1,7 @@
+# Authorization and capture
+
+An authorization reserves issuer-approved funds; it is not a collection and must not satisfy an order balance. Capture is the financial event that collects all or part of an authorization. Provider capabilities vary, so this is a capability-driven proposal, not a universal lifecycle.
+
+`PaymentAttempt.operation_kind` distinguishes `authorize`, `capture`, `void`, and `status_check`; each carries an operation sequence, requested exact amount/currency where relevant, idempotency reference, safe request fingerprint, start/end timestamps, and sanitized outcome. `PaymentTransaction` stores verified authorization, capture, void, or reversal facts, provider reference, amount/currency and links to the originating attempt. A capture must reference the authorization where the provider requires it; cumulative captures cannot exceed the valid authorized amount. A void releases unused authorization but never reverses a capture; captured funds need a refund/reversal fact.
+
+Use a row lock or compare-and-swap version on the payment/authorization aggregate while checking remaining amount. Provider calls occur outside the transaction, and ambiguous results require status inquiry/reconciliation before retry. Expired authorizations are not silently recaptured. Partial captures, multiple captures, incremental authorization and expiry durations require OQ-FIN-004 and provider capability review. Tax/invoice effects remain subject to OQ-FIN-002.

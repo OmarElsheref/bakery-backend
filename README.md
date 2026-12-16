@@ -38,6 +38,11 @@ The business and architecture documents are the planning reference for future fe
 - [ADR 008: proposed recipe versioning, production batch, scheduling, and costing architecture](docs/decisions/008-recipes-production-architecture.md)
 - [Cart, orders, and pricing database design (Phase 4.8; proposed)](docs/database/cart-orders-pricing/README.md)
 - [ADR 009: proposed cart, authoritative pricing, order snapshots, and checkout architecture](docs/decisions/009-cart-orders-pricing-architecture.md)
+- [Payments, refunds, fulfillment, and cash management database design (Phase 4.9; proposed)](docs/database/payments-fulfillment/README.md)
+- [ADR 010: provider-independent payments](docs/decisions/010-provider-independent-payments.md)
+- [ADR 011: idempotent financial processing](docs/decisions/011-idempotent-financial-processing.md)
+- [ADR 012: immutable financial transactions and cash custody](docs/decisions/012-immutable-financial-transactions-and-cash-custody.md)
+- [ADR 013: fulfillment capacity reservations](docs/decisions/013-fulfillment-capacity-reservations.md)
 - [Development roadmap](docs/roadmap/development-roadmap.md)
 - [Current API and infrastructure notes](#api-prefix-and-versioning)
 

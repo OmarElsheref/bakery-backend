@@ -1,0 +1,7 @@
+# Refund items and attempts
+
+`RefundItem` is optional only if policy permits whole-payment refund without line-level attribution. Where used, its rows must sum exactly to the header amount and currency; each points to an original `PaymentAllocation` or an explicitly supported unallocated obligation component. It records the original order item/revision reference and refund reason/quantity snapshot, not an inventory disposition. A return's physical outcome remains Inventory-owned.
+
+Each `RefundAttempt` has a unique operation sequence, provider-account and original transaction references, provider idempotency token reference/hash, requested exact amount/currency, sent/received times, status (`created`, `sent`, `succeeded`, `failed`, `unknown`, `reconciled` as candidates), safe provider code, and unique provider refund ID when supplied. A retry after unknown result must query/reconcile first. Store no credentials or card data.
+
+Verified provider success appends exactly one PaymentTransaction with kind REFUND, linked to the Refund and RefundAttempt, and reduces the refundable remainder. Cash refund execution instead links the approved Refund to one authorized cash-outflow CashMovement; it creates no provider attempt. A failed provider attempt remains evidence and may be followed by a new attempt. Lock/conditional update the original capture/refund aggregate and use unique provider identities to prevent concurrent over-refund. Status vocabulary and provider semantics remain provisional.
