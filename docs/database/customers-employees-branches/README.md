@@ -48,3 +48,7 @@ All code blocks are illustrative documentation only. No schema, migration, table
 ### Phase 4.9 forward reference
 
 Phase 4.9 uses the Phase 4.3 Branch, CustomerAddress/OrderAddress boundary, EmployeeProfile, EmployeeBranchAssignment, BranchWorkingHour and BranchSpecialHour as typed references. Fulfillment owns zones, fees, promised slots and handoff; it does not duplicate addresses, branch hours, or employee membership. Local service time retains branch timezone context while committed instants are UTC candidates. OQ-ORG-002..004, OQ-FUL-001..004 and OQ-DATA-001 remain open.
+
+### Phase 4.10 forward reference
+
+Marketing/Loyalty uses `CustomerProfile` and `Branch` as typed owner references for loyalty account ownership, coupon eligibility, branch targeting, and optional reward availability. It does not copy customer identity/address data, create a parallel branch registry, or treat employee branch assignment as permission. Customer ownership, branch scope, and privacy retention remain subject to OQ-ORG-002..004, OQ-MKT-004, and OQ-DATA-001. See [Phase 4.10](../marketing-loyalty/README.md).

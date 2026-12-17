@@ -54,6 +54,8 @@ The [Phase 4.8 Sales design](../database/cart-orders-pricing/README.md) proposes
 
 The [Phase 4.9 Payments/Fulfillment design](../database/payments-fulfillment/README.md) defines Finance-owned provider attempts, verified payment/refund/cash facts and Fulfillment-owned slot/capacity/assignment/handoff records. Finance consumes typed Sales obligations and emits verified financial references; Fulfillment consumes accepted Sales order/quote facts and coordinates with Organization, Inventory and Production. Neither module writes another owner's repositories. Shared IdempotencyKey and the DomainEventOutbox convention are reused; no event broker, provider integration or distributed transaction is implied.
 
+The [Phase 4.10 Marketing/Loyalty design](../database/marketing-loyalty/README.md) defines versioned promotion and coupon eligibility, usage reservations, loyalty points, and conditional gift-card concepts. Sales may call a Marketing application contract while pricing a quote; Marketing use/earn/reversal workflows consume stable Sales/Finance owner events or explicitly reviewed read contracts, without importing Sales repositories or creating a reverse Nest-module dependency. Sales retains all accepted discount arithmetic and price snapshots. Identity remains the consent/RBAC owner; Catalog and Inventory remain reward product/stock owners; Finance remains provider payment/refund owner. Any future gift-card tender must use a reviewed Finance contract and is blocked pending legal/financial decisions. No event broker, payment provider, or runtime capability is implied.
+
 ## Dependency rules
 
 1. **No circular imports between business modules.** If two modules need each other's operations, extract the business orchestration to one use case or define a narrow event/contract direction.
@@ -66,6 +68,7 @@ The [Phase 4.9 Payments/Fulfillment design](../database/payments-fulfillment/REA
 8. **Analytics is read-oriented.** Reports consume approved facts/projections and must not be the source of operational writes.
 9. **Audit is emitted by the action owner.** The module that knows the action and domain reason emits a safe audit fact; consumers control visibility/retention.
 10. **Adapters point inward.** Prisma, payment, email/SMS, media, and delivery adapters implement interfaces owned by application/domain use cases. Provider types must not leak into business contracts.
+11. **Price and value use one source owner.** Marketing eligibility cannot write Sales price components; points and conditional gift-card value use separate owner ledgers, and any approved gift-card tender coordinates with Finance through typed idempotent contracts.
 
 ## Suggested collaboration patterns
 

@@ -69,3 +69,7 @@ The Procurement domain owns supplier commercial metadata, sourcing relationships
 
 Finance in Phase 4.9 owns any future supplier payment, provider settlement and reconciliation facts; Procurement owns supplier terms, receipt and return evidence. An approved purchase order/receipt is not a payment or settlement, and this design adds no duplicate Finance records. Invoice/payable, tax, credit and landed-cost treatment remain open under OQ-FIN-001..007 and Procurement/Inventory decisions.
 
+### Phase 4.10 forward reference
+
+Marketing rewards and promotions do not change Procurement purchase orders, supplier prices, approvals, receipts, or returns. A free-product reward refers to Catalog identity and uses Inventory's stock/reservation contract; a conditional paid gift card is a Finance/Legal stored-value question, not a supplier payable or receipt. Phase 4.10 adds no Procurement-owned entity. See [Phase 4.10](../marketing-loyalty/README.md); relevant Finance, Inventory, and Marketing decisions remain open.
+

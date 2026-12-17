@@ -20,3 +20,7 @@ The proposed Sales/checkout design evaluates 30 entities: 28 retained candidate 
 ## Decision and implementation gates
 
 The design deliberately leaves currency/scale/tax, cart retention/quantity, option rules, coupon stacking, reservation timing, order transition policy, payment capture/refund, fulfillment slots, and privacy retention open. See [open decisions](open-decisions.md) for exact IDs and blockers. PostgreSQL and Prisma versions are not pinned; Prisma examples are not validated and must not be copied into executable schema. The follow-on [Phase 4.9 Payments, Refunds, Fulfillment, and Cash Management design](../payments-fulfillment/README.md) now documents proposed owner contracts without implementing runtime behavior or closing these questions.
+
+### Phase 4.10 forward reference
+
+Marketing evaluates versioned promotions/coupons and returns eligibility to Sales; Sales alone calculates, allocates, and snapshots the accepted discount in existing `PriceQuoteComponent`/`OrderPriceComponent` records. `CartCouponApplication` remains an input, and one `PromotionRedemption` captures applied use without a second amount ledger. Points may affect a quote only under approved conversion rules; conditional gift cards are stored-value tender coordinated with Finance, not price discounts. OQ-MKT-001..005 and relevant Sales/Finance/Catalog decisions remain open. See [Phase 4.10 pricing integration](../marketing-loyalty/pricing-engine-integration.md).

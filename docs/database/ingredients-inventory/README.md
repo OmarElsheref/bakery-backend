@@ -21,3 +21,7 @@ Every example is illustrative. This proposal approves no accounting policy, qual
 ### Phase 4.9 forward reference
 
 Fulfillment coordinates availability using the existing Inventory StockReservation and StockReservationAllocation contract; it creates no stock balance, movement or reservation ledger. Failed delivery, cancellation and return require an authorized Inventory disposition and do not automatically restock perishable goods. Finance owns payment/refund facts; Inventory valuation is not inferred from cash or provider settlement. See [Phase 4.9](../payments-fulfillment/README.md); OQ-INV-001..006 and OQ-FUL/FIN/Sales questions remain open.
+
+### Phase 4.10 forward reference
+
+Rewards that deliver a Catalog product must query and reserve availability through Inventory-owned commands; Marketing stores reward identity/eligibility, not stock counts or movements. Coupon and points discounts do not change inventory. Gift-card value is non-stock stored value and does not enter Inventory valuation. Reward availability and reservation timing remain subject to OQ-INV-001..006, OQ-MKT-005, and OQ-SALES-002. See [Phase 4.10](../marketing-loyalty/README.md).

@@ -43,6 +43,11 @@ The business and architecture documents are the planning reference for future fe
 - [ADR 011: idempotent financial processing](docs/decisions/011-idempotent-financial-processing.md)
 - [ADR 012: immutable financial transactions and cash custody](docs/decisions/012-immutable-financial-transactions-and-cash-custody.md)
 - [ADR 013: fulfillment capacity reservations](docs/decisions/013-fulfillment-capacity-reservations.md)
+- [Marketing, promotions, loyalty, referrals, and gift cards database design (Phase 4.10; proposed)](docs/database/marketing-loyalty/README.md)
+- [ADR 014: versioned promotions and pricing snapshots](docs/decisions/014-versioned-promotions-and-pricing.md)
+- [ADR 015: concurrency-safe coupon reservations](docs/decisions/015-concurrency-safe-coupon-reservations.md)
+- [ADR 016: immutable loyalty ledger and point lots](docs/decisions/016-immutable-loyalty-ledger-and-point-lots.md)
+- [ADR 017: conditional gift-card stored-value boundary](docs/decisions/017-gift-card-stored-value-boundary.md)
 - [Development roadmap](docs/roadmap/development-roadmap.md)
 - [Current API and infrastructure notes](#api-prefix-and-versioning)
 
