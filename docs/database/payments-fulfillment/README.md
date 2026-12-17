@@ -23,3 +23,7 @@ The candidate section says 42 entities, while its three lists contain **43** nam
 ## Policies and implementation gates
 
 OQ-FIN-001..007, OQ-FUL-001..004 and related Sales/Inventory/Production/Custom/Organization/Privacy/Audit/Ops questions remain open. The examples use explicitly fictional values. No provider is selected; Paymob, Fawry, and Kashier are only possible examples, not approved integrations. No PCI compliance claim is made. See [open decisions](open-decisions.md) for blockers and [ADR 010–013](../../decisions/010-provider-independent-payments.md) through [ADR 013](../../decisions/013-fulfillment-capacity-reservations.md).
+
+### Phase 4.10 forward reference
+
+Gift cards are conditional future stored value, separate from provider payments, loyalty points, coupons, and cash custody. If Finance/Legal approve them, Marketing/Loyalty owns the card operational ledger and redemption reservations, while Finance owns verified funding payment, tender allocation, refund authority, and any accounting treatment through typed idempotent contracts. No card activates from a redirect, and no card-funded refund rule is assumed. OQ-FIN-001/002/003/004/006/007 and OQ-MKT-002/005 remain open. See [Phase 4.10 gift-card integration](../marketing-loyalty/gift-card-payment-integration.md) and [ADR 017](../../decisions/017-gift-card-stored-value-boundary.md).

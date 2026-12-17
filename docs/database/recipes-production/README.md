@@ -27,3 +27,7 @@ OQ-PROD-001..004, OQ-INV-001..006, Catalog/Sales/Finance, food safety, staff ava
 ### Phase 4.9 forward reference
 
 Fulfillment slot availability must coordinate with Production-owned ProductionScheduleSlot and ProductionResourceAllocation through typed owner commands; it must not duplicate production capacity. Confirmed order/slot state is not production completion or inventory availability. Late payment, rescheduling and cancellation require idempotent recovery between Sales, Finance, Inventory, Production and Fulfillment. See [Phase 4.9](../payments-fulfillment/README.md); OQ-PROD-001..004, OQ-INV-001..006 and OQ-FUL/Sales/Finance decisions remain open.
+
+### Phase 4.10 forward reference
+
+A product reward becomes a Sales/fulfillment request and may require Production capacity only through the existing Production owner contract; Marketing does not promise made-to-order capacity or modify recipes/batches. Production uses the accepted product/configuration and Inventory's stock effects under its established ownership boundaries. Reward availability, made-to-order eligibility, and schedule policy remain open under OQ-MKT-005, OQ-PROD-001..004, and OQ-INV-001..006. See [Phase 4.10](../marketing-loyalty/README.md).

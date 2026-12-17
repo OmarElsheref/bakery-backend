@@ -70,3 +70,7 @@ Fenced PostgreSQL and Prisma blocks are incomplete illustrations. Do not run the
 ### Phase 4.9 forward reference
 
 The [Payments, Refunds, Fulfillment, and Cash Management design](../payments-fulfillment/README.md) uses Identity's User and dynamic, scoped RBAC contracts for payment/refund approval, fulfillment actions, cash sessions and audit. EmployeeBranchAssignment is eligibility data, not authorization; no fixed roles, credentials or provider secrets are duplicated in Finance/Fulfillment. OQ-ORG-004 and OQ-FIN/FUL/AUD decisions remain open.
+
+### Phase 4.10 forward reference
+
+Marketing/Loyalty uses Identity's `User`, scoped authorization, and `UserConsent` through owner contracts; it does not copy credentials, role grants, or consent history. The only currently approved Phase 4.10 requirement is authenticated access to loyalty (FR-MKT-003); marketing-message consent remains an Identity/Engagement concern and loyalty enrollment does not imply opt-in. OQ-ID-005, OQ-MKT-003, OQ-ENG-002, and OQ-DATA-001 remain open. See [Phase 4.10](../marketing-loyalty/README.md).

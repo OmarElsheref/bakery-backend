@@ -59,3 +59,7 @@ All SQL/Prisma fragments are illustrations and have not been compiled or run. UU
 ### Phase 4.9 forward reference
 
 Phase 4.9 treats Catalog variant/configuration and price as inputs to the accepted Sales quote, while Fulfillment fee rules contribute a separately versioned quote component. Payment and fulfillment do not own Product or catalog price. Accepted order terms and item configuration stay in Phase 4.8 snapshots. OQ-CAT-001..003, OQ-FIN-001/002, OQ-FUL-002 and OQ-SALES-002 remain open.
+
+### Phase 4.10 forward reference
+
+Marketing promotion conditions and rewards refer to Catalog-owned `Product`, `ProductVariant`, `Category`, and branch-offering facts; they do not define duplicate products, categories, prices, or stock availability. Sales quote snapshots preserve the exact priced line and discount allocation. A product reward must validate/reserve stock through Inventory. Option and targeting semantics remain open under OQ-CAT-001..003 and OQ-MKT-004/005. See [Phase 4.10](../marketing-loyalty/README.md).
