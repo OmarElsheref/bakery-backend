@@ -74,3 +74,7 @@ The [Payments, Refunds, Fulfillment, and Cash Management design](../payments-ful
 ### Phase 4.10 forward reference
 
 Marketing/Loyalty uses Identity's `User`, scoped authorization, and `UserConsent` through owner contracts; it does not copy credentials, role grants, or consent history. The only currently approved Phase 4.10 requirement is authenticated access to loyalty (FR-MKT-003); marketing-message consent remains an Identity/Engagement concern and loyalty enrollment does not imply opt-in. OQ-ID-005, OQ-MKT-003, OQ-ENG-002, and OQ-DATA-001 remain open. See [Phase 4.10](../marketing-loyalty/README.md).
+
+### Phase 4.11 forward reference
+
+Content, Custom Creations, Notifications, Support, Files, and Audit reuse Identity User, dynamic UserRoleAssignment/RBAC, authenticated customer mapping, language, and UserConsent. NotificationPreference is only a delivery choice; marketing consent is rechecked against Identity's authoritative consent record. These domains do not copy credentials, legal-document versions, consent evidence, or permission grants. OQ-ID-005/007, OQ-ENG-002, OQ-CUSTOM-004, OQ-AUD-001/002, and OQ-DATA-001 remain open. See [Phase 4.11](../content-notifications-audit/README.md).

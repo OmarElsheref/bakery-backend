@@ -52,3 +52,7 @@ Phase 4.9 uses the Phase 4.3 Branch, CustomerAddress/OrderAddress boundary, Empl
 ### Phase 4.10 forward reference
 
 Marketing/Loyalty uses `CustomerProfile` and `Branch` as typed owner references for loyalty account ownership, coupon eligibility, branch targeting, and optional reward availability. It does not copy customer identity/address data, create a parallel branch registry, or treat employee branch assignment as permission. Customer ownership, branch scope, and privacy retention remain subject to OQ-ORG-002..004, OQ-MKT-004, and OQ-DATA-001. See [Phase 4.10](../marketing-loyalty/README.md).
+
+### Phase 4.11 forward reference
+
+Phase 4.11 references CustomerProfile for custom requests, favorites, reviews, tickets, notification ownership, and privacy requests; Branch and EmployeeProfile remain Organization-owned. CustomerAddress remains the saved-address source and must not be copied into custom briefs or support data unless a workflow requires an accepted snapshot. Phase 4.3's omitted CustomerPreference table stays omitted; UserConsent remains Identity-owned. BR-CUS-001/BR-ORG-003 and OQ-CUSTOM-001..004, OQ-ENG-001/002, OQ-DATA-001 remain in their source status. See [Phase 4.11](../content-notifications-audit/README.md).

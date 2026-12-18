@@ -24,3 +24,7 @@ The design deliberately leaves currency/scale/tax, cart retention/quantity, opti
 ### Phase 4.10 forward reference
 
 Marketing evaluates versioned promotions/coupons and returns eligibility to Sales; Sales alone calculates, allocates, and snapshots the accepted discount in existing `PriceQuoteComponent`/`OrderPriceComponent` records. `CartCouponApplication` remains an input, and one `PromotionRedemption` captures applied use without a second amount ledger. Points may affect a quote only under approved conversion rules; conditional gift cards are stored-value tender coordinated with Finance, not price discounts. OQ-MKT-001..005 and relevant Sales/Finance/Catalog decisions remain open. See [Phase 4.10 pricing integration](../marketing-loyalty/pricing-engine-integration.md).
+
+### Phase 4.11 forward reference
+
+Custom Quotation/QuotationVersion is distinct from ordinary PriceQuote. Following exact customer acceptance, the proposed Sales command creates one pending/unconfirmed Order and immutable OrderItem snapshot linked to the acceptance; Sales remains sole commercial order owner. Finance records deposits only through PaymentTransaction/PaymentAllocation; a pending order does not release Production or Inventory. Any later terms change uses a new quotation acceptance and Sales OrderRevision. OQ-CUSTOM-001..004, OQ-SALES-002/003, OQ-FIN-001..007 remain open. See [Phase 4.11 order integration](../content-notifications-audit/deposit-and-order-integration.md).

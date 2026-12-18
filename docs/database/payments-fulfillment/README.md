@@ -27,3 +27,7 @@ OQ-FIN-001..007, OQ-FUL-001..004 and related Sales/Inventory/Production/Custom/O
 ### Phase 4.10 forward reference
 
 Gift cards are conditional future stored value, separate from provider payments, loyalty points, coupons, and cash custody. If Finance/Legal approve them, Marketing/Loyalty owns the card operational ledger and redemption reservations, while Finance owns verified funding payment, tender allocation, refund authority, and any accounting treatment through typed idempotent contracts. No card activates from a redirect, and no card-funded refund rule is assumed. OQ-FIN-001/002/003/004/006/007 and OQ-MKT-002/005 remain open. See [Phase 4.10 gift-card integration](../marketing-loyalty/gift-card-payment-integration.md) and [ADR 017](../../decisions/017-gift-card-stored-value-boundary.md).
+
+### Phase 4.11 forward reference
+
+Finance remains the sole owner of verified custom-order deposits, PaymentTransaction, PaymentAllocation, Refund, and callback facts. Custom Creations/Support reference Finance outcomes and request authorized operations; they do not create balances, captures, or refunds. The proposed custom conversion begins with a pending/unconfirmed Sales Order, and only approved verified allocations plus owner checks can permit confirmation/production. Provider event idempotency and reconciliation reuse Phase 4.9 boundaries. OQ-CUSTOM-001..004 and OQ-FIN-001..007 remain open. See [Phase 4.11 deposit integration](../content-notifications-audit/deposit-and-order-integration.md).

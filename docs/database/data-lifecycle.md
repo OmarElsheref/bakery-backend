@@ -48,3 +48,7 @@ Backups must be access-controlled, encrypted, monitored, and periodically restor
 - [Open business questions: retention and audit](../business/open-questions.md)
 - [PostgreSQL date/time types](https://www.postgresql.org/docs/current/datatype-datetime.html)
 - [PostgreSQL backup and restore](https://www.postgresql.org/docs/current/backup.html)
+
+### Phase 4.11 forward reference
+
+Phase 4.11 proposes per-domain RetentionPolicy and DataPrivacyRequest records plus centralized File metadata/holds. It sets no retention durations or legal outcomes. Financial, security, consent, audit, and attachment records may have different owner/legal retention requirements; no global cascading deletion is allowed. OQ-DATA-001, OQ-CUSTOM-004, OQ-AUD-001, and OQ-OPS-002 remain open.

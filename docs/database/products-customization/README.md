@@ -63,3 +63,7 @@ Phase 4.9 treats Catalog variant/configuration and price as inputs to the accept
 ### Phase 4.10 forward reference
 
 Marketing promotion conditions and rewards refer to Catalog-owned `Product`, `ProductVariant`, `Category`, and branch-offering facts; they do not define duplicate products, categories, prices, or stock availability. Sales quote snapshots preserve the exact priced line and discount allocation. A product reward must validate/reserve stock through Inventory. Option and targeting semantics remain open under OQ-CAT-001..003 and OQ-MKT-004/005. See [Phase 4.10](../marketing-loyalty/README.md).
+
+### Phase 4.11 forward reference
+
+Content collections and sections, banners, favorites, reviews, and custom quotation lines refer to Catalog Product/ProductVariant/Category and current ProductMedia semantics; Catalog remains authoritative for product names, media purpose, configurations, and price inputs. Proposed central File/FileVersion can normalize storage bytes metadata later, while ProductMedia keeps alt text, media role, order, and product association. Ratings are Engagement-owned projections. OQ-CAT-001..003, OQ-ENG-001, OQ-CUSTOM-003, and OQ-DATA-001 remain open. See [Phase 4.11](../content-notifications-audit/README.md).

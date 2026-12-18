@@ -50,3 +50,7 @@ Encrypt backups, limit restore/download privileges, and protect encryption keys 
 - [OWASP SQL Injection Prevention Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/SQL_Injection_Prevention_Cheat_Sheet.html)
 - [PCI Security Standards Council: PCI DSS](https://www.pcisecuritystandards.org/standards/pci-dss/)
 - [Open business questions](../business/open-questions.md)
+
+### Phase 4.11 forward reference
+
+Phase 4.11 proposes private File access through typed owner associations, quarantine/scan states, restricted AuditEvent evidence, and least-privilege access to internal support notes, rendered notifications, device tokens, audit exports, and privacy exports. It adds no storage provider, malware scanner, audit persistence, or security service. OQ-CUSTOM-004, OQ-DATA-001, OQ-AUD-001/002, and OQ-ENG-002 remain open.
