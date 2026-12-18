@@ -4,7 +4,7 @@
 
 This phase defines ingredients, stockable items, units/conversions, warehouses/locations, lots/quality, balances, movements, reservations, costing, transfers, adjustments, counts, waste, expiry, reorder and alert state. It resolves Phase 4.5 refs using Inventory-owned entities without duplicating Supplier, PO, receipt, return, Product or ProductVariant. It reuses Phase 4.2 User/RBAC and Phase 4.3 Branch.
 
-The architecture remains one business with branches and dynamic RBAC. Recipe/Production has a proposed Phase 4.7 design and Sales now has a proposed Phase 4.8 design. Finance, Notifications, central Audit and Analytics schemas remain future owners. The Phase 4.8 Sales proposal is documentation only; payment policies and runtime behavior remain open/unimplemented.
+The architecture remains one business with branches and dynamic RBAC. Recipe/Production has a proposed Phase 4.7 design and Sales, Finance/Fulfillment, Notifications and central Audit have proposed designs in Phases 4.8-4.11; Analytics remains a reporting concern mapped to roadmap Phase 28. All are documentation only; payment and inventory policies and runtime behavior remain open/unimplemented.
 
 Proposed **31 Inventory-owned entities**: IngredientCategory, Ingredient, UnitOfMeasure, UnitConversion, IngredientUnitConversion, InventoryItem, Warehouse, StockLocation, InventoryLot, StockBalance, InventoryOperation, StockMovement, StockMovementEntry, StockReservation, StockReservationItem, StockReservationAllocation, InventoryCostHistory, StockTransfer, StockTransferItem, StockTransferDispatch, StockTransferDispatchItem, StockTransferReceipt, StockTransferReceiptItem, StockAdjustment, StockAdjustmentItem, InventoryCount, InventoryCountItem, InventoryCountRecount, InventoryWasteRecord, InventoryReorderRule and InventoryAlert. See [entity dictionary](entity-dictionary.md); cross-domain entities are not counted.
 
@@ -29,3 +29,8 @@ Rewards that deliver a Catalog product must query and reserve availability throu
 ### Phase 4.11 forward reference
 
 Custom Creation feasibility snapshots may reference Inventory item/availability responses, but Inventory alone owns stock, quality, reservation, lot, and movement facts. A feasibility snapshot is not a reservation; after accepted Sales order and authorized release, use Inventory's normal idempotent owner command. Do not store customer dietary notes or inferred allergen safety as stock attributes. OQ-INV-001..006, OQ-CUSTOM-002..004, OQ-PROD-003/004, and OQ-DATA-001 remain open. See [Phase 4.11 feasibility integration](../content-notifications-audit/production-feasibility-integration.md).
+
+
+### Phase 4.12 cross-domain review
+
+See the [consolidated final review](../final-review/README.md) for canonical entity and relationship registries, shared ownership decisions, and readiness findings. This reference does not change the status of this phase's proposals or open questions.

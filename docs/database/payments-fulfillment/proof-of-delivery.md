@@ -1,6 +1,6 @@
 # Proof of delivery
 
-`ProofOfDelivery` is a restricted evidence pointer linked to a successful DeliveryAttempt/Fulfillment: proof kind, secure MediaAsset/reference, cryptographic digest, collected and verified timestamps, collector/verifier identity, recipient acknowledgement type, and retention class. Avoid storing signature images or photographs directly in database rows; secure media access, encryption, scoped access and expiry are required. A hash is integrity evidence, not proof that the underlying claim is true.
+`ProofOfDelivery` is a restricted evidence association linked to a successful DeliveryAttempt/Fulfillment: proof kind, required `file_id` FK to centralized File metadata, optional exact `file_version_id`, collected and verified timestamps, collector/verifier identity, recipient acknowledgement type, and retention class. FileVersion owns the digest and opaque storage reference. Avoid storing signature images or photographs directly in database rows; private scoped access and expiry are required. A hash is integrity evidence, not proof that the underlying claim is true.
 
 Evidence must be minimized to what the approved delivery workflow needs. Do not capture government IDs, payment details, biometric data or home interiors by default. Preserve a safe audit record for manual overrides and corrections. Delivery completion can be recorded only by authorized server-side actors/system events, not by a customer redirect.
 

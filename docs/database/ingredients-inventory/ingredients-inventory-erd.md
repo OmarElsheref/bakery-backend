@@ -23,7 +23,7 @@ erDiagram
 ~~~mermaid
 erDiagram
   BRANCH ||--o{ WAREHOUSE : owns
-  EMPLOYEE o|--o{ WAREHOUSE : manages
+  EMPLOYEE_PROFILE o|--o{ WAREHOUSE : manages
   WAREHOUSE ||--o{ STOCK_LOCATION : contains
   STOCK_LOCATION o|--o{ STOCK_LOCATION : parent
   INVENTORY_ITEM ||--o{ INVENTORY_LOT : tracks

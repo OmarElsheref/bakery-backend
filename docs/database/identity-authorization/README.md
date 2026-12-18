@@ -78,3 +78,8 @@ Marketing/Loyalty uses Identity's `User`, scoped authorization, and `UserConsent
 ### Phase 4.11 forward reference
 
 Content, Custom Creations, Notifications, Support, Files, and Audit reuse Identity User, dynamic UserRoleAssignment/RBAC, authenticated customer mapping, language, and UserConsent. NotificationPreference is only a delivery choice; marketing consent is rechecked against Identity's authoritative consent record. These domains do not copy credentials, legal-document versions, consent evidence, or permission grants. OQ-ID-005/007, OQ-ENG-002, OQ-CUSTOM-004, OQ-AUD-001/002, and OQ-DATA-001 remain open. See [Phase 4.11](../content-notifications-audit/README.md).
+
+
+### Phase 4.12 cross-domain review
+
+See the [consolidated final review](../final-review/README.md) for canonical entity and relationship registries, shared ownership decisions, and readiness findings. This reference does not change the status of this phase's proposals or open questions.

@@ -56,6 +56,8 @@ The business and architecture documents are the planning reference for future fe
 - [ADR 022: append-only business audit architecture](docs/decisions/022-append-only-business-audit-architecture.md)
 - [ADR 023: transactional outbox and idempotent consumers](docs/decisions/023-transactional-outbox-and-idempotent-consumers.md)
 - [ADR 024: versioned settings and retention boundaries](docs/decisions/024-versioned-settings-and-retention-boundaries.md)
+- [Phase 4.12 database design final review](docs/database/final-review/README.md)
+- [ADR 025: consolidated database design baseline (proposed)](docs/decisions/025-consolidated-database-design-baseline.md)
 - [Development roadmap](docs/roadmap/development-roadmap.md)
 - [Current API and infrastructure notes](#api-prefix-and-versioning)
 

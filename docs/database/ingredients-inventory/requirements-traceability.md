@@ -86,3 +86,8 @@
 | DEC-006 inventory scope includes ingredients, materials, recipes, finished products, purchasing and production | APPROVED | Full Inventory scope retained; detail and costing/quality policies remain proposals/TBD |
 
 These decisions remain authoritative. In particular DEC-006 approves the domain scope, not MWA, FEFO parameters, reservation timing, negative stock, unit precision, or approval authorities. Classifications are source-faithful; OPEN business questions remain OPEN and are not relabeled TBD or APPROVED.
+
+
+## Phase 4.12 consolidated traceability
+
+See the [consolidated requirements and open-question matrix](../final-review/requirements-traceability-matrix.md) for cross-domain navigation. This matrix preserves this source's identifiers and classifications; it does not close any open question.

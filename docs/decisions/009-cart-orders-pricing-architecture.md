@@ -7,7 +7,7 @@
 
 ## Context
 
-Phase 4.4 assigns Product, ProductVariant, option configuration and catalog price history to Catalog. Phase 4.6 assigns stock, reservations, movement and quality quantities to Inventory. Phase 4.7 assigns recipe versions and execution/capacity to Production. Customer/Branch/Identity/RBAC have proposed owners in Phases 4.2–4.3. Sales, Finance, Fulfillment, Marketing and Custom Creations do not yet have implemented modules or executable database schemas. PostgreSQL and Prisma remain future targets and their versions are not pinned.
+Phase 4.4 assigns Product, ProductVariant, option configuration and catalog price history to Catalog. Phase 4.6 assigns stock, reservations, movement and quality quantities to Inventory. Phase 4.7 assigns recipe versions and execution/capacity to Production. Customer/Branch/Identity/RBAC have proposed owners in Phases 4.2–4.3. Sales, Finance, Fulfillment, Marketing and Custom Creations have proposed database designs in Phases 4.8-4.11, but no executable schema or business modules. PostgreSQL and Prisma remain future targets and their versions are not pinned.
 
 FR-SALES-001 and BR-SALES-001 require authenticated checkout. Other Sales/pricing/financial requirements are mostly proposed or TBD. OQ-SALES-001..003, OQ-CAT-001..003, OQ-INV-001..006, OQ-PROD-001..004, OQ-FIN-001..007, OQ-FUL-001..004, OQ-MKT-001..005 and retention/audit decisions remain open.
 

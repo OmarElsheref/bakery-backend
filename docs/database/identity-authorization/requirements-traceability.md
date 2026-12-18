@@ -72,3 +72,8 @@ The full register and blockers are listed in [open decisions](open-decisions.md)
 - OQ-DATA-001, OQ-AUD-001/002, OQ-OPS-002 — retention/anonymization, audit protection/review, backup/recovery targets.
 
 No requirement or open question was closed by this phase.
+
+
+## Phase 4.12 consolidated traceability
+
+See the [consolidated requirements and open-question matrix](../final-review/requirements-traceability-matrix.md) for cross-domain navigation. This matrix preserves this source's identifiers and classifications; it does not close any open question.

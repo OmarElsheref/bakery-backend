@@ -8,7 +8,7 @@ This design covers public content and publication, custom-creation briefs and qu
 
 The prompt lists 60 candidates. The review recommends **57 Phase 4.11 entities**: 56 retained candidate concepts plus one addition, `CustomRequestFeasibilityAssessment`, to preserve versioned branch/production feasibility decisions without copying stock or capacity. `BannerBranch` is consolidated into branch-scoped `BannerPlacement`; `NotificationType` is a fixed backend registry; `FileAccessEvent` is represented by restricted `AuditEvent`; `OutboxEvent` reuses the Phase 4.8 `DomainEventOutbox` convention. Existing external entities are typed references and are not included in the 57 count. See the [entity dictionary](entity-dictionary.md).
 
-Important existing decisions are carried forward: Phase 4.3 deliberately omitted a generic `CustomerPreference`; Phase 4.2 owns versioned `UserConsent`; Phase 4.8 owns `PriceQuote`, `Order`, `OrderItem`, shared `IdempotencyKey`, and proposed `DomainEventOutbox`; Phase 4.9 owns verified payments, allocations, and refunds. Existing ProductMedia, SupplierDocument, PurchaseOrderAttachment, and OrderDocument are specialized metadata designs, not a ready centralized File service. This phase proposes a common File target and flags earlier metadata shapes for later reconciliation; it does not rewrite them silently.
+Important existing decisions are carried forward: Phase 4.3 deliberately omitted a generic `CustomerPreference`; Phase 4.2 owns versioned `UserConsent`; Phase 4.8 owns `PriceQuote`, `Order`, `OrderItem`, shared `IdempotencyKey`, and proposed `DomainEventOutbox`; Phase 4.9 owns verified payments, allocations, and refunds. ProductMedia, SupplierDocument, PurchaseOrderAttachment, OrderDocument, and fulfillment proof retain their domain-specific meaning, while the Phase 4.12 consolidated proposal assigns common binary metadata to File/FileVersion and typed FKs. No runtime File service or migration exists.
 
 FR-CUS-003 and FR-CUSTOM-001 are DESIGN_DERIVED. FR-ID-004, FR-ID-005, FR-ORG-001, FR-INV-001, FR-FIN-001, FR-SALES-001, and FR-MKT-003 remain APPROVED only at their stated scope. FR-CUSTOM-002/003, FR-ENG-003, FR-CONT-001, FR-AN-002 and BR-CUSTOM-001/BR-AUD-001 are PROPOSED; FR-CUSTOM-004, FR-CUS-004, OQ-CUSTOM-001..004, OQ-ENG-001/002, OQ-DATA-001, OQ-AUD-001/002 and OQ-ADM-001 remain TBD/OPEN as their source registers state. Design recommendations do not change those classifications.
 
@@ -31,4 +31,9 @@ Related proposed ADRs: [018 versioned content publication](../../decisions/018-v
 
 Content references Catalog and Marketing records but does not copy products, prices, promotions, or availability. Custom Creations owns a request brief and quotation versions; Sales owns the resulting commercial order, Finance owns collected deposits/refunds, and Production/Inventory own feasibility and physical commitments. Support may request an authorized workflow and observe its result; it cannot mutate another domain's ledger.
 
-All review eligibility, quote expiry/deposits/cancellation, channels/consent, retention periods, file limits, approval flows, SLA targets, publication overlap rules, and recovery objectives remain owner decisions. No final complete database review for Phase 4.12 is performed.
+All review eligibility, quote expiry/deposits/cancellation, channels/consent, retention periods, file limits, approval flows, SLA targets, publication overlap rules, and recovery objectives remain owner decisions. The final cross-domain review is recorded in the [Phase 4.12 review](../final-review/README.md).
+
+
+### Phase 4.12 cross-domain review
+
+See the [consolidated final review](../final-review/README.md) for canonical entity and relationship registries, shared ownership decisions, and readiness findings. This reference does not change the status of this phase's proposals or open questions.

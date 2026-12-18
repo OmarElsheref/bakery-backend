@@ -27,7 +27,7 @@
 | Reporting/cost currency | OPEN | Denominators, date ranges, branch-local dates, cross-branch currency presentation |
 | PostgreSQL/Prisma versions | TECHNICAL GATE | Pin supported GA versions and server minimum; test NULL-safe uniqueness, indexes, constraints, locking |
 | Phase 4.7 models | PROPOSED DESIGN EXISTS | See [47-entity recipe/production proposal](../recipes-production/README.md); owner approval, Sales/Finance typed sources and unresolved OQs remain |
-| Sales / Finance / Audit | Sales proposed in [Phase 4.8](../cart-orders-pricing/README.md); Finance/Audit not yet designed | Final typed FK deployment, authoritative payment/audit contracts and outbox/reconciliation remain future |
+| Sales / Finance / Audit | Proposed designs in [Phase 4.8](../cart-orders-pricing/README.md), [Phase 4.9](../payments-fulfillment/README.md), and [Phase 4.11](../content-notifications-audit/README.md) | Final typed FK deployment, authoritative payment/audit contracts and outbox/reconciliation remain future implementation work |
 | Phase 3.2 decision source | MISSING FROM REPOSITORY | No standalone docs/decisions record found; do not infer unpublished decisions |
 
 ## Implementation blockers

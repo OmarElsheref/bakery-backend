@@ -69,3 +69,8 @@ Inventory: FR-INV-001 is APPROVED; FR-INV-002..007 are PROPOSED; FR-INV-008 is T
 | OQ-DATA-001, OQ-AUD-001/002 | Data retention/privacy and audit immutability/review |
 
 The [source registers](../../business/functional-requirements.md), [business rules](../../business/business-rules.md), [nonfunctional requirements](../../business/non-functional-requirements.md) and [open questions](../../business/open-questions.md) remain authoritative.
+
+
+## Phase 4.12 consolidated traceability
+
+See the [consolidated requirements and open-question matrix](../final-review/requirements-traceability-matrix.md) for cross-domain navigation. This matrix preserves this source's identifiers and classifications; it does not close any open question.

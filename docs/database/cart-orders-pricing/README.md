@@ -28,3 +28,8 @@ Marketing evaluates versioned promotions/coupons and returns eligibility to Sale
 ### Phase 4.11 forward reference
 
 Custom Quotation/QuotationVersion is distinct from ordinary PriceQuote. Following exact customer acceptance, the proposed Sales command creates one pending/unconfirmed Order and immutable OrderItem snapshot linked to the acceptance; Sales remains sole commercial order owner. Finance records deposits only through PaymentTransaction/PaymentAllocation; a pending order does not release Production or Inventory. Any later terms change uses a new quotation acceptance and Sales OrderRevision. OQ-CUSTOM-001..004, OQ-SALES-002/003, OQ-FIN-001..007 remain open. See [Phase 4.11 order integration](../content-notifications-audit/deposit-and-order-integration.md).
+
+
+### Phase 4.12 cross-domain review
+
+See the [consolidated final review](../final-review/README.md) for canonical entity and relationship registries, shared ownership decisions, and readiness findings. This reference does not change the status of this phase's proposals or open questions.

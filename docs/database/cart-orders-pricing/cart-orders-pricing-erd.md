@@ -102,7 +102,7 @@ erDiagram
   ORDER ||--o{ DOMAIN_EVENT_OUTBOX : emits
   ORDER ||--o{ ORDER_DOCUMENT : references
   ORDER_CHANGE_REQUEST o|--o{ ORDER_DOCUMENT : supporting_file
-  MEDIA_ASSET ||--o{ ORDER_DOCUMENT : stores
+  FILE ||--o{ ORDER_DOCUMENT : stores
 ```
 
 Optionality `o|` denotes nullable/optional relation; `||` one required; `o{` zero-or-many; `|{` one-or-many. A quote can have no order until conversion; order address is optional for pickup. Outbox aggregate can also reference Cart/Quote by event aggregate ID; typed aggregate FKs depend on table shape and should not create polymorphic FK illusion. Detailed FKs/cardinality constraints are in [entity dictionary](entity-dictionary.md).

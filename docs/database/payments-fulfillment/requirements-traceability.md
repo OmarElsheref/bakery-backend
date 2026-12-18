@@ -72,3 +72,8 @@ All questions below remain OPEN — OWNER DECISION REQUIRED in the source regist
 ## Implementation gate
 
 The design is logical and reviewable but not implementation-ready. Owners must resolve blocked OQs, confirm cross-domain contracts, currency/tax, privacy/retention, PostgreSQL/Prisma versions, locking/transaction behavior and migration strategy before executable schema. Requirement status changes belong in source registers with owner approval.
+
+
+## Phase 4.12 consolidated traceability
+
+See the [consolidated requirements and open-question matrix](../final-review/requirements-traceability-matrix.md) for cross-domain navigation. This matrix preserves this source's identifiers and classifications; it does not close any open question.

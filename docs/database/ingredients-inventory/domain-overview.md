@@ -36,7 +36,7 @@ Phase 4.5 forward refs now have proposed targets: SupplierIngredient → Ingredi
 
 Only physically stocked ProductVariants receive an InventoryItem; made-to-order items do not create phantom finished stock. Phase 4.7 preserves this subtype contract, so semi-finished output currently requires a concrete stockable ProductVariant. Supporting internal non-catalog subassemblies would require a separately reviewed Phase 4.6 extension. Availability is derived; it is not copied onto catalog records.
 
-OQ-INV-001..006, OQ-PROC-002, OQ-PROD-001..004, OQ-FIN-001/002, OQ-ORG-003, OQ-AUD-001/002 and OQ-DATA-001 affect implementation. Recipe/Production has a proposed Phase 4.7 design and Sales has a proposed [Phase 4.8 design](../cart-orders-pricing/README.md); Finance, Notifications and central Audit schemas remain future. Cross-domain FKs and transaction deployment model remain contracts, not completed schema.
+OQ-INV-001..006, OQ-PROC-002, OQ-PROD-001..004, OQ-FIN-001/002, OQ-ORG-003, OQ-AUD-001/002 and OQ-DATA-001 affect implementation. Recipe/Production and Sales have proposed Phase 4.7/4.8 designs; Finance/Fulfillment and Notifications/Audit have proposed Phase 4.9/4.11 designs. Cross-domain FKs and transaction deployment model remain proposals, not completed executable schema.
 
 Future Inventory module should use current DTO validation, bilingual errors, request ID/logger, Swagger and health behavior. A branch ID in a request is not authority. Cost reads need separate scoped permissions from quantity reads.
 

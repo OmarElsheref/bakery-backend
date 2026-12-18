@@ -1,0 +1,27 @@
+# Phase 5 PostgreSQL and Prisma integration handoff
+
+**Status: proposed sequence only.** This is the Phase 5.1-5.12 order specified by the Phase 4.12 brief. No Phase 5 implementation is included.
+
+| Step | Objective and expected files | Dependencies / unresolved prerequisites | Acceptance criteria |
+|---|---|---|---|
+| 5.1 PostgreSQL and Prisma environment preparation | Record versions, local/test/deployment approach, secrets and access boundaries. Proposed files: ADR-026 platform selection, database operations/environment decision docs. | Owner selects versions, hosting, connection/pool and secret strategy | Versions/platform explicit and compatible; no credentials committed |
+| 5.2 Database environment configuration and validation | Add validated DB environment namespace and safe example. Proposed files: src/config/database.config.ts, src/config/env.validation.ts, .env.example, focused config tests. | 5.1; decide local file loading, production injection, URL and secret validation | Missing/malformed values fail clearly; secrets external; connection strings not logged |
+| 5.3 Prisma configuration and schema organization | Add Prisma configuration and organize schema. Proposed files: prisma.config.ts and prisma/schema.prisma (or the version-supported schema layout), plus package scripts/lockfile changes. | 5.1-5.2; pin version, relation naming, schema split/merge strategy | Configuration validates; one generated client source; ownership is clear |
+| 5.4 NestJS DatabaseModule and Prisma Client integration | Add provider/service and generated-client lifecycle. Proposed files: src/database/database.module.ts, src/database/prisma.service.ts, src/database/database.constants.ts. | 5.3; dependency install and code change require Phase 5 authorization | One injectable DB provider; no unapproved business repository |
+| 5.5 Connection lifecycle and graceful shutdown | Add app lifecycle hooks and connection disposal. Proposed files: database lifecycle methods in src/database/prisma.service.ts and focused lifecycle tests. | 5.4; define readiness/liveness and shutdown timeout | Startup errors surfaced; pool closes cleanly; no leaked handles |
+| 5.6 Initial schema and migration workflow | Establish migration directory/scripts for approved infrastructure schema only. Proposed files: prisma/migrations/*, package.json scripts, migration operations documentation. | 5.3-5.5; define owner, deployment order, failure/forward-fix procedure | Disposable DB initializes; deterministic migration status; routine script cannot reset production |
+| 5.7 Database health and readiness checks | Add DB health indicator to existing health endpoints. Proposed files: src/database/database.health-indicator.ts or current health module equivalent, health tests and docs. | 5.4-5.5; separate liveness from dependency readiness | Bounded safe connectivity check; no credential/query leakage; readiness fails when DB unavailable |
+| 5.8 Database transaction infrastructure | Add transaction patterns and transaction tests; avoid premature generic abstraction. Proposed files: narrowly scoped src/database/transaction/* helper only if needed, PostgreSQL transaction tests and usage docs. | 5.4-5.6; define isolation/locks per use case and stable lock order | Commit/rollback and context verified on PostgreSQL; bounded safe retries |
+| 5.9 Database error handling and bilingual error mapping | Map known persistence failures to LocalizedMessage/API contract. Proposed files: src/database/errors/* mapper, unit tests and error mapping documentation. | 5.4-5.8; define safe mappings and hide SQL/provider details | Known unique/FK/conflict errors map consistently; unknown errors sanitized and correlated |
+| 5.10 Database integration testing | Add isolated PostgreSQL integration suite using Vitest conventions. Proposed files: test/database/* or test/integration/database/*, test config and CI service configuration. | 5.1-5.9; select CI service/version and disposable DB safeguards | Clean migrations, constraints, rollback, concurrency and health tests; never production |
+| 5.11 Seed strategy implementation and database documentation | Add idempotent approved reference/security seed and operations docs. Proposed files: prisma/seed.ts, seed-focused tests, docs/database/seed-data-strategy.md updates. | 5.6 and owner-approved catalogs/bootstrap policy | Environment-separated repeatable seed; no fake commerce data/default admin credential in production |
+| 5.12 Final database infrastructure verification | Verify config, migrations, lifecycle, health, mapping, tests and docs. Proposed files: final verification report, updated readiness record and operations checklist. | 5.1-5.11 plus owner acceptance and deployment operations | Existing app checks and DB integration evidence pass; clean init/restore verified; owner signs readiness |
+
+## Feature-schema boundary
+
+The handoff installs infrastructure only when separately authorized. Business model groups are added with roadmap Phases 6-27 after their dependencies and OQs are resolved. Entity roadmap mapping is not permission to create them in advance; no blanket migration of 327 candidates is implied.
+
+## First implementation review packet
+
+Before Phase 5, assemble approved ADR-025 or scoped replacement, pinned versions, selected deployment/environment plan, credential handling, migration/recovery owner, DB integration-test service, health/readiness distinction, backup/restore expectations, and the explicit list of infrastructure tables in scope.
+

@@ -10,6 +10,8 @@ erDiagram
     PRODUCT ||--o{ PRODUCT_CATEGORY : categorized_by
     CATEGORY ||--o{ PRODUCT_CATEGORY : contains
     PRODUCT ||--o{ PRODUCT_MEDIA : has_media
+    FILE ||--o{ PRODUCT_MEDIA : file_identity
+    FILE_VERSION ||--o{ PRODUCT_MEDIA : exact_version
     PRODUCT_VARIANT o|--o{ PRODUCT_MEDIA : variant_media
     PRODUCT ||--o{ PRODUCT_VARIANT : sells_as
     PRODUCT ||--o{ PRODUCT_TAG : tagged

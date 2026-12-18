@@ -31,3 +31,8 @@ Gift cards are conditional future stored value, separate from provider payments,
 ### Phase 4.11 forward reference
 
 Finance remains the sole owner of verified custom-order deposits, PaymentTransaction, PaymentAllocation, Refund, and callback facts. Custom Creations/Support reference Finance outcomes and request authorized operations; they do not create balances, captures, or refunds. The proposed custom conversion begins with a pending/unconfirmed Sales Order, and only approved verified allocations plus owner checks can permit confirmation/production. Provider event idempotency and reconciliation reuse Phase 4.9 boundaries. OQ-CUSTOM-001..004 and OQ-FIN-001..007 remain open. See [Phase 4.11 deposit integration](../content-notifications-audit/deposit-and-order-integration.md).
+
+
+### Phase 4.12 cross-domain review
+
+See the [consolidated final review](../final-review/README.md) for canonical entity and relationship registries, shared ownership decisions, and readiness findings. This reference does not change the status of this phase's proposals or open questions.

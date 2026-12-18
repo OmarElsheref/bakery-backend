@@ -51,3 +51,8 @@ NFR-SEC-001/003/004/005 guide deny-by-default scope, sensitive data minimization
 Identity owns User and UserRoleAssignment. Customer owns its profile and saved addresses. Organization owns employee profiles, organizational hierarchy, branch membership, Branch, and hours. Sales owns selected cart/order branch and immutable delivery snapshots as proposed in [Phase 4.8](../cart-orders-pricing/README.md); Fulfillment owns zones/fees/slots/capacity; Catalog/Inventory/Production own their branch-scoped facts. No module writes another module's persistence records directly, and no unrelated schema is finalized here.
 
 No requirement classification was changed and no OQ was closed by Phase 4.3.
+
+
+## Phase 4.12 consolidated traceability
+
+See the [consolidated requirements and open-question matrix](../final-review/requirements-traceability-matrix.md) for cross-domain navigation. This matrix preserves this source's identifiers and classifications; it does not close any open question.

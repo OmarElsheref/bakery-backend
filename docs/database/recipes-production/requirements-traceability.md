@@ -44,3 +44,8 @@ Statuses below reproduce the source registers; this document does not approve or
 - OQ-ORG-003/004: branch assignments and authorization scope.
 
 Trace source requirements to `docs/business/functional-requirements.md`, `business-rules.md`, `business-workflows.md`, `non-functional-requirements.md` and `open-questions.md`. Existing source status always takes precedence. Existing DEC-001..007 remain approved records for their stated scope; ADR 008 is proposed only.
+
+
+## Phase 4.12 consolidated traceability
+
+See the [consolidated requirements and open-question matrix](../final-review/requirements-traceability-matrix.md) for cross-domain navigation. This matrix preserves this source's identifiers and classifications; it does not close any open question.

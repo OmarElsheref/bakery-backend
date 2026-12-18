@@ -26,6 +26,8 @@ Boundaries below identify business ownership and collaboration points for the fu
 
 ## Shared concepts and ownership rules
 
+The Phase 4.12 [consolidated database review](../database/final-review/README.md) is the current cross-domain index for proposed entities, relationships, ownership, and migration prerequisites. It does not change these module boundaries or authorize persistence implementation.
+
 1. **Branch is an organizational scope.** Modules may refer to branch identifiers through contracts, but branch membership and staff authorization belong to Organization/Identity.
 2. **Product definition and stock are separate.** Catalog owns what a product is; Inventory owns quantities and movement. Catalog may ask Inventory for branch availability through an explicit query/contract.
 3. **Price has stages.** Catalog/configuration owns base values and option adjustments; Sales owns the final quote/order snapshot. Finance owns payment evidence. Currency/tax/accounting decisions are open.

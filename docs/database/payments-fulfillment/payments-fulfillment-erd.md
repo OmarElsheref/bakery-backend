@@ -70,6 +70,7 @@ erDiagram
   FULFILLMENT ||--o{ FULFILLMENT_STATUS_HISTORY : status_history
   FULFILLMENT ||--o{ DELIVERY_ATTEMPT : attempt
   DELIVERY_ATTEMPT ||--o| PROOF_OF_DELIVERY : evidence
+  FILE ||--o{ PROOF_OF_DELIVERY : stores
   FULFILLMENT ||--o{ PICKUP_VERIFICATION : challenge
 ```
 

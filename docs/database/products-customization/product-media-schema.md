@@ -10,9 +10,8 @@
 | `product_id` | `productId` | `uuid` | NOT NULL FK → `products.id` | Product owner and composite variant scope. |
 | `product_variant_id` | `productVariantId` | `uuid` | NULL composite FK → same product's variant | Optional variant-specific media. |
 | `media_kind` | `mediaKind` | `text` | NOT NULL | IMAGE; VIDEO only when video support is approved. |
-| `storage_reference` | `storageReference` | `varchar(512)` | NOT NULL | Provider-neutral opaque object key/reference, not a provider URL or credential. |
-| `mime_type` | `mimeType` | `varchar(100)` | NOT NULL | Allowlisted validated content type. |
-| `file_size_bytes` | `fileSizeBytes` | `bigint` | NOT NULL | Validated positive byte size. |
+| `file_id` | `fileId` | `uuid` | NOT NULL | FK to centralized File identity. |
+| `file_version_id` | `fileVersionId` | `uuid` | NOT NULL | FK to the exact immutable FileVersion used for this media association. |
 | `width_px` / `height_px` | `widthPx` / `heightPx` | `integer` | NULL | Optional image/video dimensions. |
 | `duration_ms` | `durationMs` | `bigint` | NULL | Optional video duration. |
 | `alt_text_en` / `alt_text_ar` | matching camelCase | `varchar(300)` | English required for public image; Arabic nullable | Accessible localized alternative text. |
@@ -28,6 +27,6 @@ PK UUID. Product FK, composite `(product_id, product_variant_id)` FK to the same
 
 Primary-image uniqueness is scope-specific: one active primary where `product_variant_id IS NULL` per product, and one active primary per `(product_id, product_variant_id)` for variant media. Use partial unique indexes or a reviewed equivalent. Index `(product_id, media_status, display_order, id)` and `(product_variant_id, media_status, display_order)` for ordered reads; do not store Base64/binary payloads in PostgreSQL.
 
-Archiving a product/variant does not delete media history. Removing a storage object requires an explicit retention/reference cleanup job later; database archival does not claim the object is erased. Restrict storage references to approved object-key format and keep signed URLs/provider credentials outside Catalog. Media fields and moderation metadata must not contain secrets or unsafe user HTML.
+ProductMedia owns Catalog's association and presentation facts (role, alt text, caption, ordering, primary selection, and publication state). FileVersion owns storage reference, detected MIME, byte size, digest, and scan state. Archiving a product/variant does not delete media history. Removing a storage object requires reference/retention/hold checks by the File owner; Catalog archival does not claim the object is erased. Signed URLs/provider credentials remain outside Catalog.
 
 **Trace:** FR-CAT-002/003/006; SCR-007/008/009; OQ-ADM-001, OQ-DATA-001, OQ-AUD-001/002.
