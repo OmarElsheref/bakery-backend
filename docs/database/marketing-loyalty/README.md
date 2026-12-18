@@ -27,3 +27,8 @@ OQ-MKT-001..005 and related Sales/Catalog/Finance/Organization/Engagement/Data/A
 ### Phase 4.11 forward reference
 
 Content may display published Promotion and campaign references, while Marketing remains the eligibility/use owner. Notifications consume only approved owner events and recheck Identity UserConsent at send time; campaign or loyalty membership is not consent. Customer segment facts do not become a Notification audience unless privacy/purpose rules are approved. Gift cards remain separate from custom deposits and Finance payment allocation. OQ-MKT-001..005, OQ-ENG-002, OQ-DATA-001, and related Finance/Marketing questions remain open. See [Phase 4.11](../content-notifications-audit/README.md).
+
+
+### Phase 4.12 cross-domain review
+
+See the [consolidated final review](../final-review/README.md) for canonical entity and relationship registries, shared ownership decisions, and readiness findings. This reference does not change the status of this phase's proposals or open questions.

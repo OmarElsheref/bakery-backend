@@ -109,4 +109,6 @@ The [Phase 4.11 design](../database/content-notifications-audit/README.md) exten
 
 ## Dependency review checklist
 
+Use the Phase 4.12 [database dependency graph](../database/final-review/database-dependency-graph.md) together with this module graph. It distinguishes FK ordering from runtime contracts, transaction coordination, and event dependencies; the canonical review remains proposed pending owner approval.
+
 For each proposed Nest module import, document the dependency direction, exported application contract, data ownership, transaction needs, branch/customer authorization, and test boundary. Reject imports that create a cycle or expose persistence internals. No module dependency graph should be treated as final until the database and use cases are reviewed in later phases.

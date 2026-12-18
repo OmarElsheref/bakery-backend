@@ -54,4 +54,4 @@
 
 ## Phase boundary
 
-Phase 4.3 is documented only. Phase 4.4 is not started; its product/catalog schema should begin only after owner decisions and the cross-domain boundary review. Database integration remains later roadmap work.
+Phase 4.3 and later Phase 4.4-4.12 reviews are documentation proposals only. The product/catalog design is available in [Phase 4.4](../products-customization/README.md), and the consolidated [Phase 4.12 review](../final-review/README.md) records cross-domain dependencies. Database integration remains later roadmap work and is not authorized by these documents.

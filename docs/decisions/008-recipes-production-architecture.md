@@ -7,7 +7,7 @@
 
 ## Context
 
-The source register proposes recipe/version, consumption/output, cost and fulfillment behavior, but OQ-PROD-001..004 remain open. Phase 4.4 owns Product/ProductVariant/configuration; Phase 4.6 owns Ingredient, InventoryItem, units, stock/reservations/lots/movements/waste/cost history; Phase 4.3 owns branch and employee assignments; Phase 4.2 owns User/RBAC. Sales, Finance, Custom Creations and employee shift/quality systems do not yet have complete schemas. There is no executable Prisma schema or database.
+The source register proposes recipe/version, consumption/output, cost and fulfillment behavior, but OQ-PROD-001..004 remain open. Phase 4.4 owns Product/ProductVariant/configuration; Phase 4.6 owns Ingredient, InventoryItem, units, stock/reservations/lots/movements/waste/cost history; Phase 4.3 owns branch and employee assignments; Phase 4.2 owns User/RBAC. Sales, Finance and Custom Creations have proposed logical designs in Phases 4.8, 4.9 and 4.11; employee shift/quality policy remains unresolved. There is no executable Prisma schema or database.
 
 ## Proposed design decisions
 

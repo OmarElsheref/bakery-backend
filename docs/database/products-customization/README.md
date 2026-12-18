@@ -67,3 +67,8 @@ Marketing promotion conditions and rewards refer to Catalog-owned `Product`, `Pr
 ### Phase 4.11 forward reference
 
 Content collections and sections, banners, favorites, reviews, and custom quotation lines refer to Catalog Product/ProductVariant/Category and current ProductMedia semantics; Catalog remains authoritative for product names, media purpose, configurations, and price inputs. Proposed central File/FileVersion can normalize storage bytes metadata later, while ProductMedia keeps alt text, media role, order, and product association. Ratings are Engagement-owned projections. OQ-CAT-001..003, OQ-ENG-001, OQ-CUSTOM-003, and OQ-DATA-001 remain open. See [Phase 4.11](../content-notifications-audit/README.md).
+
+
+### Phase 4.12 cross-domain review
+
+See the [consolidated final review](../final-review/README.md) for canonical entity and relationship registries, shared ownership decisions, and readiness findings. This reference does not change the status of this phase's proposals or open questions.

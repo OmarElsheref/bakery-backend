@@ -35,3 +35,8 @@ A product reward becomes a Sales/fulfillment request and may require Production 
 ### Phase 4.11 forward reference
 
 CustomRequestFeasibilityAssessment snapshots Production owner responses for one request version/branch/date; it does not create a ProductionOrder, reservation, or capacity promise. After exact quotation acceptance, required verified Finance allocation, Sales order authorization, and fresh schedule/recipe checks, the coordinator requests Production-owned capacity/order changes. Production records actual execution and Inventory records physical movements. BR-PROD-005 remains PROPOSED; OQ-CUSTOM-002..004 and OQ-PROD-001..004 stay open. See [Phase 4.11](../content-notifications-audit/README.md).
+
+
+### Phase 4.12 cross-domain review
+
+See the [consolidated final review](../final-review/README.md) for canonical entity and relationship registries, shared ownership decisions, and readiness findings. This reference does not change the status of this phase's proposals or open questions.

@@ -77,3 +77,8 @@ Marketing rewards and promotions do not change Procurement purchase orders, supp
 
 Phase 4.11 proposes centralized File/FileVersion metadata for future supplier documents and purchase attachments, with typed joins from SupplierDocument/PurchaseOrderAttachment. Procurement remains owner of supplier document type, verification, PO revision, and receipt meaning; File owns storage pointer/version/scan metadata. Earlier field-level storage references need later schema reconciliation. No attachment is deleted by cascade, and OQ-PROC-001/002, OQ-CUSTOM-004, and OQ-DATA-001 remain open. See [Phase 4.11 File design](../content-notifications-audit/file-management-schema.md).
 
+
+
+### Phase 4.12 cross-domain review
+
+See the [consolidated final review](../final-review/README.md) for canonical entity and relationship registries, shared ownership decisions, and readiness findings. This reference does not change the status of this phase's proposals or open questions.

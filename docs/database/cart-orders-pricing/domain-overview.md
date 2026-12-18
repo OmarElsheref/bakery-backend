@@ -22,7 +22,7 @@ Sales owns authenticated customer carts, server-calculated commercial quotes, ch
 | Audit | Sensitive-action fact and review reference | Audit; Sales action owner emits facts |
 | Analytics | Order/line/quote facts or approved read projection | Analytics; no operational writes |
 
-The contracts are proposed logical boundaries. Finance, Marketing, Fulfillment, Notifications, Audit and Analytics do not yet have complete Phase 4 database schemas. Typed FKs are proposed only for known same-database owner records; future external owners use explicit contracts and idempotent correlation rather than a fake FK.
+The contracts are proposed logical boundaries. Finance, Marketing, Fulfillment and Notifications/Audit now have proposed Phase 4.9-4.11 database designs; Analytics remains a roadmap reporting capability rather than a finalized schema. Typed FKs are proposed only for known same-database owner records; external providers use explicit contracts and idempotent correlation rather than a fake FK.
 
 The approved architecture is one business with multiple branches. No tenant key is introduced. Domain modules may share PostgreSQL and use typed FKs, but writes to another owner's facts go through its contract. Public order numbers are for humans and are never authorization credentials.
 

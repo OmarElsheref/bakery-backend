@@ -73,7 +73,7 @@ This ADR does not decide customer profile creation timing/fields; customer-code 
 
 ## Implementation and review
 
-This ADR and its documents change documentation only. They do not add packages, application behavior, database configuration, executable Prisma models, migrations, tables, seeds, or records. Before persistence implementation, review every owner decision, settle cross-domain write/authorization contracts, pin PostgreSQL/Prisma/timezone data versions, and verify partial indexes, native temporal types, custom constraints, and concurrency under independent connections. Phase 4.4 is not started.
+This ADR and its documents change documentation only. They do not add packages, application behavior, database configuration, executable Prisma models, migrations, tables, seeds, or records. Before persistence implementation, review every owner decision, settle cross-domain write/authorization contracts, pin PostgreSQL/Prisma/timezone data versions, and verify partial indexes, native temporal types, custom constraints, and concurrency under independent connections. Phases 4.4-4.12 now contain proposed designs and cross-domain review documentation; no executable schema or business behavior is implemented.
 
 ## References
 

@@ -49,3 +49,8 @@
 
 Repository review found no standalone Phase 3.2 decision document; only actual existing requirements, rules, workflows, OQs and DEC records were treated as authoritative. No classification has been changed and no unresolved policy is marked approved here.
 
+
+
+## Phase 4.12 consolidated traceability
+
+See the [consolidated requirements and open-question matrix](../final-review/requirements-traceability-matrix.md) for cross-domain navigation. This matrix preserves this source's identifiers and classifications; it does not close any open question.

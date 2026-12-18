@@ -45,3 +45,8 @@ Status values below match current source registers. This phase does not change o
 | Audit/Analytics | Read/review only; no ledger mutation or report API. |
 
 OQ-SALES-001..003, OQ-CAT-001..003, OQ-FIN-001..007, OQ-ORG-002..004, OQ-ENG-002, OQ-DATA-001, OQ-AUD-001/002 and OQ-OPS-001/002 remain open wherever affected. No source classification is changed.
+
+
+## Phase 4.12 consolidated traceability
+
+See the [consolidated requirements and open-question matrix](../final-review/requirements-traceability-matrix.md) for cross-domain navigation. This matrix preserves this source's identifiers and classifications; it does not close any open question.

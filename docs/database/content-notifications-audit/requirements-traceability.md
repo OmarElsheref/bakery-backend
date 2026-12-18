@@ -45,3 +45,8 @@ This crosswalk was checked against the repository's canonical business registers
 ## Relevant open questions
 
 OQ-CUSTOM-001..004, OQ-ENG-001/002, OQ-DATA-001, OQ-AUD-001/002, OQ-ADM-001 and OQ-ID-005 remain OPEN/TBD at source. Related OQ-SALES-002/003, OQ-FIN-001..007, OQ-PROD-001..004, OQ-INV-001..006, OQ-FUL-001..004, OQ-MKT-001..005, OQ-ORG-002..004 and OQ-OPS-001/002 continue to constrain the cross-domain contracts.
+
+
+## Phase 4.12 consolidated traceability
+
+See the [consolidated requirements and open-question matrix](../final-review/requirements-traceability-matrix.md) for cross-domain navigation. This matrix preserves this source's identifiers and classifications; it does not close any open question.
