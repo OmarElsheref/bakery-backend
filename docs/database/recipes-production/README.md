@@ -31,3 +31,7 @@ Fulfillment slot availability must coordinate with Production-owned ProductionSc
 ### Phase 4.10 forward reference
 
 A product reward becomes a Sales/fulfillment request and may require Production capacity only through the existing Production owner contract; Marketing does not promise made-to-order capacity or modify recipes/batches. Production uses the accepted product/configuration and Inventory's stock effects under its established ownership boundaries. Reward availability, made-to-order eligibility, and schedule policy remain open under OQ-MKT-005, OQ-PROD-001..004, and OQ-INV-001..006. See [Phase 4.10](../marketing-loyalty/README.md).
+
+### Phase 4.11 forward reference
+
+CustomRequestFeasibilityAssessment snapshots Production owner responses for one request version/branch/date; it does not create a ProductionOrder, reservation, or capacity promise. After exact quotation acceptance, required verified Finance allocation, Sales order authorization, and fresh schedule/recipe checks, the coordinator requests Production-owned capacity/order changes. Production records actual execution and Inventory records physical movements. BR-PROD-005 remains PROPOSED; OQ-CUSTOM-002..004 and OQ-PROD-001..004 stay open. See [Phase 4.11](../content-notifications-audit/README.md).

@@ -73,3 +73,7 @@ Finance in Phase 4.9 owns any future supplier payment, provider settlement and r
 
 Marketing rewards and promotions do not change Procurement purchase orders, supplier prices, approvals, receipts, or returns. A free-product reward refers to Catalog identity and uses Inventory's stock/reservation contract; a conditional paid gift card is a Finance/Legal stored-value question, not a supplier payable or receipt. Phase 4.10 adds no Procurement-owned entity. See [Phase 4.10](../marketing-loyalty/README.md); relevant Finance, Inventory, and Marketing decisions remain open.
 
+### Phase 4.11 forward reference
+
+Phase 4.11 proposes centralized File/FileVersion metadata for future supplier documents and purchase attachments, with typed joins from SupplierDocument/PurchaseOrderAttachment. Procurement remains owner of supplier document type, verification, PO revision, and receipt meaning; File owns storage pointer/version/scan metadata. Earlier field-level storage references need later schema reconciliation. No attachment is deleted by cascade, and OQ-PROC-001/002, OQ-CUSTOM-004, and OQ-DATA-001 remain open. See [Phase 4.11 File design](../content-notifications-audit/file-management-schema.md).
+

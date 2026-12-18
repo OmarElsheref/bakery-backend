@@ -22,16 +22,33 @@ flowchart TD
   Sales --> Marketing[Marketing and Loyalty]
   Sales --> Finance[Finance and Payments]
   Sales --> Fulfillment[Fulfillment]
+  Sales --> Reliability[Reliability Infrastructure]
   Finance --> Identity
   Finance --> Organization
+  Finance --> Reliability
   Fulfillment --> Organization
   Fulfillment --> Identity
   Fulfillment --> Inventory
   Fulfillment --> Production
   Custom[Custom Creations] --> Sales
   Custom --> Production
+  Custom --> Inventory
+  Custom --> Reliability
   Content[Content Management] --> Catalog
+  Content --> Marketing
+  Content --> Organization
+  Content --> Files[File Metadata]
+  Content --> Reliability
   Engagement[Engagement and Support] --> Customer
+  Engagement --> Sales
+  Engagement --> Finance
+  Engagement --> Files
+  Engagement --> Reliability
+  Notifications[Notifications] --> Identity
+  Notifications --> Reliability[Reliability Infrastructure]
+  Audit[Business Audit] --> Reliability
+  Configuration[Settings and Data Lifecycle] --> Identity
+  Files --> Identity
   Analytics[Analytics and Audit] --> Sales
   Analytics --> Inventory
   Analytics --> Finance
@@ -55,6 +72,8 @@ The [Phase 4.8 Sales design](../database/cart-orders-pricing/README.md) proposes
 The [Phase 4.9 Payments/Fulfillment design](../database/payments-fulfillment/README.md) defines Finance-owned provider attempts, verified payment/refund/cash facts and Fulfillment-owned slot/capacity/assignment/handoff records. Finance consumes typed Sales obligations and emits verified financial references; Fulfillment consumes accepted Sales order/quote facts and coordinates with Organization, Inventory and Production. Neither module writes another owner's repositories. Shared IdempotencyKey and the DomainEventOutbox convention are reused; no event broker, provider integration or distributed transaction is implied.
 
 The [Phase 4.10 Marketing/Loyalty design](../database/marketing-loyalty/README.md) defines versioned promotion and coupon eligibility, usage reservations, loyalty points, and conditional gift-card concepts. Sales may call a Marketing application contract while pricing a quote; Marketing use/earn/reversal workflows consume stable Sales/Finance owner events or explicitly reviewed read contracts, without importing Sales repositories or creating a reverse Nest-module dependency. Sales retains all accepted discount arithmetic and price snapshots. Identity remains the consent/RBAC owner; Catalog and Inventory remain reward product/stock owners; Finance remains provider payment/refund owner. Any future gift-card tender must use a reviewed Finance contract and is blocked pending legal/financial decisions. No event broker, payment provider, or runtime capability is implied.
+
+The [Phase 4.11 design](../database/content-notifications-audit/README.md) extends the same contract boundaries. Custom Creations owns brief/quotation evidence and requests conversion through a Sales-owned command; Inventory and Production independently own feasibility, capacity, and stock decisions. Content reads Catalog/Marketing/Organization facts through public contracts and attaches media through File metadata without owning product or promotion state. Customer Engagement owns favorites, reviews, and support cases; support can request an authorized action from the relevant source owner but cannot change its order or payment rows. Notifications consumes approved owner events and Identity consent decisions, while delivery adapters remain behind application contracts. Each attachment owner keeps a typed File FK; File metadata does not own business visibility. Action owners emit minimized audit facts and local outbox intent; settings and retention metadata do not override domain policy or authorize deletion. These are proposed directions, not module imports, provider integrations, a worker, or a broker.
 
 ## Dependency rules
 
@@ -83,6 +102,10 @@ The [Phase 4.10 Marketing/Loyalty design](../database/marketing-loyalty/README.m
 | Production consumes ingredients | Production posts planned/actual consumption through Inventory's movement contract under a transaction strategy | Production changing inventory balances itself |
 | Goods arrive from supplier | Procurement records receipt context and Inventory owns accepted stock posting | Receipt code that increments a balance without a movement/audit record |
 | Reports combine domains | Read projection or approved query contract with documented freshness | Cross-domain repository joins scattered across controllers |
+| Custom quote acceptance creates an order | Custom Creations calls one Sales-owned idempotent conversion command with the exact accepted quotation version | Creating an Order row in Custom Creations or treating acceptance as production release |
+| A source action needs notification | Source owner commits state and outbox intent; Notifications resolves recipient/purpose/consent and records delivery attempts | Sending before commit, trusting a queued status as delivered, or treating preferences as legal consent |
+| A domain attaches a file | Owning domain stores its typed File association and requests a scoped access decision | Generic owner_type/owner_id association or treating a File UUID as a public URL |
+| Sensitive business action needs evidence | Action owner emits a minimized AuditEvent with correlation and safe typed references | Treating request logs or full object snapshots as the audit record |
 
 ## Dependency review checklist
 

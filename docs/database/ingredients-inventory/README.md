@@ -25,3 +25,7 @@ Fulfillment coordinates availability using the existing Inventory StockReservati
 ### Phase 4.10 forward reference
 
 Rewards that deliver a Catalog product must query and reserve availability through Inventory-owned commands; Marketing stores reward identity/eligibility, not stock counts or movements. Coupon and points discounts do not change inventory. Gift-card value is non-stock stored value and does not enter Inventory valuation. Reward availability and reservation timing remain subject to OQ-INV-001..006, OQ-MKT-005, and OQ-SALES-002. See [Phase 4.10](../marketing-loyalty/README.md).
+
+### Phase 4.11 forward reference
+
+Custom Creation feasibility snapshots may reference Inventory item/availability responses, but Inventory alone owns stock, quality, reservation, lot, and movement facts. A feasibility snapshot is not a reservation; after accepted Sales order and authorized release, use Inventory's normal idempotent owner command. Do not store customer dietary notes or inferred allergen safety as stock attributes. OQ-INV-001..006, OQ-CUSTOM-002..004, OQ-PROD-003/004, and OQ-DATA-001 remain open. See [Phase 4.11 feasibility integration](../content-notifications-audit/production-feasibility-integration.md).
