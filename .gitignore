@@ -7,6 +7,25 @@ coverage/
 .env
 .env.*
 !.env.example
+*.pem
+*.p12
+*.pfx
+*.key
+
+# Local database exports and backups
+/db-dumps/
+/database-dumps/
+/backups/
+*.dump
+*.dump.gz
+*.backup
+*.backup.gz
+*.bak
+*.sql.gz
+
+# Future generated Prisma Client output (schema source remains tracked)
+/generated/prisma/
+/src/generated/prisma/
 
 # Logs and local tooling output
 *.log

@@ -2,7 +2,7 @@
 
 ## Status and scope
 
-This directory records proposed standards for the future database-design phase. It is documentation only. PostgreSQL is the intended relational database and Prisma is the intended ORM in the roadmap, but neither is configured in this repository. These documents do not create a schema, ERD, migration, seed, database connection, entity list, repository, or business behavior. Examples are teaching aids and are not deployable SQL or Prisma schema.
+This directory records proposed database standards and the infrastructure preparation completed in Phase 5.1. PostgreSQL/Prisma packages and local Compose definitions are present, but the application has no database connection, Prisma schema/client generation, migrations, seeds, or business behavior. Docker was unavailable for runtime verification. These documents do not approve the proposed business model or resolve its open questions.
 
 Every convention here is **PROPOSED** until explicitly accepted by the project owner. Existing approved product decisions remain authoritative. Open business questions remain open; a recommendation or example does not resolve them. The project is one business with multiple branches. Do not introduce a tenant ID, tenant isolation, or SaaS tenancy.
 
@@ -61,12 +61,16 @@ The [Phase 4.11 design](content-notifications-audit/README.md) proposes 57 entit
 
 ## Phase 4.12 — Complete database design review
 
-The [Phase 4.12 final review](final-review/README.md) consolidates the existing Phase 4.1-4.11 database proposals. It records 327 distinct model names from current dictionaries, 580 consolidated relationship assertions, ten domain ERD partitions, ownership/source-of-truth decisions, compatibility findings, and an implementation handoff. These are logical candidates and diagram assertions, not approved production tables or validated foreign keys. The outcome is CONDITIONALLY_READY for owner review; source open questions remain open and PostgreSQL/Prisma versions are not pinned. Review [ADR 025](../decisions/025-consolidated-database-design-baseline.md) and the [readiness report](final-review/database-design-readiness-report.md). Phase 5 remains planned and requires separate owner authorization. No schema, migration, seed, or database operation was created in Phase 4.12.
+The [Phase 4.12 final review](final-review/README.md) consolidates the existing Phase 4.1-4.11 database proposals. It records 327 distinct model names from current dictionaries, 580 consolidated relationship assertions, ten domain ERD partitions, ownership/source-of-truth decisions, compatibility findings, and an implementation handoff. These are logical candidates and diagram assertions, not approved production tables or validated foreign keys. The outcome is CONDITIONALLY_READY for owner review; source open questions remain open. Phase 5.1 pins local development versions and prepares Compose, but no database connection, schema, migrations, seeds, or database operations were performed. Review [ADR 025](../decisions/025-consolidated-database-design-baseline.md), proposed [ADR 026](../decisions/026-local-postgresql-prisma-environment.md), and the [readiness report](final-review/database-design-readiness-report.md). Phase 5.2 remains unstarted and requires separate owner authorization. No schema, migration, seed, or database operation was created in Phase 4.12.
+
+## Phase 5.1 — PostgreSQL and Prisma environment preparation
+
+The [infrastructure guide](infrastructure/README.md) records the exact dependency versions, local PostgreSQL services, environment variables, commands, security boundaries, troubleshooting, and verification limits. Compose defines a loopback-bound development database and a separate test-profile database with distinct credentials, ports, and named volumes. Docker is unavailable in the implementation environment, so Compose parsing, startup, health, and SQL connectivity remain unverified. No app startup dependency or schema work was added.
 
 ## Current implementation facts
 
 - The application is a NestJS/TypeScript modular-monolith foundation.
-- `src/database/` is currently only a reserved placeholder; `prisma/migrations/` is an empty placeholder. No Prisma schema, database client, PostgreSQL connection, or database migration is present.
+- `src/database/` remains a reserved placeholder; `prisma/migrations/` is an empty placeholder. Prisma packages and Compose are prepared, but no Prisma schema, generated client, application database connection, or database migration is present.
 - Phase 4 in the [roadmap](../roadmap/development-roadmap.md) is database design and ERD. Phase 5 is PostgreSQL and Prisma integration.
 - Phase 4.9 Payments/Fulfillment is now a proposed documentation design, not runtime behavior; its finance, delivery, cash and retention policies remain owner decisions.
 - Phase 4.10 Marketing/Loyalty is now a proposed documentation design, not runtime behavior; stacking, points, consent use, attribution, adjustments, gift-card terms and related financial/legal policies remain owner decisions.

@@ -1,6 +1,6 @@
 # Database Design Readiness and Traceability
 
-> **Status: PROPOSED — readiness review only.** This register identifies dependencies; it does not resolve business decisions or authorize executable schema work.
+> **Status: PROPOSED — business schema remains gated.** Phase 5.1 infrastructure preparation is recorded below; it does not resolve business decisions or authorize executable schema work.
 
 ## How to use this register
 
@@ -8,7 +8,7 @@ Phase 4 can begin with conceptual discovery and a provisional ERD, as the [roadm
 
 | Area | Current direction | Open questions that can change database design | Readiness consequence |
 | --- | --- | --- | --- |
-| Database and ORM | PostgreSQL and Prisma are intended future stack, not installed/configured | Version compatibility and operational platform are roadmap decisions; OQ-OPS-001/002 affect operation | Standards may be reviewed. Executable schema waits for pinned versions, connection/migration plan, and acceptance. |
+| Database and ORM | Phase 5.1 pins local PostgreSQL 18.7 and Prisma 7.10.1 packages and prepares development/test Compose services; Docker execution is unverified | Version compatibility and production platform remain decisions; OQ-OPS-001/002 affect operation | Infrastructure preparation is **PARTIALLY_COMPLETE**. Docker is unavailable, so Compose validation, service startup/health, and connectivity remain blocked. Phase 5.2 has not started; all affected business schema remains gated. |
 | Business topology | **APPROVED:** one business with multiple branches; no tenant IDs | OQ-ORG-001..004, OQ-ADM-001; branch ownership, price scope, assignments, RBAC, admin workflows | Preserve business/branch scope; no tenant key. Affected branch relationships remain provisional. |
 | Identity and privacy | Identity/account capabilities are future scope; privacy minimization is proposed | OQ-ID-001..009, OQ-DATA-001 | Email/phone uniqueness, verification, session/token tables, consent evidence, deletion shape, and token retention are not final. |
 | Customer, employee, and branch records | Phase 4.3 has a proposed 11-entity logical design linked to Phase 4.2 User and UserRoleAssignment; no executable schema exists | OQ-ORG-001..004, OQ-ADM-001, OQ-DATA-001, OQ-AUD-001/002, OQ-FUL-001..004, OQ-SALES-002 | Profile/address requiredness, address default fallback, employee assignment/status, branch lifecycle, local schedule/DST behavior, retention, and cross-domain authorization remain owner decisions. Review [Phase 4.3 design](customers-employees-branches/README.md); it does not close OQs. |
@@ -97,14 +97,15 @@ Before implementation/migrations (later Phase 5): pin PostgreSQL and Prisma vers
 
 ### Phase 4.12 consolidated review status
 
-The [Phase 4.12 final review](final-review/README.md) consolidates the current Phase 4.1-4.11 documentation. It records 327 distinct model names and 580 unique relationship assertions, with entity and relationship registries, field dictionary, ERD partitions, findings, and Phase 5 handoff. The outcome is **CONDITIONALLY_READY** for owner review only. It does not approve business policies or executable schema; all 59 source OQs remain open/TBD. PostgreSQL/Prisma versions are unpinned and no schema, migrations, seeds, or database operations were performed. See [ADR 025](../decisions/025-consolidated-database-design-baseline.md). Phase 5 remains planned and requires separate authorization.
+The [Phase 4.12 final review](final-review/README.md) consolidates the current Phase 4.1-4.11 documentation. It records 327 distinct model names and 580 unique relationship assertions, with entity and relationship registries, field dictionary, ERD partitions, findings, and Phase 5 handoff. The outcome is **CONDITIONALLY_READY** for owner review only. It does not approve business policies or executable schema; all 59 source OQs remain open/TBD. Phase 5.1 has selected local versions and prepared tooling, but no database connection, schema, migrations, seeds, or database operations were performed; Docker runtime verification is blocked by unavailable tooling. See [ADR 025](../decisions/025-consolidated-database-design-baseline.md), proposed [ADR 026](../decisions/026-local-postgresql-prisma-environment.md), and the [Phase 5.1 readiness record](infrastructure/phase-5.1-verification.md). Phase 5.2 remains unstarted and requires separate owner authorization.
 
 ## Existing approved/proposed status
 
 - **APPROVED:** one business with multiple branches, as recorded in [ADR 001](../decisions/001-single-business-architecture.md).
-- **PROPOSED:** PostgreSQL and Prisma target; UUIDv7 candidate; snake_case physical identifiers; exact decimal arithmetic; UTC instants; query-driven indexes; least-privilege database access.
+- **PROPOSED:** PostgreSQL and Prisma are the local development target selected for Phase 5.1; UUIDv7 candidate; snake_case physical identifiers; exact decimal arithmetic; UTC instants; query-driven indexes; least-privilege database access. Production platform remains undecided.
 - **TBD / owner decision required:** all policy questions in the table above and all precision/scale/retention numbers not explicitly approved elsewhere.
-- **Not implemented:** no Prisma schema, PostgreSQL connection, or database migrations exist; only reserved placeholder directories are present.
+- **Prepared, not connected:** dependencies, `.env.example` variables, local Compose definitions, and documentation exist. Docker services could not be run in this environment.
+- **Not implemented:** no Prisma schema/configuration, generated client, application PostgreSQL connection, migrations, seeds, or business tables exist; reserved source directories remain placeholders.
 
 ## Sources
 
