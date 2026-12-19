@@ -2,6 +2,8 @@
 
 **Outcome: PARTIALLY_COMPLETE.** Dependency and documentation setup is in place. The Docker CLI is unavailable on PATH, so local container and connectivity acceptance checks are blocked.
 
+This record captures the environment during Phase 5.1. Docker and the development PostgreSQL service were subsequently checked during Phase 5.2; see the [Phase 5.2 verification record](phase-5.2-verification.md) for current results and remaining limits.
+
 ## Passed
 
 | Check | Result |

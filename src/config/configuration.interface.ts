@@ -61,3 +61,21 @@ export interface HealthConfiguration {
 export interface LifecycleConfiguration {
   shutdownTimeoutMs: number;
 }
+
+export interface DatabaseConfiguration {
+  environment: Environment;
+  connectionString: string | undefined;
+  testConnectionString: string | undefined;
+  applicationName: string;
+  pool: {
+    max: number;
+    min: number;
+    connectionTimeoutMillis: number;
+    idleTimeoutMillis: number;
+    statementTimeoutMillis: number;
+  };
+  ssl: {
+    mode: import('./database.validation.js').DatabaseSslMode;
+    caPath: string | undefined;
+  };
+}

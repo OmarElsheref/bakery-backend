@@ -53,6 +53,7 @@ describe('centralized security configuration', () => {
       validateEnvironment({
         NODE_ENV: Environment.Production,
         CORS_ALLOWED_ORIGINS: 'https://admin.example.com,https://shop.example.com',
+        DATABASE_URL: 'postgresql://config-test@localhost/bakery',
       }).CORS_ALLOWED_ORIGINS,
     ).toEqual(['https://admin.example.com', 'https://shop.example.com']);
     expect(() =>

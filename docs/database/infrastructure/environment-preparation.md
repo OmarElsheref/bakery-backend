@@ -1,6 +1,6 @@
 # Environment preparation and repository assessment
 
-**Status: Phase 5.1 preparation, partially verified.** This is an environment and tooling setup record; it does not configure database behavior in the application.
+**Status: Phase 5.1/5.2 preparation.** This record describes the local tooling and typed configuration; application database connections remain out of scope.
 
 ## Observed repository state
 
@@ -10,12 +10,12 @@
 | Framework | NestJS common/core/platform-express 12.6.3; CLI 12.0.15; Terminus 12.2.1. |
 | TypeScript/module | TypeScript 6.0.3 installed; package type is module; tsconfig uses NodeNext module and resolution. |
 | Build/test | Nest CLI build; Vitest 4.1.12 and Vite 8.4.0; unit and E2E configs are present. |
-| Configuration | Existing ConfigModule validates the application's known variables. New database values are documented but are not added to typed configuration or required at startup. |
+| Configuration | Existing global ConfigModule now loads a typed `database` namespace through the existing `validateEnvironment` path. Development and ordinary tests may omit database URLs; production requires `DATABASE_URL` and verified TLS. |
 | HTTP/bootstrap | Express adapter, current middleware/bootstrap, Pino, request correlation, security, Swagger, health and graceful shutdown are present and were left unchanged. |
 | Database folders | src/database contains only its placeholder; prisma/migrations contains only .gitkeep. |
 | Environment files | .env.example exists. No local .env was overwritten or created. Existing .env.* ignore rules preserve the template exception. |
 | Compose | No Compose configuration existed before this phase. compose.yaml now defines postgres-dev and a separately profiled postgres-test. |
-| Docker | The docker executable is unavailable on PATH, so Docker Desktop installation and daemon availability cannot be determined. |
+| Docker | Docker 29.10.2 and Compose v5.8.1 are available. Compose configuration validates. The PostgreSQL 18.7 development container passed internal health, `pg_isready`, server-version, and `SELECT 1` checks. Windows denied publishing host port 5432, so verification used a temporary override without host-port publication. The container is stopped; its named volume remains. |
 | Readiness | Phase 4 review is CONDITIONALLY_READY. Infrastructure preparation is separable from business schemas; 59 source OQs still gate affected domain decisions and migrations. |
 
 ## Version choice
@@ -32,9 +32,9 @@ npm reported 5 dependency vulnerabilities during install (2 low and 3 high). No 
 
 ## Outstanding blockers
 
-- Docker and Docker Compose are unavailable, preventing Compose parsing and service startup.
-- Development/test PostgreSQL health, authentication and SELECT 1 are unverified until Docker is installed and running.
-- Prisma schema generation, compatibility of a generated client with the project build, and migration configuration belong to later Phase 5.3/5.6; no schema or config was created here.
+- Windows currently denies Docker publication of `127.0.0.1:5432`; use an available local port or resolve the host reservation before connecting from a local application. The dev container itself was verified internally.
+- The separately profiled test PostgreSQL service has not been started or checked. Do not treat the development container as an integration-test database.
+- Prisma schema and `prisma.config.ts` belong to Phase 5.3; constructing the pool/adapter and loading a CA belong to Phase 5.4. Neither has begun, and no schema or database connection was created here.
 - Phase 4 business decisions remain open. They block affected business models and migrations, not this local infrastructure setup.
 - Production database hosting, credentials, backup, monitoring and deployment policy are not selected here.
 

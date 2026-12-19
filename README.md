@@ -4,7 +4,7 @@ A NestJS and TypeScript backend starter for a bakery and dessert management syst
 
 ## Documentation index
 
-The business and architecture documents are the planning reference for future feature and database phases. Requirements marked **PROPOSED** or **TBD** are not approved policy and must not be silently implemented. Phase 5.1 prepares PostgreSQL/Prisma dependencies and local Compose files; the application still has no database connection, Prisma schema/client generation, migrations, or business modules.
+The business and architecture documents are the planning reference for future feature and database phases. Requirements marked **PROPOSED** or **TBD** are not approved policy and must not be silently implemented. Phases 5.1–5.2 prepare local PostgreSQL/Prisma tooling and typed environment validation; the application still opens no database connection and has no Prisma schema/client generation, migrations, or business modules.
 
 - [Project overview](docs/business/project-overview.md)
 - [Business requirements and approved decisions](docs/business/business-requirements.md)
@@ -59,6 +59,8 @@ The business and architecture documents are the planning reference for future fe
 - [Phase 4.12 database design final review](docs/database/final-review/README.md)
 - [ADR 025: consolidated database design baseline (proposed)](docs/decisions/025-consolidated-database-design-baseline.md)
 - [Phase 5.1: PostgreSQL and Prisma environment preparation](docs/database/infrastructure/README.md)
+- [Phase 5.2: typed database configuration and validation](docs/database/infrastructure/database-configuration.md)
+- [Phase 5.2 verification](docs/database/infrastructure/phase-5.2-verification.md)
 - [ADR 026: local PostgreSQL and Prisma version selection (proposed)](docs/decisions/026-local-postgresql-prisma-environment.md)
 - [Development roadmap](docs/roadmap/development-roadmap.md)
 - [Current API and infrastructure notes](#api-prefix-and-versioning)
@@ -85,7 +87,7 @@ The NestJS CLI template uses Vitest. Tests are isolated from a developer's local
 
 ## Environment configuration
 
-`ConfigModule` is global and caches environment lookups. Values are validated at startup with `class-validator` and `class-transformer`; invalid values stop bootstrap with an error naming the setting and rule, without echoing its value. Application, logging, Swagger, health, and lifecycle settings below are validated. Unrelated operating system variables are ignored by the validator.
+`ConfigModule` is global and caches environment lookups. Values are validated at startup with the existing validation pipeline; invalid values stop bootstrap with an error naming the setting and rule, without echoing its value. Application, logging, Swagger, health, lifecycle, and database settings are validated. Unrelated operating system variables are ignored by the validator.
 
 | Variable | Default | Validation |
 | --- | --- | --- |
@@ -108,6 +110,8 @@ The NestJS CLI template uses Vitest. Tests are isolated from a developer's local
 | `SHUTDOWN_TIMEOUT_MS` | `30000` | Positive integer, maximum 300000 ms |
 
 Defaults apply only when a variable is absent. An explicitly empty or malformed value is rejected. Boolean values accept only the exact strings `true` and `false`; values such as `TRUE`, `yes`, and `1` are invalid. For example, `APP_PORT=65535`, `API_VERSION=2`, and `LOG_SLOW_REQUEST_THRESHOLD_MS=2500` are valid; `APP_PORT=0`, `API_PREFIX=/api`, `API_VERSION=v1`, and a threshold above `300000` are invalid.
+
+Database variables are documented in [typed database configuration](docs/database/infrastructure/database-configuration.md). `DATABASE_URL` is optional during database-independent development and ordinary tests, but required in production. Production requires `DB_SSL_MODE=verify-full` (also the production default). Explicit database integration tests must use `TEST_DATABASE_URL`; the typed helper rejects a target matching the configured development database. These settings are validated without opening a database connection.
 
 ### Environment file loading and precedence
 
@@ -716,4 +720,4 @@ Each future business feature belongs in its own module under `src/modules/`. Sha
 | `test/e2e/` | End-to-end tests |
 | `docs/` | Technical documentation and business requirements |
 
-PostgreSQL and Prisma local tooling is prepared in Phase 5.1. Docker execution could not be verified in this environment because Docker is unavailable. The application does not connect to the database yet; Redis, queues, and production infrastructure are not configured.
+PostgreSQL and Prisma local tooling is prepared in Phase 5.1, and typed database configuration is implemented in Phase 5.2. The PostgreSQL 18.7 development container passed internal health and CLI SQL checks; Windows denied publishing host port 5432, and the separate test-profile service remains unverified. The application does not connect to the database yet; Redis, queues, and production infrastructure are not configured.
