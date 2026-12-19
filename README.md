@@ -4,7 +4,7 @@ A NestJS and TypeScript backend starter for a bakery and dessert management syst
 
 ## Documentation index
 
-The business and architecture documents are the planning reference for future feature and database phases. Requirements marked **PROPOSED** or **TBD** are not approved policy and must not be silently implemented. PostgreSQL/Prisma and business modules are not part of the current implementation.
+The business and architecture documents are the planning reference for future feature and database phases. Requirements marked **PROPOSED** or **TBD** are not approved policy and must not be silently implemented. Phase 5.1 prepares PostgreSQL/Prisma dependencies and local Compose files; the application still has no database connection, Prisma schema/client generation, migrations, or business modules.
 
 - [Project overview](docs/business/project-overview.md)
 - [Business requirements and approved decisions](docs/business/business-requirements.md)
@@ -58,6 +58,8 @@ The business and architecture documents are the planning reference for future fe
 - [ADR 024: versioned settings and retention boundaries](docs/decisions/024-versioned-settings-and-retention-boundaries.md)
 - [Phase 4.12 database design final review](docs/database/final-review/README.md)
 - [ADR 025: consolidated database design baseline (proposed)](docs/decisions/025-consolidated-database-design-baseline.md)
+- [Phase 5.1: PostgreSQL and Prisma environment preparation](docs/database/infrastructure/README.md)
+- [ADR 026: local PostgreSQL and Prisma version selection (proposed)](docs/decisions/026-local-postgresql-prisma-environment.md)
 - [Development roadmap](docs/roadmap/development-roadmap.md)
 - [Current API and infrastructure notes](#api-prefix-and-versioning)
 
@@ -709,8 +711,9 @@ Each future business feature belongs in its own module under `src/modules/`. Sha
 | `src/integrations/` | Reserved for third-party integrations |
 | `src/modules/` | Independent business feature modules |
 | `prisma/` | Reserved for a future Prisma schema, migrations, and seed files |
+| `compose.yaml` | Local PostgreSQL development service and isolated test-profile service |
 | `test/integration/` | Integration tests |
 | `test/e2e/` | End-to-end tests |
 | `docs/` | Technical documentation and business requirements |
 
-PostgreSQL, Prisma, Redis, queues, and other infrastructure are not configured in this phase.
+PostgreSQL and Prisma local tooling is prepared in Phase 5.1. Docker execution could not be verified in this environment because Docker is unavailable. The application does not connect to the database yet; Redis, queues, and production infrastructure are not configured.
