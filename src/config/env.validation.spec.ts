@@ -9,6 +9,20 @@ const validEnvironment = {
   API_PREFIX: 'api',
   API_VERSION: '1',
   CORS_ALLOWED_ORIGINS: 'https://bakery.example.com',
+  DATABASE_URL: 'postgresql://bakery:local-secret@localhost/bakery_dev',
+};
+
+const defaultDatabaseConfiguration = {
+  DATABASE_URL: undefined,
+  TEST_DATABASE_URL: undefined,
+  DB_POOL_MAX: 10,
+  DB_POOL_MIN: 0,
+  DB_CONNECTION_TIMEOUT_MS: 5_000,
+  DB_IDLE_TIMEOUT_MS: 30_000,
+  DB_STATEMENT_TIMEOUT_MS: 30_000,
+  DB_SSL_MODE: 'disable',
+  DB_SSL_CA_PATH: undefined,
+  DB_APPLICATION_NAME: 'bakery-backend',
 };
 
 const developmentLogDefaults = {
@@ -78,6 +92,7 @@ describe('validateEnvironment', () => {
       ...developmentLogDefaults,
       ...developmentSecurityDefaults,
       ...defaultDocumentationAndLifecycle,
+      ...defaultDatabaseConfiguration,
       SWAGGER_ENABLED: true,
     });
 
@@ -85,6 +100,7 @@ describe('validateEnvironment', () => {
       validateEnvironment({
         NODE_ENV: Environment.Production,
         CORS_ENABLED: 'false',
+        DATABASE_URL: 'postgresql://config-test@localhost/bakery',
       }),
     ).toMatchObject({
       LOG_LEVEL: 'info',
@@ -189,6 +205,7 @@ describe('validateEnvironment', () => {
       validateEnvironment({
         NODE_ENV: Environment.Production,
         CORS_ENABLED: 'false',
+        DATABASE_URL: 'postgresql://config-test@localhost/bakery',
       }).SWAGGER_ENABLED,
     ).toBe(false);
     expect(validateEnvironment({ NODE_ENV: Environment.Test }).SWAGGER_ENABLED)
@@ -277,6 +294,7 @@ describe('validateEnvironment', () => {
     expect(
       validateEnvironment({
         ...validEnvironment,
+        DATABASE_URL: undefined,
         CORS_ALLOWED_ORIGINS: undefined,
         PATH: 'C:\\tools',
         COMSPEC: 'cmd.exe',
@@ -291,6 +309,7 @@ describe('validateEnvironment', () => {
       ...developmentLogDefaults,
       ...developmentSecurityDefaults,
       ...defaultDocumentationAndLifecycle,
+      ...defaultDatabaseConfiguration,
       SWAGGER_ENABLED: true,
     });
   });

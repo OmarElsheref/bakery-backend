@@ -8,7 +8,7 @@
 - Test credentials, database, host port and named volume are separate from development.
 - Database URLs, passwords, private keys, dumps and backup directories are ignored by the updated rules.
 - Generated Prisma output directories src/generated/prisma and generated/prisma are ignored; schema sources and migrations are not ignored.
-- Existing application startup does not require DATABASE_URL or TEST_DATABASE_URL and database variables are not added to typed config in this phase.
+- Development and ordinary `NODE_ENV=test` startup may omit DATABASE_URL; production startup requires it. TEST_DATABASE_URL is required only by the explicit database integration-test helper. All supplied database variables are validated and loaded into the typed `database` namespace, but no connection is opened.
 
 ## Safe handling
 

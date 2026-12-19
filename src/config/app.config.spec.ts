@@ -9,6 +9,7 @@ import {
   createAppConfiguration,
 } from './app.config.js';
 import { appConfig } from './app.config.js';
+import { databaseConfig } from './database.config.js';
 import type { ConfigType } from '@nestjs/config';
 import { validateEnvironment } from './env.validation.js';
 import { getEnvironmentFilePaths } from './environment-files.js';
@@ -32,6 +33,16 @@ const environmentKeys = [
   'SWAGGER_PATH',
   'HEALTH_CHECK_TIMEOUT_MS',
   'SHUTDOWN_TIMEOUT_MS',
+  'DATABASE_URL',
+  'TEST_DATABASE_URL',
+  'DB_POOL_MAX',
+  'DB_POOL_MIN',
+  'DB_CONNECTION_TIMEOUT_MS',
+  'DB_IDLE_TIMEOUT_MS',
+  'DB_STATEMENT_TIMEOUT_MS',
+  'DB_SSL_MODE',
+  'DB_SSL_CA_PATH',
+  'DB_APPLICATION_NAME',
 ] as const;
 
 describe('application configuration', () => {
@@ -81,6 +92,7 @@ describe('application configuration', () => {
           LOG_HTTP_REQUESTS: 'true',
           LOG_SLOW_REQUEST_THRESHOLD_MS: '2500',
           CORS_ENABLED: 'false',
+          DATABASE_URL: 'postgresql://config-test@localhost/bakery',
         }),
       ),
     ).toEqual({
@@ -138,11 +150,12 @@ describe('application configuration', () => {
     }
     process.env.NODE_ENV = Environment.Test;
     process.env.APP_NAME = 'Runtime Bakery';
+      process.env.DB_POOL_MAX = '7';
 
     try {
       await writeFile(
         envFilePath,
-        'APP_NAME=File Bakery\nAPP_PORT=4567\nLOG_LEVEL=error\n',
+        'APP_NAME=File Bakery\nAPP_PORT=4567\nLOG_LEVEL=error\nDB_POOL_MAX=5\n',
         'utf8',
       );
       const options = createAppConfigModuleOptions(Environment.Test);
@@ -163,6 +176,11 @@ describe('application configuration', () => {
       expect(configuration.appName).toBe('Runtime Bakery');
       expect(configuration.port).toBe(4567);
       expect(validateEnvironment(process.env).LOG_LEVEL).toBe('error');
+      expect(
+        testingModule
+          .get(ConfigService)
+          .getOrThrow<ConfigType<typeof databaseConfig>>('database').pool.max,
+      ).toBe(7);
     } finally {
       try {
         await testingModule?.close();

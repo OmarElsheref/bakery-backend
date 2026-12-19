@@ -18,6 +18,7 @@ describe('Pino HTTP configuration', () => {
       LOG_HTTP_REQUESTS: 'true',
       LOG_SLOW_REQUEST_THRESHOLD_MS: '1000',
       CORS_ENABLED: 'false',
+      DATABASE_URL: 'postgresql://config-test@localhost/bakery',
     });
     const options = createPinoHttpOptions(
       createAppConfiguration(environment),
@@ -49,6 +50,14 @@ describe('Pino HTTP configuration', () => {
         'token',
         'request.headers.authorization',
         'details.*.refreshToken',
+        'connectionString',
+        'DATABASE_URL',
+        'TEST_DATABASE_URL',
+        'databaseUrl',
+        'database.connectionString',
+        'database.testConnectionString',
+        'database.caPath',
+        'config.databaseUrl',
       ]),
     });
   });

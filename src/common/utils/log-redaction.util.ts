@@ -46,6 +46,8 @@ const sensitiveFragments = [
   'securitycode',
   'databaseurl',
   'connectionstring',
+  'capath',
+  'sslcapath',
 ];
 
 export function sanitizeLogMetadata(

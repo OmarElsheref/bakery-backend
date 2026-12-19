@@ -1,6 +1,6 @@
 # PostgreSQL and Prisma environment preparation
 
-**Phase 5.1 status: partially complete.** Dependencies and local configuration are prepared. The `docker` executable is unavailable on PATH, so Docker Desktop installation and daemon availability cannot be determined; Compose validation, container health, and PostgreSQL connection checks remain blocked. No Phase 5.2 work was started.
+**Phase 5.1 status: partially complete. Phase 5.2 status: implementation complete; verification is recorded separately.** Docker 29.10.2 and Compose v5.8.1 are available. Compose configuration validates, and the PostgreSQL 18.7 development container passed internal readiness and CLI SQL checks. Windows denied publishing host port 5432, so the check used a temporary Compose override with no host port; the container is stopped and its named volume remains. The isolated test-profile service has not been started. Phase 5.2 adds typed configuration and validation but does not open an application connection.
 
 ## Start here
 
@@ -8,6 +8,7 @@
 2. Follow [PostgreSQL local setup](postgresql-local-setup.md) and the [Compose operations guide](docker-compose-guide.md).
 3. Review [development and test isolation](database-environments.md), [connection guide](database-connection-guide.md), and [environment security](environment-security.md).
 4. See the [Prisma integration plan](prisma-integration-plan.md), [troubleshooting](troubleshooting.md), and [verification record](phase-5.1-verification.md).
+5. For Phase 5.2, read [typed configuration](database-configuration.md), [validation rules](database-validation.md), [pool and timeouts](connection-pool.md), [SSL policy](database-ssl.md), and the [verification record](phase-5.2-verification.md).
 
 The repository uses PostgreSQL 18.7 from the official Docker image, Prisma ORM 7.10.1, and the PostgreSQL driver adapter. The existing project is ESM with NodeNext TypeScript settings. Docker Compose defines a default development service and an isolated test-profile service. Test service credentials, port, database and volume are separate.
 
@@ -29,5 +30,5 @@ The test profile does not start as part of ordinary development startup. Stoppin
 
 ## Scope boundary
 
-Phase 5.1 installs database-related packages and prepares local infrastructure and documentation. It creates no Prisma schema/configuration, generated client, migration, seed, application database provider, or database behavior. Docker connectivity is not verified because the docker command is unavailable.
+Phase 5.1 installs database-related packages and prepares local infrastructure and documentation. Phase 5.2 validates typed database configuration and integrates it into the existing ConfigModule. Neither phase creates a Prisma schema/configuration, generated client, migration, seed, database pool, application database connection, or business behavior. The development server was checked using Docker's internal network and `psql`; host-port publishing and the separate test-profile service remain unverified.
 

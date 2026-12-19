@@ -38,16 +38,28 @@ const sensitivePinoPaths = [
   'cvc',
   'securityCode',
   'databaseUrl',
+  'DATABASE_URL',
+  'TEST_DATABASE_URL',
   'connectionString',
+  'testConnectionString',
+  'caPath',
+  'DB_SSL_CA_PATH',
 ] as const;
 
 export function createPinoRedactionPaths(): string[] {
   const paths = new Set<string>();
-  const bodyRoots = ['body', 'data', 'metadata', 'details'] as const;
+  const sensitiveObjectRoots = [
+    'body',
+    'data',
+    'metadata',
+    'details',
+    'database',
+    'config',
+  ] as const;
 
   for (const field of sensitivePinoPaths) {
     paths.add(field);
-    for (const root of bodyRoots) {
+    for (const root of sensitiveObjectRoots) {
       paths.add(root + '.' + field);
       for (let depth = 1; depth <= 8; depth += 1) {
         paths.add(root + '.' + '*.'.repeat(depth) + field);

@@ -87,6 +87,24 @@ describe('application bootstrap profiles', () => {
     expect(output.value).not.toContain('application.ready');
     await expect(fetch(`http://127.0.0.1:${port}/api/health/live`)).rejects.toThrow();
   });
+
+  it('fails production startup without DATABASE_URL and without opening a listener', async () => {
+    const port = await findAvailablePort();
+    const environment = createApplicationEnvironment('production', port);
+    delete environment.DATABASE_URL;
+    const child = spawn(process.execPath, [MAIN_ENTRY], {
+      cwd: process.cwd(),
+      env: environment,
+      stdio: ['ignore', 'pipe', 'pipe', 'ipc'],
+    });
+    const output = collectOutput(child);
+
+    await waitForClose(child, 5_000);
+    expect(child.exitCode).toBe(1);
+    expect(output.value).toContain('Application bootstrap failed');
+    expect(output.value).not.toContain('application.ready');
+    await expect(fetch(`http://127.0.0.1:${port}/api/health/live`)).rejects.toThrow();
+  });
 });
 
 function createApplicationEnvironment(
@@ -95,6 +113,9 @@ function createApplicationEnvironment(
 ): NodeJS.ProcessEnv {
   const values: NodeJS.ProcessEnv = { ...process.env };
   delete values.SWAGGER_ENABLED;
+  delete values.DATABASE_URL;
+  delete values.TEST_DATABASE_URL;
+  delete values.DB_SSL_CA_PATH;
   Object.assign(values, {
     NODE_ENV: environment,
     APP_NAME: `Bootstrap ${environment}`,
@@ -128,7 +149,17 @@ function createApplicationEnvironment(
     SWAGGER_PATH: 'docs',
     HEALTH_CHECK_TIMEOUT_MS: '3000',
     SHUTDOWN_TIMEOUT_MS: '3000',
+    DB_POOL_MAX: '10',
+    DB_POOL_MIN: '0',
+    DB_CONNECTION_TIMEOUT_MS: '5000',
+    DB_IDLE_TIMEOUT_MS: '30000',
+    DB_STATEMENT_TIMEOUT_MS: '30000',
+    DB_SSL_MODE: environment === 'production' ? 'verify-full' : 'disable',
+    DB_APPLICATION_NAME: 'bootstrap-e2e-test',
   });
+  if (environment === 'production') {
+    values.DATABASE_URL = 'postgresql://bootstrap:placeholder@127.0.0.1/bakery_bootstrap';
+  }
   if (environment === 'development') {
     values.SWAGGER_ENABLED = 'true';
   }

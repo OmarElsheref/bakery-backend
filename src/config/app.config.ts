@@ -7,6 +7,7 @@ import { securityConfig } from './security.config.js';
 import { swaggerConfig } from './swagger.config.js';
 import { healthConfig } from './health.config.js';
 import { lifecycleConfig } from './lifecycle.config.js';
+import { databaseConfig } from './database.config.js';
 import {
   validateEnvironment,
   type ValidatedEnvironment,
@@ -46,6 +47,7 @@ export function createAppConfigModuleOptions(
       swaggerConfig,
       healthConfig,
       lifecycleConfig,
+      databaseConfig,
     ],
   };
 }

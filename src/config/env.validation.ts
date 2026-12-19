@@ -17,9 +17,14 @@ import {
 } from 'class-validator';
 import { isFQDN, isIP } from 'class-validator';
 import { Environment } from '../common/enums/environment.enum.js';
+import type { LocalizedMessage } from '../common/interfaces/localized-message.interface.js';
 import { parseCorsAllowedOrigins } from '../common/utils/cors-origin.util.js';
 import { parseTrustedProxyConfiguration } from '../common/utils/security.util.js';
 import { isSafeSwaggerPathSegment } from '../common/utils/swagger-path.util.js';
+import {
+  validateDatabaseEnvironment,
+  type DatabaseEnvironmentConfiguration,
+} from './database.validation.js';
 
 export const LOG_LEVELS = [
   'fatal',
@@ -57,8 +62,7 @@ class HostnameOrIpConstraint implements ValidatorConstraintInterface {
 
 @ValidatorConstraint({ name: 'isTrustedProxyConfiguration', async: false })
 class TrustedProxyConfigurationConstraint
-  implements ValidatorConstraintInterface
-{
+  implements ValidatorConstraintInterface {
   validate(value: unknown): boolean {
     try {
       parseTrustedProxyConfiguration(value);
@@ -263,7 +267,7 @@ export class EnvironmentVariables {
   SHUTDOWN_TIMEOUT_MS!: number;
 }
 
-export interface ValidatedEnvironment {
+export interface ValidatedEnvironment extends DatabaseEnvironmentConfiguration {
   NODE_ENV: Environment;
   APP_NAME: string;
   APP_HOST: string;
@@ -297,6 +301,19 @@ export interface ValidatedEnvironment {
   SWAGGER_PATH: string;
   HEALTH_CHECK_TIMEOUT_MS: number;
   SHUTDOWN_TIMEOUT_MS: number;
+}
+
+export class EnvironmentConfigurationError extends Error {
+  readonly localizedMessages: readonly LocalizedMessage[];
+
+  constructor(
+    message: string,
+    localizedMessages: readonly LocalizedMessage[],
+  ) {
+    super(message);
+    this.name = 'EnvironmentConfigurationError';
+    this.localizedMessages = localizedMessages;
+  }
 }
 
 const appDefaults = {
@@ -614,7 +631,7 @@ export function validateEnvironment(
   } catch (error) {
     messages.push(
       'CORS_ALLOWED_ORIGINS: ' +
-        (error instanceof Error ? error.message : 'must be a valid origin list'),
+      (error instanceof Error ? error.message : 'must be a valid origin list'),
     );
   }
 
@@ -624,9 +641,9 @@ export function validateEnvironment(
   } catch (error) {
     messages.push(
       'TRUST_PROXY: ' +
-        (error instanceof Error
-          ? error.message
-          : 'must be false or an explicit proxy allowlist'),
+      (error instanceof Error
+        ? error.message
+        : 'must be false or an explicit proxy allowlist'),
     );
   }
 
@@ -674,13 +691,25 @@ export function validateEnvironment(
     messages.push('LOG_PRETTY: must be false in production');
   }
 
+  const databaseValidation = validateDatabaseEnvironment(
+    config,
+    validated.NODE_ENV,
+  );
+  messages.push(
+    ...databaseValidation.issues.map(
+      (issue) => `${issue.variable}: ${issue.localizedMessage.en}`,
+    ),
+  );
+
   if (messages.length > 0) {
-    throw new Error(
+    throw new EnvironmentConfigurationError(
       'Invalid environment configuration: ' + messages.join('; '),
+      databaseValidation.issues.map((issue) => issue.localizedMessage),
     );
   }
 
   return {
+    ...databaseValidation.configuration,
     NODE_ENV: validated.NODE_ENV,
     APP_NAME: validated.APP_NAME,
     APP_HOST: validated.APP_HOST,
