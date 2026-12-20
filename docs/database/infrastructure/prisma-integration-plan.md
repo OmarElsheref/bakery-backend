@@ -6,23 +6,17 @@ The repository now has pinned Prisma CLI 7.10.1, @prisma/client 7.10.1 and @pris
 
 Phase 5.2 adds a validated typed configuration namespace that carries the connection URL, pool options, SSL mode/CA path, statement timeout, and application name. It constructs no `pg.Pool` or Prisma adapter and makes no network call.
 
-## Later configuration design
+## Phase 5.3 configuration design
 
-Phase 5.3 should decide and document:
+Phase 5.3 added root `prisma.config.ts`, a model-free PostgreSQL foundation at `prisma/schema.prisma`, the `prisma/migrations/` placeholder, and a multi-file discovery path rooted at `prisma/`. Future domain schemas are added incrementally in files under `prisma/schema/` after their owner decisions are resolved. Prisma 7 requires the root schema file and migration directory to be siblings, so the root schema stays at `prisma/schema.prisma` rather than `prisma/schema/schema.prisma`.
 
-- Prisma 7's prisma-client generator with an explicit generated output path.
-- Whether the project keeps one schema file or enables multi-file schema organization supported by the selected CLI.
-- The future prisma.config.ts location and migration/schema paths.
-- How the generated client is built and imported from NestJS.
-- Which environment-loading mechanism supplies DATABASE_URL to Prisma CLI without making DB settings mandatory to the current Nest bootstrap.
-- How generated files are excluded or regenerated in CI.
-- How schema validation and generated-client type checking will run after an approved schema exists.
+The `prisma-client` generator targets ignored `src/generated/prisma/` output in ESM format. Prisma 7.10.1 validated the model-free schema and generated an empty client without connecting to PostgreSQL. The generated output compiled through the existing Nest build. No build generation hook is installed until a model-backed runtime consumer needs the client.
 
-Phase 5.4 should construct the `pg` pool / `PrismaPg` adapter from this typed configuration, map SSL mode and load an optional trusted CA, attach safe connection error handling, and implement shutdown disposal. Phase 5.8 owns transaction timeout policy. These operations are not implemented in Phase 5.2.
+The CLI loads environment files through the same path helper as Nest, keeps process variables authoritative, uses `TEST_DATABASE_URL` only under `NODE_ENV=test`, and requires the correct URL for database-dependent CLI commands. It reuses the pure Phase 5.2 database validator and applies the configured SSL mode only to the CLI URL passed to Prisma; it does not bootstrap Nest or create an application pool.
 
-Official Prisma 7 guidance puts the connection URL in prisma.config.ts and uses a driver adapter when constructing PrismaClient. Confirm syntax against the installed CLI's matching 7.10.1 docs at Phase 5.3. The exact Prisma configuration and schema organization belong to Phase 5.3.
+Phase 5.4 should construct the `pg` pool / `PrismaPg` adapter from the typed runtime configuration, load an optional trusted CA, attach safe connection error handling, and implement shutdown disposal. Phase 5.8 owns transaction timeout policy. No runtime connection was introduced in Phase 5.3.
 
 ## Phase 5.1 boundary
 
-No prisma.config.ts, schema.prisma, business model, migration, seed, DatabaseModule, PrismaService or generated client is created here. The CLI version check succeeded, but a Prisma schema command is not applicable because no schema exists. Do not run prisma init automatically.
+At the time of Phase 5.1, no `prisma.config.ts`, `schema.prisma`, business model, migration, seed, `DatabaseModule`, `PrismaService`, or generated client existed. Phase 5.3 subsequently added the CLI/schema foundation described above. Do not run `prisma init` automatically over the existing configuration.
 

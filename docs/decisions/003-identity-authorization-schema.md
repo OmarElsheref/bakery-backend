@@ -7,7 +7,7 @@
 
 ## Context
 
-The repository currently contains a NestJS modular-monolith foundation and business requirements, but no Prisma schema, PostgreSQL connection, database client, migration, seed data, or identity/authentication behavior. Phase 4.1 documents proposed database conventions. Phase 4.2 defines a reviewable model before the later customer and employee profiles and before database implementation.
+At the time this Phase 4.2 design was drafted, the repository contained a NestJS modular-monolith foundation and business requirements, but no Prisma schema, PostgreSQL connection, database client, migration, seed data, or identity/authentication behavior. Phase 4.1 documents proposed database conventions. Phase 4.2 defines a reviewable model before the later customer and employee profiles and before database implementation.
 
 The approved architecture is one business with multiple branches. Organization owns branches and employee records; Customer owns customer profiles; Identity owns authentication principals, credentials, sessions, and access assignments. A single person may eventually have both customer and employee profiles. Guest checkout is not a persisted role. Business requirements leave identity proofing, account recovery, session lifetimes, MFA, role policy, invitation approval, legal consent, and audit retention unresolved.
 
