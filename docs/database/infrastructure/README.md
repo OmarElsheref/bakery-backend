@@ -1,6 +1,6 @@
 # PostgreSQL and Prisma environment preparation
 
-**Phase 5.1 status: partially complete. Phase 5.2 status: implementation complete; verification is recorded separately.** Docker 29.10.2 and Compose v5.8.1 are available. Compose configuration validates, and the PostgreSQL 18.7 development container passed internal readiness and CLI SQL checks. Windows denied publishing host port 5432, so the check used a temporary Compose override with no host port; the container is stopped and its named volume remains. The isolated test-profile service has not been started. Phase 5.2 adds typed configuration and validation but does not open an application connection.
+**Phase 5.1 status: partially complete. Phase 5.2 and Phase 5.3 status: implementation complete; verification is recorded separately.** Docker 29.10.2 and Compose v5.8.1 are available. Compose configuration validates, and the PostgreSQL 18.7 development container passed internal readiness and CLI SQL checks. Windows denied publishing host port 5432, so the check used a temporary Compose override with no host port; the container is stopped and its named volume remains. The isolated test-profile service has not been started. Phase 5.3 adds a model-free Prisma configuration/schema and generated client without opening an application connection.
 
 ## Start here
 
@@ -9,6 +9,7 @@
 3. Review [development and test isolation](database-environments.md), [connection guide](database-connection-guide.md), and [environment security](environment-security.md).
 4. See the [Prisma integration plan](prisma-integration-plan.md), [troubleshooting](troubleshooting.md), and [verification record](phase-5.1-verification.md).
 5. For Phase 5.2, read [typed configuration](database-configuration.md), [validation rules](database-validation.md), [pool and timeouts](connection-pool.md), [SSL policy](database-ssl.md), and the [verification record](phase-5.2-verification.md).
+6. For Phase 5.3, read [Prisma CLI configuration](prisma-configuration.md), [schema organization](prisma-schema-organization.md), [CLI commands](prisma-cli-commands.md), [client generation](prisma-client-generation.md), [build integration](prisma-build-integration.md), [migration workflow](migration-workflow-plan.md), and the [verification record](phase-5.3-verification.md).
 
 The repository uses PostgreSQL 18.7 from the official Docker image, Prisma ORM 7.10.1, and the PostgreSQL driver adapter. The existing project is ESM with NodeNext TypeScript settings. Docker Compose defines a default development service and an isolated test-profile service. Test service credentials, port, database and volume are separate.
 
@@ -30,5 +31,5 @@ The test profile does not start as part of ordinary development startup. Stoppin
 
 ## Scope boundary
 
-Phase 5.1 installs database-related packages and prepares local infrastructure and documentation. Phase 5.2 validates typed database configuration and integrates it into the existing ConfigModule. Neither phase creates a Prisma schema/configuration, generated client, migration, seed, database pool, application database connection, or business behavior. The development server was checked using Docker's internal network and `psql`; host-port publishing and the separate test-profile service remain unverified.
+Phase 5.1 installs database-related packages and prepares local infrastructure and documentation. Phase 5.2 validates typed database configuration and integrates it into the existing ConfigModule. Phase 5.3 adds root Prisma CLI configuration, a model-free PostgreSQL schema, a generated ESM client, and CLI scripts. No business models, migrations, seed, database pool, application database connection, or business behavior was added. The development server was checked using Docker's internal network and `psql`; host-port publishing and the separate test-profile service remain unverified.
 

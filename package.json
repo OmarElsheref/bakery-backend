@@ -13,7 +13,7 @@
     "start:dev": "node ./node_modules/@nestjs/cli/bin/nest.js start --watch --no-shell",
     "start:debug": "node ./node_modules/@nestjs/cli/bin/nest.js start --debug --watch --no-shell",
     "start:prod": "node dist/main.js",
-    "lint": "node ./node_modules/oxlint/bin/oxlint src/ test/",
+    "lint": "node ./node_modules/oxlint/bin/oxlint src/ test/ --ignore-pattern \"src/generated/prisma/**\"",
     "test": "node ./node_modules/vitest/vitest.mjs run",
     "test:watch": "node ./node_modules/vitest/vitest.mjs",
     "test:cov": "node ./node_modules/vitest/vitest.mjs run --coverage",
@@ -26,7 +26,11 @@
     "db:test:up": "docker compose --profile test up -d postgres-test",
     "db:test:stop": "docker compose --profile test stop postgres-test",
     "db:test:logs": "docker compose --profile test logs -f postgres-test",
-    "db:test:status": "docker compose --profile test ps --all"
+    "db:test:status": "docker compose --profile test ps --all",
+    "prisma:version": "node ./node_modules/prisma/build/index.js --version",
+    "prisma:validate": "node ./node_modules/prisma/build/index.js validate",
+    "prisma:format": "node ./node_modules/prisma/build/index.js format",
+    "prisma:generate": "node ./node_modules/prisma/build/index.js generate"
   },
   "dependencies": {
     "@nestjs/common": "^12.0.1",
@@ -57,6 +61,7 @@
     "@types/pg": "8.23.1",
     "@types/supertest": "^7.0.0",
     "@vitest/coverage-v8": "^4.1.2",
+    "dotenv": "18.0.3",
     "oxlint": "^1.58.0",
     "oxlint-tsgolint": "^7.0.2001",
     "pino-pretty": "^13.2.0",

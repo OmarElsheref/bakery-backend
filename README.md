@@ -4,7 +4,7 @@ A NestJS and TypeScript backend starter for a bakery and dessert management syst
 
 ## Documentation index
 
-The business and architecture documents are the planning reference for future feature and database phases. Requirements marked **PROPOSED** or **TBD** are not approved policy and must not be silently implemented. Phases 5.1–5.2 prepare local PostgreSQL/Prisma tooling and typed environment validation; the application still opens no database connection and has no Prisma schema/client generation, migrations, or business modules.
+The business and architecture documents are the planning reference for future feature and database phases. Requirements marked **PROPOSED** or **TBD** are not approved policy and must not be silently implemented. Phases 5.1–5.3 prepare local PostgreSQL/Prisma tooling, typed environment validation, and a model-free Prisma foundation; the application still opens no database connection and has no business models, migrations, or business modules.
 
 - [Project overview](docs/business/project-overview.md)
 - [Business requirements and approved decisions](docs/business/business-requirements.md)
@@ -61,6 +61,9 @@ The business and architecture documents are the planning reference for future fe
 - [Phase 5.1: PostgreSQL and Prisma environment preparation](docs/database/infrastructure/README.md)
 - [Phase 5.2: typed database configuration and validation](docs/database/infrastructure/database-configuration.md)
 - [Phase 5.2 verification](docs/database/infrastructure/phase-5.2-verification.md)
+- [Phase 5.3: Prisma CLI configuration](docs/database/infrastructure/prisma-configuration.md)
+- [Phase 5.3: schema organization and generation](docs/database/infrastructure/prisma-schema-organization.md)
+- [Phase 5.3 verification](docs/database/infrastructure/phase-5.3-verification.md)
 - [ADR 026: local PostgreSQL and Prisma version selection (proposed)](docs/decisions/026-local-postgresql-prisma-environment.md)
 - [Development roadmap](docs/roadmap/development-roadmap.md)
 - [Current API and infrastructure notes](#api-prefix-and-versioning)
@@ -714,10 +717,10 @@ Each future business feature belongs in its own module under `src/modules/`. Sha
 | `src/database/` | Reserved for future database connection and service code |
 | `src/integrations/` | Reserved for third-party integrations |
 | `src/modules/` | Independent business feature modules |
-| `prisma/` | Reserved for a future Prisma schema, migrations, and seed files |
+| `prisma/` | Prisma CLI configuration, model-free PostgreSQL schema foundation, future migration directory, and planned multi-file domain schema |
 | `compose.yaml` | Local PostgreSQL development service and isolated test-profile service |
 | `test/integration/` | Integration tests |
 | `test/e2e/` | End-to-end tests |
 | `docs/` | Technical documentation and business requirements |
 
-PostgreSQL and Prisma local tooling is prepared in Phase 5.1, and typed database configuration is implemented in Phase 5.2. The PostgreSQL 18.7 development container passed internal health and CLI SQL checks; Windows denied publishing host port 5432, and the separate test-profile service remains unverified. The application does not connect to the database yet; Redis, queues, and production infrastructure are not configured.
+PostgreSQL and Prisma local tooling is prepared in Phase 5.1; typed database configuration is implemented in Phase 5.2; and the Prisma 7.10.1 CLI/schema foundation is implemented in Phase 5.3. The PostgreSQL 18.7 development container passed internal health and CLI SQL checks; Windows denied publishing host port 5432, and the separate test-profile service remains unverified. The application does not connect to the database; no business schema or migration exists, and Redis, queues, and production infrastructure are not configured.
