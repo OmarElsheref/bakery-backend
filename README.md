@@ -4,7 +4,7 @@ A NestJS and TypeScript backend starter for a bakery and dessert management syst
 
 ## Documentation index
 
-The business and architecture documents are the planning reference for future feature and database phases. Requirements marked **PROPOSED** or **TBD** are not approved policy and must not be silently implemented. Phases 5.1–5.3 prepare local PostgreSQL/Prisma tooling, typed environment validation, and a model-free Prisma foundation; the application still opens no database connection and has no business models, migrations, or business modules.
+The business and architecture documents are the planning reference for future feature and database phases. Requirements marked **PROPOSED** or **TBD** are not approved policy and must not be silently implemented. Phases 5.1–5.4 prepare local PostgreSQL/Prisma tooling, typed environment validation, and explicit database infrastructure around a model-free client. The application still opens no database connection during ordinary startup and has no business models, migrations, or business modules.
 
 - [Project overview](docs/business/project-overview.md)
 - [Business requirements and approved decisions](docs/business/business-requirements.md)
@@ -64,6 +64,9 @@ The business and architecture documents are the planning reference for future fe
 - [Phase 5.3: Prisma CLI configuration](docs/database/infrastructure/prisma-configuration.md)
 - [Phase 5.3: schema organization and generation](docs/database/infrastructure/prisma-schema-organization.md)
 - [Phase 5.3 verification](docs/database/infrastructure/phase-5.3-verification.md)
+- [Phase 5.4 DatabaseModule and PrismaService](docs/database/infrastructure/database-module.md)
+- [Phase 5.4 PostgreSQL adapter and pool mapping](docs/database/infrastructure/postgresql-adapter.md)
+- [Phase 5.4 verification](docs/database/infrastructure/phase-5.4-verification.md)
 - [ADR 026: local PostgreSQL and Prisma version selection (proposed)](docs/decisions/026-local-postgresql-prisma-environment.md)
 - [Development roadmap](docs/roadmap/development-roadmap.md)
 - [Current API and infrastructure notes](#api-prefix-and-versioning)
@@ -714,7 +717,7 @@ Each future business feature belongs in its own module under `src/modules/`. Sha
 | `src/common/` | Shared constants, decorators, enums, exceptions, filters, guards, interceptors, interfaces, middleware, pipes, types, and utilities |
 | `src/config/` | Environment validation, typed application configuration, and API bootstrap configuration |
 | `src/infrastructure/logging/` | Pino setup, safe application logger, and the one HTTP completion event |
-| `src/database/` | Reserved for future database connection and service code |
+| `src/database/` | Explicit Nest DatabaseModule, generated PrismaService, and PostgreSQL adapter configuration |
 | `src/integrations/` | Reserved for third-party integrations |
 | `src/modules/` | Independent business feature modules |
 | `prisma/` | Prisma CLI configuration, model-free PostgreSQL schema foundation, future migration directory, and planned multi-file domain schema |
@@ -723,4 +726,4 @@ Each future business feature belongs in its own module under `src/modules/`. Sha
 | `test/e2e/` | End-to-end tests |
 | `docs/` | Technical documentation and business requirements |
 
-PostgreSQL and Prisma local tooling is prepared in Phase 5.1; typed database configuration is implemented in Phase 5.2; and the Prisma 7.10.1 CLI/schema foundation is implemented in Phase 5.3. The PostgreSQL 18.7 development container passed internal health and CLI SQL checks; Windows denied publishing host port 5432, and the separate test-profile service remains unverified. The application does not connect to the database; no business schema or migration exists, and Redis, queues, and production infrastructure are not configured.
+PostgreSQL and Prisma local tooling is prepared in Phase 5.1; typed database configuration is implemented in Phase 5.2; and the Prisma 7.10.1 CLI/schema foundation is implemented in Phase 5.3. Phase 5.4 adds explicit database infrastructure around the generated model-free client. `AppModule` does not import `DatabaseModule`, so ordinary startup makes no database connection. The PostgreSQL 18.7 development container passed internal health and CLI SQL checks; Windows denied publishing host port 5432, and the separate test-profile service remains unverified. No business schema or migration exists, and Redis, queues, and production infrastructure are not configured.

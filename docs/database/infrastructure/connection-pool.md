@@ -28,14 +28,14 @@ For example, four processes at the default maximum can consume up to 40 database
 
 ## Timeout meanings
 
-- **Connection timeout (`connectionTimeoutMillis`):** node-postgres limits both a new client's connection attempt and how long a `Pool.connect()` waiter may remain queued. The project exposes one `DB_CONNECTION_TIMEOUT_MS` because the driver uses one setting for both cases; it is not a separately tunable queue timeout.
+- **Connection timeout (`connectionTimeoutMillis`):** the installed node-postgres pool option bounds connecting a new client and a `Pool.connect()` call that waits for capacity. The project exposes one `DB_CONNECTION_TIMEOUT_MS`; it is not Prisma's interactive transaction `maxWait`, a statement deadline, or a complete business-operation deadline.
 - **Idle timeout (`idleTimeoutMillis`):** how long an idle pool client can remain unused before the pool disconnects it, subject to `min`.
 - **Query timeout (`query_timeout`):** a client-side per-query timeout. It is distinct from PostgreSQL cancelling a statement. This phase does not expose it as another setting.
-- **Statement timeout (`statement_timeout`):** a PostgreSQL session setting that cancels a statement after the configured elapsed time. Phase 5.4 must map `DB_STATEMENT_TIMEOUT_MS` through the pool/client config and verify the server behavior.
+- **Statement timeout (`statement_timeout`):** a PostgreSQL session setting that cancels a statement after the configured elapsed time. Phase 5.4 maps `DB_STATEMENT_TIMEOUT_MS` through the `pg.PoolConfig` used by `PrismaPg`; no live server test was run in that phase.
 - **Lock timeout (`lock_timeout`):** limits waiting to acquire a database lock. It is a separate PostgreSQL setting and is not configured in Phase 5.2.
 - **Transaction timeout:** limits an interactive transaction's acquisition or total lifetime through ORM transaction options. It is not equivalent to a query or statement timeout; transaction-specific behavior is deferred to Phase 5.8.
 
-No pool is constructed and no statement or transaction is executed in Phase 5.2. The exact driver parameters were checked against the installed `pg` and `@types/pg` APIs and Prisma 7 adapter constructor types.
+Phase 5.4 gives the `PoolConfig` to `PrismaPg`, which creates and owns its internal pool lazily on connect. No separate pool is constructed by Nest, and this phase did not execute a statement or transaction against a live database. The exact driver parameters were checked against the installed `pg` and `@types/pg` APIs and Prisma 7 adapter constructor types.
 
 ## References
 

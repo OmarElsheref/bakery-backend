@@ -14,7 +14,7 @@ The `prisma-client` generator targets ignored `src/generated/prisma/` output in 
 
 The CLI loads environment files through the same path helper as Nest, keeps process variables authoritative, uses `TEST_DATABASE_URL` only under `NODE_ENV=test`, and requires the correct URL for database-dependent CLI commands. It reuses the pure Phase 5.2 database validator and applies the configured SSL mode only to the CLI URL passed to Prisma; it does not bootstrap Nest or create an application pool.
 
-Phase 5.4 should construct the `pg` pool / `PrismaPg` adapter from the typed runtime configuration, load an optional trusted CA, attach safe connection error handling, and implement shutdown disposal. Phase 5.8 owns transaction timeout policy. No runtime connection was introduced in Phase 5.3.
+Phase 5.4 implements `DatabaseModule`, a generated-client-based `PrismaService`, and a private `PrismaPg` adapter provider. It maps typed pool/timeouts/SSL, loads an optional CA with sanitized failures, and relies on Prisma `$disconnect()` to dispose the adapter-owned pool. The module is explicit and is not imported by `AppModule`, preserving startup without a database URL. Full readiness, retry, and graceful shutdown policy is Phase 5.5; transaction timeout policy is Phase 5.8. See the [module guide](database-module.md), [adapter guide](postgresql-adapter.md), and [verification record](phase-5.4-verification.md).
 
 ## Phase 5.1 boundary
 
