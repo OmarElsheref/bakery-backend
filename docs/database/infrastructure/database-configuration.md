@@ -42,10 +42,10 @@ const database = configService.getOrThrow<ConfigType<typeof databaseConfig>>(
 );
 ```
 
-This illustrates configuration retrieval only. Phase 5.2 adds no `DatabaseModule`, `PrismaService`, `Pool`, certificate loading, or connection lifecycle.
+This illustrates configuration retrieval only. Phase 5.2 added no `DatabaseModule`, `PrismaService`, `Pool`, certificate loading, or connection lifecycle. Phase 5.4 consumes the same typed namespace through the `DatabaseModule` adapter provider; see [DatabaseModule](database-module.md).
 
 ## Prisma and driver boundary
 
-Prisma 7's PostgreSQL adapter accepts a `pg.PoolConfig` or an existing `pg.Pool`. The later adapter factory should pass the validated URL, pool sizes, timeouts, application name, statement timeout, and one constructed SSL policy to `PrismaPg`. It must not also encode the same settings as URL query parameters. Prisma's schema selection belongs to its adapter option / later schema configuration, not a `schema=public` query parameter passed through to node-postgres.
+Prisma 7's PostgreSQL adapter accepts a `pg.PoolConfig` or an existing `pg.Pool`. The Phase 5.4 adapter factory passes the validated URL, pool sizes, timeouts, application name, statement timeout, and one constructed SSL policy to `PrismaPg`. It does not also encode those settings as URL query parameters. Prisma's schema selection belongs to its adapter option / later schema configuration, not a `schema=public` query parameter passed through to node-postgres.
 
 No Prisma schema or `prisma.config.ts` belongs to this phase. See the [Prisma integration plan](prisma-integration-plan.md) and [Phase 5.1 verification](phase-5.1-verification.md).

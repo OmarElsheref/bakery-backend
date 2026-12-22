@@ -34,7 +34,7 @@ npm reported 5 dependency vulnerabilities during install (2 low and 3 high). No 
 
 - Windows currently denies Docker publication of `127.0.0.1:5432`; use an available local port or resolve the host reservation before connecting from a local application. The dev container itself was verified internally.
 - The separately profiled test PostgreSQL service has not been started or checked. Do not treat the development container as an integration-test database.
-- Phase 5.3 now provides a model-free schema and `prisma.config.ts`; Phase 5.4 still owns runtime pool/adapter construction and CA loading. No application connection was created.
+- Phase 5.3 provides a model-free schema and `prisma.config.ts`. Phase 5.4 adds explicit runtime adapter configuration and CA loading, but `AppModule` still does not connect to PostgreSQL. See the [Phase 5.4 verification record](phase-5.4-verification.md).
 - Phase 4 business decisions remain open. They block affected business models and migrations, not this local infrastructure setup.
 - Production database hosting, credentials, backup, monitoring and deployment policy are not selected here.
 
