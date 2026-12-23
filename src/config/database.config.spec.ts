@@ -17,6 +17,10 @@ describe('typed database configuration namespace', () => {
       DB_SSL_MODE: 'verify-full',
       DB_SSL_CA_PATH: 'certificates/root.crt',
       DB_APPLICATION_NAME: 'bakery-config-test',
+      DB_CONNECT_MAX_ATTEMPTS: '4',
+      DB_CONNECT_RETRY_INITIAL_DELAY_MS: '500',
+      DB_CONNECT_RETRY_MAX_DELAY_MS: '4000',
+      DB_CONNECT_STARTUP_TIMEOUT_MS: '30000',
     });
     const configuration: ConfigType<typeof databaseConfig> =
       createDatabaseConfiguration(environment);
@@ -35,6 +39,12 @@ describe('typed database configuration namespace', () => {
         statementTimeoutMillis: 45_000,
       },
       ssl: { mode: 'verify-full', caPath: 'certificates/root.crt' },
+      lifecycle: {
+        connectMaxAttempts: 4,
+        connectRetryInitialDelayMs: 500,
+        connectRetryMaxDelayMs: 4_000,
+        connectStartupTimeoutMs: 30_000,
+      },
     });
   });
 

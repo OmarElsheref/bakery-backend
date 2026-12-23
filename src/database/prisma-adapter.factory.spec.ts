@@ -30,6 +30,12 @@ function createDatabaseConfiguration(
       statementTimeoutMillis: 35_000,
     },
     ssl: { mode: 'disable', caPath: undefined },
+    lifecycle: {
+      connectMaxAttempts: 5,
+      connectRetryInitialDelayMs: 1_000,
+      connectRetryMaxDelayMs: 8_000,
+      connectStartupTimeoutMs: 45_000,
+    },
     ...overrides,
   };
 }

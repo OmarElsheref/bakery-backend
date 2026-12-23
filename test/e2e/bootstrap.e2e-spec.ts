@@ -7,12 +7,11 @@ const MAIN_ENTRY = fileURLToPath(
 );
 
 describe('application bootstrap profiles', () => {
-  it.each([
-    { environment: 'development', swagger: true },
-    { environment: 'production', swagger: false },
-  ])(
-    'starts the $environment profile and applies its Swagger default',
-    async ({ environment, swagger }) => {
+  it(
+    'starts the database-independent development profile with its Swagger default',
+    async () => {
+      const environment = 'development';
+      const swagger = true;
       const port = await findAvailablePort();
       const child = spawn(process.execPath, [MAIN_ENTRY], {
         cwd: process.cwd(),
@@ -105,6 +104,44 @@ describe('application bootstrap profiles', () => {
     expect(output.value).not.toContain('application.ready');
     await expect(fetch(`http://127.0.0.1:${port}/api/health/live`)).rejects.toThrow();
   });
+
+  it('requires a reachable database before production can start listening', async () => {
+    const port = await findAvailablePort();
+    const unreachableDatabasePort = await findAvailablePort();
+    const environment = createApplicationEnvironment('production', port);
+    environment.DATABASE_URL = `postgresql://bootstrap:placeholder@127.0.0.1:${unreachableDatabasePort}/bakery_bootstrap`;
+    Object.assign(environment, {
+      DB_CONNECTION_TIMEOUT_MS: '150',
+      DB_CONNECT_MAX_ATTEMPTS: '3',
+      DB_CONNECT_RETRY_INITIAL_DELAY_MS: '20',
+      DB_CONNECT_RETRY_MAX_DELAY_MS: '40',
+      DB_CONNECT_STARTUP_TIMEOUT_MS: '1000',
+    });
+    const child = spawn(process.execPath, [MAIN_ENTRY], {
+      cwd: process.cwd(),
+      env: environment,
+      stdio: ['ignore', 'pipe', 'pipe'],
+    });
+    const output = collectOutput(child);
+
+    try {
+      await waitForClose(child, 8_000).catch(() => {
+        throw new Error(`Production child did not close: ${output.value}`);
+      });
+      expect(child.exitCode).toBe(1);
+      expect(output.value).toContain('database.connection.failed');
+      expect(output.value).toContain('network_unavailable');
+      expect(output.value).not.toContain('application.startup.failed');
+      expect(output.value).not.toContain('placeholder');
+      expect(output.value).not.toContain('application.ready');
+      await expect(fetch(`http://127.0.0.1:${port}/api/health/live`)).rejects.toThrow();
+    } finally {
+      if (child.exitCode === null && child.signalCode === null) {
+        child.kill('SIGKILL');
+        await waitForClose(child, 2_000).catch(() => undefined);
+      }
+    }
+  }, 12_000);
 });
 
 function createApplicationEnvironment(

@@ -67,6 +67,11 @@ The business and architecture documents are the planning reference for future fe
 - [Phase 5.4 DatabaseModule and PrismaService](docs/database/infrastructure/database-module.md)
 - [Phase 5.4 PostgreSQL adapter and pool mapping](docs/database/infrastructure/postgresql-adapter.md)
 - [Phase 5.4 verification](docs/database/infrastructure/phase-5.4-verification.md)
+- [Phase 5.5 connection lifecycle](docs/database/infrastructure/connection-lifecycle.md)
+- [Phase 5.5 retry policy](docs/database/infrastructure/connection-retry-policy.md)
+- [Phase 5.5 graceful shutdown](docs/database/infrastructure/database-graceful-shutdown.md)
+- [Phase 5.5 failure classification](docs/database/infrastructure/database-failure-classification.md)
+- [Phase 5.5 verification](docs/database/infrastructure/phase-5.5-verification.md)
 - [ADR 026: local PostgreSQL and Prisma version selection (proposed)](docs/decisions/026-local-postgresql-prisma-environment.md)
 - [Development roadmap](docs/roadmap/development-roadmap.md)
 - [Current API and infrastructure notes](#api-prefix-and-versioning)
@@ -117,7 +122,7 @@ The NestJS CLI template uses Vitest. Tests are isolated from a developer's local
 
 Defaults apply only when a variable is absent. An explicitly empty or malformed value is rejected. Boolean values accept only the exact strings `true` and `false`; values such as `TRUE`, `yes`, and `1` are invalid. For example, `APP_PORT=65535`, `API_VERSION=2`, and `LOG_SLOW_REQUEST_THRESHOLD_MS=2500` are valid; `APP_PORT=0`, `API_PREFIX=/api`, `API_VERSION=v1`, and a threshold above `300000` are invalid.
 
-Database variables are documented in [typed database configuration](docs/database/infrastructure/database-configuration.md). `DATABASE_URL` is optional during database-independent development and ordinary tests, but required in production. Production requires `DB_SSL_MODE=verify-full` (also the production default). Explicit database integration tests must use `TEST_DATABASE_URL`; the typed helper rejects a target matching the configured development database. These settings are validated without opening a database connection.
+Database variables are documented in [typed database configuration](docs/database/infrastructure/database-configuration.md). `DATABASE_URL` is optional during database-independent development and ordinary tests, but required in production. Production imports `DatabaseModule`, establishes a Prisma connection, and verifies it with a read-only `SELECT 1` before the HTTP listener starts. If startup fails, the application does not become ready or listen. Production requires `DB_SSL_MODE=verify-full` (also the production default). Explicit database integration tests must use `TEST_DATABASE_URL`; the typed helper rejects a target matching the configured development database. Unit and ordinary E2E tests do not connect to PostgreSQL.
 
 ### Environment file loading and precedence
 
@@ -726,4 +731,4 @@ Each future business feature belongs in its own module under `src/modules/`. Sha
 | `test/e2e/` | End-to-end tests |
 | `docs/` | Technical documentation and business requirements |
 
-PostgreSQL and Prisma local tooling is prepared in Phase 5.1; typed database configuration is implemented in Phase 5.2; and the Prisma 7.10.1 CLI/schema foundation is implemented in Phase 5.3. Phase 5.4 adds explicit database infrastructure around the generated model-free client. `AppModule` does not import `DatabaseModule`, so ordinary startup makes no database connection. The PostgreSQL 18.7 development container passed internal health and CLI SQL checks; Windows denied publishing host port 5432, and the separate test-profile service remains unverified. No business schema or migration exists, and Redis, queues, and production infrastructure are not configured.
+PostgreSQL and Prisma local tooling is prepared in Phase 5.1; typed database configuration is implemented in Phase 5.2; and the Prisma 7.10.1 CLI/schema foundation is implemented in Phase 5.3. Phase 5.4 adds explicit database infrastructure around the generated model-free client. Phase 5.5 requires and verifies a database before production starts listening, while development and ordinary test startup remain database independent. The PostgreSQL 18.7 development container passed internal health and CLI SQL checks; Windows denied publishing host port 5432, and the separate test-profile service remains unverified. No business schema or migration exists, and Redis, queues, and production infrastructure are not configured.

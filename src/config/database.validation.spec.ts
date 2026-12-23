@@ -30,6 +30,10 @@ describe('database environment validation', () => {
       DB_SSL_MODE: 'disable',
       DB_SSL_CA_PATH: undefined,
       DB_APPLICATION_NAME: 'bakery-backend',
+      DB_CONNECT_MAX_ATTEMPTS: 5,
+      DB_CONNECT_RETRY_INITIAL_DELAY_MS: 1_000,
+      DB_CONNECT_RETRY_MAX_DELAY_MS: 8_000,
+      DB_CONNECT_STARTUP_TIMEOUT_MS: 45_000,
     });
   });
 
@@ -46,6 +50,10 @@ describe('database environment validation', () => {
           DB_STATEMENT_TIMEOUT_MS: '60000',
           DB_SSL_MODE: 'require',
           DB_APPLICATION_NAME: 'bakery-api',
+          DB_CONNECT_MAX_ATTEMPTS: '3',
+          DB_CONNECT_RETRY_INITIAL_DELAY_MS: '500',
+          DB_CONNECT_RETRY_MAX_DELAY_MS: '2000',
+          DB_CONNECT_STARTUP_TIMEOUT_MS: '12000',
         },
         nodeEnvironment,
       );
@@ -61,6 +69,10 @@ describe('database environment validation', () => {
         DB_STATEMENT_TIMEOUT_MS: 60_000,
         DB_SSL_MODE: 'require',
         DB_APPLICATION_NAME: 'bakery-api',
+        DB_CONNECT_MAX_ATTEMPTS: 3,
+        DB_CONNECT_RETRY_INITIAL_DELAY_MS: 500,
+        DB_CONNECT_RETRY_MAX_DELAY_MS: 2_000,
+        DB_CONNECT_STARTUP_TIMEOUT_MS: 12_000,
       });
     }
   });
@@ -171,6 +183,14 @@ describe('database environment validation', () => {
     ['DB_IDLE_TIMEOUT_MS', '600001'],
     ['DB_STATEMENT_TIMEOUT_MS', '0'],
     ['DB_STATEMENT_TIMEOUT_MS', '600001'],
+    ['DB_CONNECT_MAX_ATTEMPTS', '0'],
+    ['DB_CONNECT_MAX_ATTEMPTS', '11'],
+    ['DB_CONNECT_RETRY_INITIAL_DELAY_MS', '0'],
+    ['DB_CONNECT_RETRY_INITIAL_DELAY_MS', '30001'],
+    ['DB_CONNECT_RETRY_MAX_DELAY_MS', '0'],
+    ['DB_CONNECT_RETRY_MAX_DELAY_MS', '60001'],
+    ['DB_CONNECT_STARTUP_TIMEOUT_MS', '0'],
+    ['DB_CONNECT_STARTUP_TIMEOUT_MS', '300001'],
   ])('rejects invalid integer configuration %s=%s', (variable, value) => {
     const result = validateDatabaseEnvironment(
       { [variable]: value },
@@ -189,6 +209,31 @@ describe('database environment validation', () => {
     expect(result.issues).toEqual([]);
     expect(result.configuration.DB_POOL_MIN).toBe(0);
     expect(result.configuration.DB_IDLE_TIMEOUT_MS).toBe(0);
+  });
+
+  it('rejects retry delays in the wrong order and startup deadlines shorter than a connection attempt', () => {
+    const result = validateDatabaseEnvironment(
+      {
+        DB_CONNECTION_TIMEOUT_MS: '5000',
+        DB_CONNECT_RETRY_INITIAL_DELAY_MS: '2000',
+        DB_CONNECT_RETRY_MAX_DELAY_MS: '1000',
+        DB_CONNECT_STARTUP_TIMEOUT_MS: '4999',
+      },
+      Environment.Development,
+    );
+
+    expect(result.issues).toContainEqual(
+      expect.objectContaining({
+        variable: 'DB_CONNECT_RETRY_INITIAL_DELAY_MS',
+        code: 'conflict',
+      }),
+    );
+    expect(result.issues).toContainEqual(
+      expect.objectContaining({
+        variable: 'DB_CONNECT_STARTUP_TIMEOUT_MS',
+        code: 'conflict',
+      }),
+    );
   });
 
   it('rejects a minimum pool larger than its maximum', () => {

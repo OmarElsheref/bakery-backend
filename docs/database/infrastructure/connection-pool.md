@@ -37,6 +37,8 @@ For example, four processes at the default maximum can consume up to 40 database
 
 Phase 5.4 gives the `PoolConfig` to `PrismaPg`, which creates and owns its internal pool lazily on connect. No separate pool is constructed by Nest, and this phase did not execute a statement or transaction against a live database. The exact driver parameters were checked against the installed `pg` and `@types/pg` APIs and Prisma 7 adapter constructor types.
 
+In production, Phase 5.5 uses the existing `connectionTimeoutMillis` during bounded startup attempts. The verification query also uses the configured PostgreSQL `statement_timeout`. These driver limits do not provide cancellation for an already-running Prisma operation; see the [startup deadline limitation](connection-lifecycle.md#deadline-and-driver-limits).
+
 ## References
 
 - [node-postgres Pool API](https://node-postgres.com/apis/pool)

@@ -23,6 +23,10 @@ const defaultDatabaseConfiguration = {
   DB_SSL_MODE: 'disable',
   DB_SSL_CA_PATH: undefined,
   DB_APPLICATION_NAME: 'bakery-backend',
+  DB_CONNECT_MAX_ATTEMPTS: 5,
+  DB_CONNECT_RETRY_INITIAL_DELAY_MS: 1_000,
+  DB_CONNECT_RETRY_MAX_DELAY_MS: 8_000,
+  DB_CONNECT_STARTUP_TIMEOUT_MS: 45_000,
 };
 
 const developmentLogDefaults = {

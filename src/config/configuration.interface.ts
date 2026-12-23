@@ -78,4 +78,10 @@ export interface DatabaseConfiguration {
     mode: import('./database.validation.js').DatabaseSslMode;
     caPath: string | undefined;
   };
+  lifecycle: {
+    connectMaxAttempts: number;
+    connectRetryInitialDelayMs: number;
+    connectRetryMaxDelayMs: number;
+    connectStartupTimeoutMs: number;
+  };
 }

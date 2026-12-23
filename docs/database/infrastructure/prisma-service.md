@@ -1,36 +1,30 @@
 # PrismaService
 
-## Implementation
+`PrismaService` in `src/database/prisma.service.ts` extends the generated Prisma Client and receives one `PrismaPg` adapter through the private Nest token. It is singleton scoped by default and exported by `DatabaseModule`. The generated client is real and model free; it has no business delegates.
 
-`PrismaService` in `src/database/prisma.service.ts` extends the generated `PrismaClient` and receives a `PrismaPg` adapter through the private `PRISMA_PG_ADAPTER` Nest token. It is `@Injectable()` with Nest's default singleton scope and is exported by `DatabaseModule`.
+## Lifecycle operations
+
+The service exposes two narrow operations for `DatabaseConnectionLifecycleService`:
 
 ```ts
-@Injectable()
-export class PrismaService extends PrismaClient implements OnModuleDestroy {
-  constructor(@Inject(PRISMA_PG_ADAPTER) adapter: PrismaPg) {
-    super({ adapter });
-  }
+async connectAndVerify(): Promise<void> {
+  await this.$connect();
+  await this.$queryRaw`SELECT 1`;
+}
 
-  async onModuleDestroy(): Promise<void> {
-    await this.$disconnect();
-  }
+async disconnect(): Promise<void> {
+  await this.$disconnect();
 }
 ```
 
-Inheritance is the simplest fit for the installed generated client: future generated model delegates and Prisma methods remain directly available with their generated types. Composition would require a second public forwarding surface for the same client. No `any`, hand-written model type, or unsafe assertion is used.
+The first startup method is called by exactly one coordinator during `OnApplicationBootstrap` in the required database path. `$connect()` initializes the Prisma adapter connection path; the read-only query confirms that an actual database operation completes. The constructor does not open a socket or execute queries. No migration, seed, transaction, or business query runs at startup.
 
-The current schema is intentionally model-free. The generated Prisma Client is real and compiles with the Nest build, but it has no business delegates yet. This provider establishes infrastructure only.
+`PrismaService` has no independent `OnModuleDestroy` hook. This is deliberate: disconnecting in that hook could close the pool before the existing application lifecycle has drained in-flight HTTP requests. The lifecycle coordinator waits for HTTP draining and then calls `$disconnect()` once. See [graceful shutdown](database-graceful-shutdown.md).
 
-## Initialization behavior
+## Resource ownership
 
-The constructor receives a prepared adapter and passes it to the generated client. It does not call `$connect()` and does not run a query. The installed Prisma 7 `PrismaPg` implementation stores `PoolConfig` and creates its internal `pg.Pool` from `connect()`, so creating the Nest provider does not open a socket. The first explicit Prisma connection or query starts the driver connection path.
+The adapter factory passes `PoolConfig` to `PrismaPg`; the adapter owns its internal pool. Prisma `$disconnect()` disposes the adapter and pool. Application code does not call `pool.end()` separately. See [resource ownership](database-resource-ownership.md).
 
-The adapter factory resolves the correct environment URL before returning an adapter. Missing URL and missing/invalid test URL errors name the setting and rule without printing credentials or the URL. There is no hidden PG environment fallback.
+## Logging and errors
 
-## Cleanup
-
-Nest calls `onModuleDestroy()` when its application context closes. It delegates once to Prisma's `$disconnect()`, which disposes the adapter. No separate `Pool.end()` call exists in application code. This is the basic resource hook only; startup readiness, bounded connection attempts, retry policy, and full integration with the existing application lifecycle remain Phase 5.5 work.
-
-## Logging and query policy
-
-Prisma query logging is not enabled. If the existing global `ApplicationLoggerService` is available, the adapter reports the stable event `database.pool.idle_client_error` without passing through the raw driver error. If it is unavailable, adapter construction does not create an alternate logger. Runtime Prisma error translation and HTTP response policy remain Phase 5.9 scope.
+Prisma query logging is not enabled. The adapter's idle-pool handler logs only the stable `database.pool.idle_client_error` event. Startup classification logs safe categories and attempt counts, not raw errors or credentials. Runtime Prisma error translation and HTTP response policy remain Phase 5.9 scope.

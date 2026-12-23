@@ -27,5 +27,12 @@ export function createDatabaseConfiguration(
       mode: environment.DB_SSL_MODE,
       caPath: environment.DB_SSL_CA_PATH,
     },
+    lifecycle: {
+      connectMaxAttempts: environment.DB_CONNECT_MAX_ATTEMPTS,
+      connectRetryInitialDelayMs:
+        environment.DB_CONNECT_RETRY_INITIAL_DELAY_MS,
+      connectRetryMaxDelayMs: environment.DB_CONNECT_RETRY_MAX_DELAY_MS,
+      connectStartupTimeoutMs: environment.DB_CONNECT_STARTUP_TIMEOUT_MS,
+    },
   };
 }

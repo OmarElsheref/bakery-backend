@@ -43,6 +43,10 @@ const environmentKeys = [
   'DB_SSL_MODE',
   'DB_SSL_CA_PATH',
   'DB_APPLICATION_NAME',
+  'DB_CONNECT_MAX_ATTEMPTS',
+  'DB_CONNECT_RETRY_INITIAL_DELAY_MS',
+  'DB_CONNECT_RETRY_MAX_DELAY_MS',
+  'DB_CONNECT_STARTUP_TIMEOUT_MS',
 ] as const;
 
 describe('application configuration', () => {
