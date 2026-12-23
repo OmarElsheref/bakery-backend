@@ -4,7 +4,7 @@
 
 Phase 5.2 adds one `database` namespace with NestJS `registerAs`. It is included in the existing global `ConfigModule.forRoot(...)` registration; `ConfigModule.forRoot` is still called once. The namespace maps values returned by the existing `validateEnvironment` path, so it does not establish a second parser or validation system.
 
-Future providers can request it with `ConfigType<typeof databaseConfig>` and `ConfigService.getOrThrow('database')`. No database service or consumer is registered in this phase. The values describe a future `pg` pool / Prisma PostgreSQL adapter; they do not create a pool, read a certificate, or contact PostgreSQL.
+Providers request it with `ConfigType<typeof databaseConfig>` and `ConfigService.getOrThrow('database')`. Phase 5.2 added only typed settings and validation; Phase 5.4/5.5 consume them through the Prisma adapter and connection lifecycle.
 
 ## Environment variables
 
@@ -23,13 +23,20 @@ Defaults apply only when a variable is absent. Explicit empty or malformed value
 | `DB_SSL_CA_PATH` | No | Absent | Optional path for a private trusted CA; allowed only with `verify-full`. File existence and contents are deferred to Phase 5.4. |
 | `DB_APPLICATION_NAME` | No | `bakery-backend` | 1–63 UTF-8 bytes; no leading/trailing whitespace or control characters. |
 
-The values are initial infrastructure recommendations, not production capacity or latency guarantees. See [pool and timeout semantics](connection-pool.md), [SSL policy](database-ssl.md), and [URL validation](database-validation.md).
+| Lifecycle variable | Default | Validation / meaning |
+|---|---:|---|
+| `DB_CONNECT_MAX_ATTEMPTS` | `5` | Total attempts, including the initial one; integer from 1 through 10. |
+| `DB_CONNECT_RETRY_INITIAL_DELAY_MS` | `1000` | Integer from 1 through 30000; initial exponential-backoff delay. |
+| `DB_CONNECT_RETRY_MAX_DELAY_MS` | `8000` | Integer from 1 through 60000; must be at least the initial delay. |
+| `DB_CONNECT_STARTUP_TIMEOUT_MS` | `45000` | Integer from 1 through 300000; must allow at least one configured connection timeout. |
+
+These are initial infrastructure recommendations, not production capacity or latency guarantees. See the [retry policy](connection-retry-policy.md) for exact backoff and deadline behavior. Shutdown reuses `SHUTDOWN_TIMEOUT_MS`.
 
 ## Environment loading and precedence
 
 The existing order remains authoritative: runtime process variables override local dotenv files (`override: false`). Development and test load their existing environment-specific files, followed by `.env.local` and `.env`; production ignores local environment files and must receive its settings from the runtime. No `.env` file is replaced or created by Phase 5.2.
 
-`DATABASE_URL` is optional while the current application has no database consumer in development and ordinary tests. Production configuration fails before HTTP startup if it is absent, and production TLS defaults to `verify-full`; there is no production bypass. A database integration test must explicitly call `requireDatabaseTestUrl` with the typed config, which requires `NODE_ENV=test`, requires `TEST_DATABASE_URL`, and rejects a matching host/port/database target. Unit and E2E tests continue to run without PostgreSQL.
+`DATABASE_URL` is optional during database-independent development and ordinary tests. When runtime `NODE_ENV=production`, `AppModule` imports `DatabaseModule`; production fails before listening if configuration is absent or the startup connection policy fails. Production TLS defaults to `verify-full`; there is no production bypass. A database integration test must explicitly call `requireDatabaseTestUrl` with the typed config, which requires `NODE_ENV=test`, requires `TEST_DATABASE_URL`, and rejects a matching host/port/database target. Unit and ordinary E2E tests continue to run without PostgreSQL.
 
 ## Typed usage pattern for a later phase
 

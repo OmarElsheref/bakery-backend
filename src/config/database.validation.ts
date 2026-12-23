@@ -16,6 +16,10 @@ export const DATABASE_CONFIGURATION_DEFAULTS = {
   idleTimeoutMs: 30_000,
   statementTimeoutMs: 30_000,
   applicationName: 'bakery-backend',
+  connectMaxAttempts: 5,
+  connectRetryInitialDelayMs: 1_000,
+  connectRetryMaxDelayMs: 8_000,
+  connectStartupTimeoutMs: 45_000,
 } as const;
 
 export const DATABASE_CONFIGURATION_LIMITS = {
@@ -25,6 +29,10 @@ export const DATABASE_CONFIGURATION_LIMITS = {
   statementTimeoutMs: 600_000,
   applicationNameBytes: 63,
   caPathCharacters: 4_096,
+  connectMaxAttempts: 10,
+  connectRetryInitialDelayMs: 30_000,
+  connectRetryMaxDelayMs: 60_000,
+  connectStartupTimeoutMs: 300_000,
 } as const;
 
 export interface DatabaseTarget {
@@ -44,6 +52,10 @@ export interface DatabaseEnvironmentConfiguration {
   DB_SSL_MODE: DatabaseSslMode;
   DB_SSL_CA_PATH: string | undefined;
   DB_APPLICATION_NAME: string;
+  DB_CONNECT_MAX_ATTEMPTS: number;
+  DB_CONNECT_RETRY_INITIAL_DELAY_MS: number;
+  DB_CONNECT_RETRY_MAX_DELAY_MS: number;
+  DB_CONNECT_STARTUP_TIMEOUT_MS: number;
 }
 
 export interface DatabaseValidationIssue {
@@ -116,6 +128,14 @@ const messages = {
   invalidApplicationName: {
     en: 'must be 1–63 UTF-8 bytes without leading, trailing, or control characters',
     ar: 'يجب أن يكون طوله من 1 إلى 63 بايت UTF-8 بلا مسافات طرفية أو محارف تحكم.',
+  },
+  retryDelayOrder: {
+    en: 'must not exceed DB_CONNECT_RETRY_MAX_DELAY_MS',
+    ar: 'يجب ألا يتجاوز DB_CONNECT_RETRY_MAX_DELAY_MS.',
+  },
+  startupTimeoutTooShort: {
+    en: 'must be at least DB_CONNECTION_TIMEOUT_MS to allow a connection attempt to start',
+    ar: 'يجب ألا يقل عن DB_CONNECTION_TIMEOUT_MS للسماح ببدء محاولة اتصال.',
   },
   sameTestTarget: {
     en: 'must identify a different host, port, and database from DATABASE_URL',
@@ -225,6 +245,54 @@ export function validateDatabaseEnvironment(
     DATABASE_CONFIGURATION_LIMITS.statementTimeoutMs,
     issues,
   );
+  const connectMaxAttempts = parseInteger(
+    environment.DB_CONNECT_MAX_ATTEMPTS,
+    'DB_CONNECT_MAX_ATTEMPTS',
+    DATABASE_CONFIGURATION_DEFAULTS.connectMaxAttempts,
+    1,
+    DATABASE_CONFIGURATION_LIMITS.connectMaxAttempts,
+    issues,
+  );
+  const connectRetryInitialDelayMs = parseInteger(
+    environment.DB_CONNECT_RETRY_INITIAL_DELAY_MS,
+    'DB_CONNECT_RETRY_INITIAL_DELAY_MS',
+    DATABASE_CONFIGURATION_DEFAULTS.connectRetryInitialDelayMs,
+    1,
+    DATABASE_CONFIGURATION_LIMITS.connectRetryInitialDelayMs,
+    issues,
+  );
+  const connectRetryMaxDelayMs = parseInteger(
+    environment.DB_CONNECT_RETRY_MAX_DELAY_MS,
+    'DB_CONNECT_RETRY_MAX_DELAY_MS',
+    DATABASE_CONFIGURATION_DEFAULTS.connectRetryMaxDelayMs,
+    1,
+    DATABASE_CONFIGURATION_LIMITS.connectRetryMaxDelayMs,
+    issues,
+  );
+  const connectStartupTimeoutMs = parseInteger(
+    environment.DB_CONNECT_STARTUP_TIMEOUT_MS,
+    'DB_CONNECT_STARTUP_TIMEOUT_MS',
+    DATABASE_CONFIGURATION_DEFAULTS.connectStartupTimeoutMs,
+    1,
+    DATABASE_CONFIGURATION_LIMITS.connectStartupTimeoutMs,
+    issues,
+  );
+
+  if (connectRetryInitialDelayMs > connectRetryMaxDelayMs) {
+    issues.push({
+      variable: 'DB_CONNECT_RETRY_INITIAL_DELAY_MS',
+      code: 'conflict',
+      localizedMessage: messages.retryDelayOrder,
+    });
+  }
+
+  if (connectStartupTimeoutMs < connectionTimeoutMs) {
+    issues.push({
+      variable: 'DB_CONNECT_STARTUP_TIMEOUT_MS',
+      code: 'conflict',
+      localizedMessage: messages.startupTimeoutTooShort,
+    });
+  }
 
   if (poolMin > poolMax) {
     issues.push({
@@ -281,6 +349,10 @@ export function validateDatabaseEnvironment(
       DB_SSL_MODE: sslMode,
       DB_SSL_CA_PATH: caPath,
       DB_APPLICATION_NAME: applicationName,
+      DB_CONNECT_MAX_ATTEMPTS: connectMaxAttempts,
+      DB_CONNECT_RETRY_INITIAL_DELAY_MS: connectRetryInitialDelayMs,
+      DB_CONNECT_RETRY_MAX_DELAY_MS: connectRetryMaxDelayMs,
+      DB_CONNECT_STARTUP_TIMEOUT_MS: connectStartupTimeoutMs,
     },
     issues,
   };

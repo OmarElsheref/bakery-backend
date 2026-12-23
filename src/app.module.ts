@@ -7,6 +7,11 @@ import { LoggingInfrastructureModule } from './infrastructure/logging/logging.mo
 import { SecurityInfrastructureModule } from './infrastructure/security/security.module.js';
 import { HealthInfrastructureModule } from './infrastructure/health/health.module.js';
 import { LifecycleInfrastructureModule } from './infrastructure/lifecycle/lifecycle.module.js';
+import { Environment } from './common/enums/environment.enum.js';
+import { DatabaseModule } from './database/database.module.js';
+
+const databaseRequiredImports =
+  process.env.NODE_ENV === Environment.Production ? [DatabaseModule] : [];
 
 @Module({
   imports: [
@@ -16,6 +21,7 @@ import { LifecycleInfrastructureModule } from './infrastructure/lifecycle/lifecy
     SecurityInfrastructureModule.register(),
     LifecycleInfrastructureModule,
     HealthInfrastructureModule.register(),
+    ...databaseRequiredImports,
   ],
   providers: GLOBAL_HTTP_PROVIDERS,
 })

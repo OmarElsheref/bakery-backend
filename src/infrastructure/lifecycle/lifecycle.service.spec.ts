@@ -79,9 +79,52 @@ describe('ApplicationLifecycleService', () => {
     expect(logger.warn).toHaveBeenCalledTimes(1);
     service.onApplicationShutdown();
   });
+
+  it('runs registered cleanup after active HTTP responses drain', async () => {
+    const order: string[] = [];
+    const { service } = createService(30_000, order);
+    service.registerAfterDrainTask('database', async () => {
+      order.push('database.close');
+    });
+
+    await service.beforeApplicationShutdown('SIGTERM');
+
+    expect(order).toEqual(['http.drained', 'database.close']);
+  });
+
+  it('continues later cleanup tasks and records sanitized cleanup failures', async () => {
+    const { service, logger } = createService();
+    const laterTask = vi.fn(async () => undefined);
+    service.registerAfterDrainTask('database', async () => {
+      throw new Error('postgresql://user:private-secret@localhost/db');
+    });
+    service.registerAfterDrainTask('later', laterTask);
+
+    await service.beforeApplicationShutdown('SIGTERM');
+    service.onApplicationShutdown('SIGTERM');
+
+    expect(laterTask).toHaveBeenCalledOnce();
+    expect(logger.error).toHaveBeenCalledWith(
+      expect.objectContaining({
+        event: 'application.shutdown.cleanup_failed',
+        cleanup: 'database',
+      }),
+      expect.any(String),
+      expect.any(String),
+    );
+    expect(logger.warn).toHaveBeenCalledWith(
+      expect.objectContaining({
+        event: 'application.shutdown.completed_with_errors',
+        cleanupFailures: 1,
+      }),
+      expect.any(String),
+      expect.any(String),
+    );
+    expect(JSON.stringify(logger.error.mock.calls)).not.toContain('private-secret');
+  });
 });
 
-function createService(timeoutMs = 30_000): {
+function createService(timeoutMs = 30_000, order: string[] = []): {
   service: ApplicationLifecycleService;
   logger: Pick<ApplicationLoggerService, 'info' | 'warn' | 'error'>;
   terminate: ReturnType<typeof vi.fn<ProcessTerminator>>;
@@ -97,7 +140,9 @@ function createService(timeoutMs = 30_000): {
     logger as ApplicationLoggerService,
     terminate,
     {
-      waitUntilIdle: vi.fn().mockResolvedValue(undefined),
+      waitUntilIdle: vi.fn(async () => {
+        order.push('http.drained');
+      }),
       beginDraining: vi.fn(),
     } as never,
   );

@@ -14,6 +14,7 @@ import { ApplicationLifecycleService } from './infrastructure/lifecycle/lifecycl
 import { RequestDrainService } from './infrastructure/lifecycle/request-drain.service.js';
 import { installRequestDrainMiddleware } from './infrastructure/lifecycle/request-drain.middleware.js';
 import { setupSwagger } from './infrastructure/swagger/swagger.setup.js';
+import { DatabaseStartupRetryError } from './database/database-startup-retry.js';
 import {
   applySecurityApplicationSettings,
   installSecurityBodyMiddlewares,
@@ -80,11 +81,13 @@ async function bootstrap(): Promise<void> {
       },
       'Application is ready to accept traffic',
     );
-  } catch {
-    logger?.error(
-      { event: 'application.startup.failed' },
-      'Application startup failed',
-    );
+  } catch (error) {
+    if (!(error instanceof DatabaseStartupRetryError)) {
+      logger?.error(
+        { event: 'application.startup.failed' },
+        'Application startup failed',
+      );
+    }
     process.stderr.write('Application bootstrap failed. See application logs.\n');
     if (app === undefined) {
       process.exit(1);

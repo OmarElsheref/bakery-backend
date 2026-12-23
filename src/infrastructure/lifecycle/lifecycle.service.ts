@@ -22,6 +22,9 @@ export class ApplicationLifecycleService
   private currentState = ApplicationState.Starting;
   private shutdownTimer: NodeJS.Timeout | undefined;
   private shutdownSignal: string | undefined;
+  private readonly afterDrainTasks = new Map<string, () => Promise<void>>();
+  private afterDrainPromise: Promise<void> | undefined;
+  private shutdownCleanupFailures = 0;
 
   constructor(
     @Inject(lifecycleConfig.KEY)
@@ -82,6 +85,16 @@ export class ApplicationLifecycleService
     return true;
   }
 
+  registerAfterDrainTask(name: string, task: () => Promise<void>): void {
+    if (this.currentState !== ApplicationState.Starting) {
+      throw new Error('Shutdown cleanup tasks must be registered before shutdown.');
+    }
+    if (this.afterDrainTasks.has(name)) {
+      throw new Error(`Shutdown cleanup task is already registered: ${name}.`);
+    }
+    this.afterDrainTasks.set(name, task);
+  }
+
   onModuleDestroy(): void {
     this.beginShutdown();
   }
@@ -101,6 +114,8 @@ export class ApplicationLifecycleService
       'Active HTTP requests drained',
       ApplicationLifecycleService.name,
     );
+    this.afterDrainPromise ??= this.runAfterDrainTasks();
+    await this.afterDrainPromise;
   }
 
   onApplicationShutdown(signal?: string): void {
@@ -110,22 +125,51 @@ export class ApplicationLifecycleService
     ) {
       this.beginShutdown(signal);
     }
-    this.clearShutdownTimer();
     if (this.currentState === ApplicationState.Stopped) {
       return;
     }
     this.currentState = ApplicationState.Stopped;
-    this.logger.info(
-      { event: 'application.shutdown.completed' },
-      'Application shutdown completed',
-      ApplicationLifecycleService.name,
-    );
+    if (this.shutdownCleanupFailures > 0) {
+      this.logger.warn(
+        {
+          event: 'application.shutdown.completed_with_errors',
+          cleanupFailures: this.shutdownCleanupFailures,
+        },
+        'Application shutdown completed with cleanup errors',
+        ApplicationLifecycleService.name,
+      );
+    } else {
+      this.clearShutdownTimer();
+      this.logger.info(
+        { event: 'application.shutdown.completed' },
+        'Application shutdown completed',
+        ApplicationLifecycleService.name,
+      );
+    }
   }
 
   private clearShutdownTimer(): void {
     if (this.shutdownTimer !== undefined) {
       clearTimeout(this.shutdownTimer);
       this.shutdownTimer = undefined;
+    }
+  }
+
+  private async runAfterDrainTasks(): Promise<void> {
+    for (const [name, task] of this.afterDrainTasks) {
+      try {
+        await task();
+      } catch {
+        this.shutdownCleanupFailures += 1;
+        this.logger.error(
+          {
+            event: 'application.shutdown.cleanup_failed',
+            cleanup: name,
+          },
+          'A registered shutdown cleanup task failed',
+          ApplicationLifecycleService.name,
+        );
+      }
     }
   }
 

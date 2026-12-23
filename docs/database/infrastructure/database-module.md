@@ -27,9 +27,11 @@ The module injects `databaseConfig.KEY`, whose value is created by the existing 
 
 When `NODE_ENV=test`, the provider selects only `TEST_DATABASE_URL` through `requireDatabaseTestUrl`; it never falls back to `DATABASE_URL`. In other environments it requires `DATABASE_URL`. This matters because node-postgres otherwise accepts missing connection details and can read its own `PG*` environment defaults. A missing runtime URL therefore fails with a sanitized configuration error before any connection attempt.
 
-## Why AppModule does not import it yet
+## Production registration and database-independent execution
 
-Development and ordinary E2E startup intentionally work with no database URL. Importing this module constructs a database provider and requires the URL for its environment. `AppModule` therefore does not import `DatabaseModule` in Phase 5.4. A future database-using feature imports it explicitly; Phase 5.5 establishes the application connection/readiness and shutdown policy before root-level registration is considered. Existing routes and health behavior stay independent of PostgreSQL.
+`AppModule` imports `DatabaseModule` when runtime `NODE_ENV=production`. Its lifecycle provider opens and verifies the required database connection during `OnApplicationBootstrap`, before `main.ts` opens the HTTP listener. Missing configuration, permanent failure, retry exhaustion, or deadline exhaustion prevents normal startup. There is no production bypass.
+
+Development and ordinary E2E startup remain database independent. A development or test feature can explicitly import `DatabaseModule`; importing it requires that environment's correct runtime URL and also opts into its startup connection policy. Unit tests and Prisma CLI validation/generation do not import this runtime module. Existing health endpoints are unchanged and no database-specific health endpoint was added.
 
 ## Testing consumers
 
