@@ -12,7 +12,7 @@
 6. For Phase 5.3, read [Prisma CLI configuration](prisma-configuration.md), [schema organization](prisma-schema-organization.md), [CLI commands](prisma-cli-commands.md), [client generation](prisma-client-generation.md), [build integration](prisma-build-integration.md), [migration workflow](migration-workflow-plan.md), and the [verification record](phase-5.3-verification.md).
 7. For Phase 5.4, read the [DatabaseModule guide](database-module.md), [PrismaService guide](prisma-service.md), [PostgreSQL adapter guide](postgresql-adapter.md), [resource ownership](database-resource-ownership.md), and [verification record](phase-5.4-verification.md).
 8. For Phase 5.5, read the [connection lifecycle](connection-lifecycle.md), [retry policy](connection-retry-policy.md), [failure classification](database-failure-classification.md), [graceful shutdown](database-graceful-shutdown.md), and [verification record](phase-5.5-verification.md).
-9. For Phase 5.6, read the [approval-gate and migration verification record](phase-5.6-verification.md) before proposing an executable schema or database command.
+9. For Phase 5.6, read the [foundation schema approval package](../final-review/foundation-schema-approval-package.md) and the [approval-gate and migration verification record](phase-5.6-verification.md) before proposing an executable schema or database command.
 
 The repository uses PostgreSQL 18.7 from the official Docker image, Prisma ORM 7.10.1, and the PostgreSQL driver adapter. The existing project is ESM with NodeNext TypeScript settings. Docker Compose defines a default development service and an isolated test-profile service. Test service credentials, port, database and volume are separate.
 

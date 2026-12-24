@@ -55,6 +55,8 @@ The shadow database is also **unverified**: no isolated disposable shadow target
 
 Before implementation, record owner approval for the exact initial entity set and field-level schema (including `UserIdentifier` and `Branch` if required), resolve or explicitly bound the identity, RBAC, branch, retention, and security questions listed above, and record the UUID strategy and type/default decisions. Then verify an explicitly authorized local development database, its existing state, and a separate disposable shadow database. Only after those gates pass can an initial migration be generated, reviewed, and safely applied.
 
+The proposed field-level review and decision register are now consolidated in the [foundation schema approval package](../final-review/foundation-schema-approval-package.md). This report remains the finding that Phase 5.6 has not created an executable schema or migration.
+
 ## References
 
 - [Phase 4 entity registry](../final-review/database-entity-registry.md)
