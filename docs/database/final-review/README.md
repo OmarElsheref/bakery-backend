@@ -21,6 +21,7 @@ This directory is the consolidated review entry point for the database proposals
 4. Review duplication, normalization, sources of truth, referential actions, constraints, indexes, lifecycles, transactions, concurrency, finance, inventory, production, access, privacy, and event design in the linked review documents.
 5. [Requirements traceability](requirements-traceability-matrix.md), [decision register](consolidated-decision-register.md), [findings](findings-and-resolutions.md), and [remaining blockers](remaining-blockers.md).
 6. [Readiness report](database-design-readiness-report.md), [approval checklist](database-design-approval-checklist.md), and [Phase 5 handoff](phase-5-handoff.md).
+7. For the initial identity/authorization/branch schema, review the [foundation schema approval package](foundation-schema-approval-package.md); it is a proposal for owner decision and does not approve ADR-025 or authorize migration execution.
 
 ## Additional review deliverables
 

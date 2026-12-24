@@ -83,6 +83,10 @@ The [DatabaseModule guide](infrastructure/database-module.md) documents explicit
 
 In production, `AppModule` imports `DatabaseModule`. Its single `DatabaseConnectionLifecycleService` connects the singleton Prisma provider and verifies an actual database operation with read-only `SELECT 1` during `OnApplicationBootstrap`, before `main.ts` listens or marks the application ready. Attempts use bounded exponential delay, jitter, a total attempt count, an overall scheduling deadline, and conservative error classification. Development and ordinary tests remain independent until they explicitly import the database module. During shutdown, retries are cancelled in `OnModuleDestroy`; Prisma disconnect is registered with the existing application lifecycle and runs after HTTP request draining. `PrismaPg` owns the internal pool because it receives `PoolConfig`, and Prisma `$disconnect()` disposes it. No separate `Pool.end()`, database health endpoint, business query, model, table, or migration was added. See the [lifecycle guide](infrastructure/connection-lifecycle.md), [retry policy](infrastructure/connection-retry-policy.md), [shutdown sequence](infrastructure/database-graceful-shutdown.md), [failure classification](infrastructure/database-failure-classification.md), and [verification record](infrastructure/phase-5.5-verification.md).
 
+## Phase 5.6.1 — Foundation schema approval preparation
+
+The [foundation schema approval package](final-review/foundation-schema-approval-package.md) consolidates the proposed eight-model foundation, complete field definitions, relationships, constraints, indexes, compatibility findings, and owner decisions. It keeps ADR-025 and all proposed schema decisions unapproved. Phase 5.6.2 must wait for explicit owner approval and separately verify the local development and shadow database targets.
+
 ## Current implementation facts
 
 - The application is a NestJS/TypeScript modular-monolith foundation.
