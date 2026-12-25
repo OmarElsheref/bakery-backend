@@ -2,6 +2,8 @@
 
 > **Status: PROPOSED — owner review required.** These patterns guide a future conceptual model; they are not an ERD or approved entity inventory.
 
+**Phase 5.6.1 foundation exception:** All foreign keys among the eight approved foundation models use `ON DELETE RESTRICT` and `ON UPDATE RESTRICT`, with immutable IDs and preserved history (FS-016). That does not approve unrelated cross-domain edges or personal-data retention periods. See the [foundation relationship registry](final-review/foundation-schema-final-specification.md#5-relationship-registry-and-erd).
+
 ## Cardinality patterns
 
 | Relationship | Proposed representation | Key point |

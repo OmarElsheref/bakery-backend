@@ -1,5 +1,9 @@
 # Master database ERD
 
+## Foundation approval overlay
+
+The diagrams below remain a proposed logical cross-domain ERD. Phase 5.6.1 owner approval covers only the eight-model foundation subgraph: User, UserIdentifier, UserCredential, Role, Permission, RolePermission, UserRoleAssignment and Branch, with the relationships/actions listed in the [final foundation specification](foundation-schema-final-specification.md). It does not approve all diagram associations or other model groups and does not authorize executable schema or migration work.
+
 The full logical ERD is partitioned into ten readable domain diagrams because a single 327-entity drawing would not be practical to inspect or render. The [relationship registry](relationship-registry.md) is the canonical edge index and includes all documented relationships, cardinality notation, and source links.
 
 ## High-level domain relationship graph

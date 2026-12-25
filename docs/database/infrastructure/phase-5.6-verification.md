@@ -2,7 +2,7 @@
 
 ## Result
 
-**Status: BLOCKED before executable schema implementation.** The repository has no explicit owner approval for any candidate foundation entity or its field-level rules. Phase 5.6 §3 says proposed documentation is not approval and requires stopping executable schema work when no legitimate foundation model is approved. The current task authorizes this phase, but it does not record approval of a particular model, field, lifecycle, or database invariant.
+**Status: Phase 5.6.1 documentation reconciled; executable schema and migration remain BLOCKED.** The owner explicitly approved FS-001–FS-018 for exactly eight foundation models, with no rejections or additional comments. The [owner record](../final-review/foundation-schema-owner-approval.md) and [final specification](../final-review/foundation-schema-final-specification.md) capture the scope. Remaining statuses, defaults, predicates, SQL compatibility and environment checks are listed in the [remaining-decision register](../final-review/foundation-schema-remaining-decisions.md). This approval does not authorize Phase 5.6.2.
 
 No Prisma model, migration, migration script, seed, database record, or runtime behavior was added or changed. No database connection or database-dependent command was run.
 
@@ -16,22 +16,21 @@ No Prisma model, migration, migration script, seed, database record, or runtime 
 - `DATABASE_URL` and `TEST_DATABASE_URL` are unset in the process environment. All supported local development and test `.env*` files are absent. `.env.example` is only a sample and does not identify an authorized live target.
 - Phase 5.1 records that Windows denied publishing the development PostgreSQL host port, the dev container was stopped, and its named volume remains. The current database contents and migration history therefore cannot be verified; the database must not be assumed empty. The test-profile database has not been verified.
 
-The safe, non-database command `npm.cmd run prisma:version` passed and reported Prisma CLI/Client 7.10.1 on Windows with Node.js 24.21.0. No schema-format, validation, generation, build, lint, or regression command was run for this blocked attempt because there was no approved executable schema or code change to validate.
+The safe, non-database command `npm.cmd run prisma:version` passed and reported Prisma CLI/Client 7.10.1 on Windows with Node.js 24.21.0 in the earlier Phase 5.6 assessment. No schema-format, validation, generation, build, lint, or regression command was run in Phase 5.6.1; this work only reconciles documentation.
 
-## Approval gate findings
+## Phase 5.6.1 owner approval and residual design gate
 
-The final entity registry marks its logical entities **PROPOSED**. ADR-003 states no identity policy or schema is approved; ADR-004 states no branch policy or schema is approved; ADR-025 is proposed and its approval record is empty. The owner checklist remains unchecked. The open-question register still marks the relevant questions as owner decisions.
+Owner recommendation approval is **APPROVED** for FS-001–FS-018 within the qualifications recorded in the owner approval file. The approved foundation set is exactly `User`, `UserIdentifier`, `UserCredential`, `Role`, `Permission`, `RolePermission`, `UserRoleAssignment`, and `Branch`. `UserIdentifier` is the email/phone source; the Branch and RBAC relations are included as approved dependencies. The approved directions include Argon2id/12–128 verifier policy, verified identifier before normal login, DB UUIDv7 on PostgreSQL 18 (conditional verification), `TIMESTAMPTZ(3)` and DB-managed timestamps, dynamic RBAC/scopes, bilingual field changes, RESTRICT actions, reviewed named constraints/indexes/custom SQL, and three isolated target names.
 
-| Candidate scope | Exact unresolved design inputs that affect executable schema | Evidence |
+This does not mean every proposed field default, status literal, transition, exact partial-index predicate, actor consistency rule or normalization algorithm is approved. The old Phase 4 documents retain proposal context; the [final foundation specification](../final-review/foundation-schema-final-specification.md) controls the current bounded field design. The [remaining-decision register](../final-review/foundation-schema-remaining-decisions.md) counts 15 schema implementation decision/verification groups and separately lists registration/authentication work that is not required for the empty foundation schema.
+
+| Candidate scope | Current approved direction | Still open / blocked detail |
 | --- | --- | --- |
-| `User` and the identity dependency `UserIdentifier` | User account states and transitions; `preferred_language` requirements; `authorization_version` behavior; whether email must be verified and which operations require it; phone verification, phone sharing, login eligibility, canonicalization, and uniqueness. | ADR-003; identity dictionary entries 1–2; OQ-ID-001, OQ-ID-002, OQ-ID-006/007; OQ-DATA-001. |
-| `UserCredential` | Whether local password credentials are required; approved password length/composition and breached-password checks; hash algorithm and parameters; lockout/throttling; credential change/revocation effects. The documented Argon2id and length examples are proposals. | ADR-003; identity dictionary entry 3; OQ-ID-006/007. |
-| `Role`, `Permission`, and `RolePermission` | Initial role and permission catalogues; fixed versus custom roles; codes and protection rules; permission lifecycle; grant/revoke authority; approval and audit fields. | ADR-003; identity dictionary entries 11–13; OQ-ORG-004, OQ-ADM-001, OQ-AUD-001/002. |
-| `UserRoleAssignment` and its `Branch` dependency | Business versus branch scope rules; branch consistency and membership requirements; multiple-role behavior; active-assignment uniqueness and history; effective/expiry policy; approver and self-escalation controls. | ADR-003/004; identity dictionary entry 14; OQ-ORG-003/004, OQ-ADM-001. |
-| `Branch` | Required bilingual names and address/contact fields; code normalization; phone/country and coordinate rules; lifecycle values and transition authority; archive actor/time rules; timezone and operational semantics. | ADR-004; organization dictionary entry 8; OQ-ORG-001/003/004, OQ-ADM-001, OQ-DATA-001 and OQ-AUD-001/002. |
-
-The candidate list is therefore not dependency-complete under an approved design: the canonical identity proposal requires `UserIdentifier`, while scoped assignments require the separately proposed Organization-owned `Branch`. Neither dependency has approval evidence. UUIDv7 is also only a candidate in the dictionaries; no executable identifier default can be chosen from those proposals. No subset can be selected without turning a proposed decision into an approved one.
-
+| User / UserIdentifier | UserIdentifier is canonical email/phone source; normal login needs verified identifier; lifecycle/history preserved. | Exact account/verification status values and transitions; email algorithm; identifier reuse/race/recovery policy; candidate defaults. |
+| UserCredential | Optional one-to-one verifier; Argon2id, 12–128, version/change time. | Parameter benchmark, character count, rehash and invalidation are later authentication details. |
+| Role / Permission / RolePermission | Dynamic entities, explicit grant history and active uniqueness. | Code catalogues, exact lifecycle values/predicates, sensitive-action approvals and actor/time checks. |
+| UserRoleAssignment / Branch | BUSINESS/BRANCH shape and Branch FK; historical assignment; direct self-grant prevention; Branch field set approved. | Assignment/branch status values, transition and archive consistency, role-policy/application checks. |
+| PostgreSQL/Prisma | PostgreSQL 18 and database UUIDv7/TIMESTAMPTZ(3) direction. | Actual server and installed-toolchain compatibility, exact DDL, custom SQL and trigger behavior. |
 ## Database and migration safety
 
 The intended database target is **unverified** because there is no configured local URL, the host-accessible dev service was previously blocked, and existing contents cannot be inspected safely. The migration history is unknown at the database level even though the repository migration directory is empty. No reset, baseline, reconciliation, migration creation, deployment, or schema introspection was attempted.
@@ -43,20 +42,17 @@ The shadow database is also **unverified**: no isolated disposable shadow target
 | Check | Result |
 | --- | --- |
 | Installed Prisma version | Passed: 7.10.1 CLI and Client. |
-| Design approval gate | Blocked: all relevant executable entity designs remain proposed; no owner approval evidence is recorded. |
-| Schema formatting, validation, and generation for Phase 5.6 models | Not run: there are no approved models to implement. |
-| Initial migration generation and SQL review | Blocked: no approved schema and no generated SQL. |
+| Owner recommendation approval | Passed for FS-001–FS-018 within scope and conditions; see owner record. |
+| Schema formatting, validation, and generation for Phase 5.6 models | Not run: Phase 5.6.1 was documentation-only; executable schema work remains separately gated. |
+| Initial migration generation and SQL review | Blocked: residual schema decisions, compatibility checks, and separate implementation authorization remain outstanding. |
 | Migration application, status, and actual PostgreSQL schema inspection | Blocked: target and existing database state are unverified. |
 | Shadow database verification and clean replay | Blocked: no isolated disposable shadow/test target is verified. |
 | Build, lint, unit tests, and E2E tests | Not run: no source or schema changes were made. |
 | Destructive operations, production access, Git/GitHub commands | None performed. |
 
-## Required next decisions
+## Required next steps
 
-Before implementation, record owner approval for the exact initial entity set and field-level schema (including `UserIdentifier` and `Branch` if required), resolve or explicitly bound the identity, RBAC, branch, retention, and security questions listed above, and record the UUID strategy and type/default decisions. Then verify an explicitly authorized local development database, its existing state, and a separate disposable shadow database. Only after those gates pass can an initial migration be generated, reviewed, and safely applied.
-
-The proposed field-level review and decision register are now consolidated in the [foundation schema approval package](../final-review/foundation-schema-approval-package.md). This report remains the finding that Phase 5.6 has not created an executable schema or migration.
-
+Complete the residual specification and compatibility decisions in [foundation-schema-remaining-decisions.md](../final-review/foundation-schema-remaining-decisions.md). Keep the environment gate blocked until the local development, test and shadow targets, contents, versions and permissions are independently verified. Any later Phase 5.6.2 schema authoring or migration execution requires separate explicit owner authorization after those gates are satisfied. Phase 5.6.1 does not start 5.6.2.
 ## References
 
 - [Phase 4 entity registry](../final-review/database-entity-registry.md)

@@ -1,13 +1,13 @@
 # ADR 025: Consolidated database design baseline
 
-- **Status:** Proposed for owner review; not approved
+- **Status:** Proposed overall; scoped Phase 5.6.1 recommendations FS-001–FS-018 are owner-approved within their recorded limits. This ADR is not Accepted as a whole.
 - **Date:** 2026-12-18
 - **Scope:** Consolidated review of database design documentation in Phases 4.1-4.11 and proposed handoff to Phase 5
 - **Supersedes:** None
 
 ## Context
 
-The repository contains database design proposals across ten domain phases plus Phase 4.1 standards. Entity names, relationship references, file metadata, domain ownership, and implementation readiness need a common review point before PostgreSQL and Prisma work. Source documents differ in field-level detail, business open questions remain unresolved, and PostgreSQL and Prisma versions are not pinned. No owner evidence authorizes promoting proposals or closing questions.
+The repository contains database design proposals across ten domain phases plus Phase 4.1 standards. Entity names, relationship references, file metadata, domain ownership, and implementation readiness need a common review point before PostgreSQL and Prisma work. Source documents differ in field-level detail and business open questions remain unresolved. At the time this ADR was drafted, no owner approval was recorded; the later Phase 5.6.1 approval is limited to FS-001–FS-018 and does not close other questions or accept this ADR as a whole.
 
 ## Proposed decision
 
@@ -16,7 +16,7 @@ The repository contains database design proposals across ten domain phases plus 
 3. Treat 580 consolidated relationship assertions as a review index of diagram evidence, not proof that every association is a validated foreign key.
 4. Preserve one business with multiple branches, modular-monolith ownership, customer ownership checks, dynamic RBAC, guest browsing, and existing bilingual/versioned API conventions. Do not add tenant IDs, microservices, or distributed infrastructure.
 5. Reconcile file storage identity through proposed File/FileVersion records and typed domain attachment records; retain each domain's purpose, access policy, and lifecycle.
-6. Keep source OQs, ADR status, requirement identifiers, and classifications unchanged. Recommendations remain proposed until an owner records explicit approval.
+6. Keep source OQs, requirement identifiers, and classifications unchanged. The FS-001–FS-018 foundation recommendation set is approved within the separate Phase 5.6.1 record; all other recommendations and unresolved details retain their prior status.
 7. Use CONDITIONALLY_READY as the review outcome: the design can be reviewed and bounded Phase 5 planning can proceed after platform choices, while each business schema remains gated by relevant owner decisions and field-level approval.
 8. Follow the proposed Phase 5.1-5.12 handoff only after separate owner authorization. This ADR does not authorize Phase 5 implementation.
 
@@ -40,7 +40,7 @@ The repository contains database design proposals across ten domain phases plus 
 
 ## Approval record
 
-No owner approval is recorded. The project owner may accept, amend, or reject this ADR and should record decision, date, scope, and affected OQs here and in source registers.
+**Scoped approval recorded:** The owner approved FS-001–FS-018 on 2026-12-24 as stated in the owner-provided Phase 5.6.1 instructions. The approval covers the exact eight-model foundation scope and explicit recommendations/conditions only. It does not constitute acceptance of ADR-025 as a whole: the 327-entity baseline, 580 relationship assertions, cross-domain policies, source OQs, and implementation/environment gates are not collectively approved. The exact foundation residual decisions are listed in [foundation-schema-remaining-decisions.md](../database/final-review/foundation-schema-remaining-decisions.md). ADR status therefore remains **Proposed overall; partially approved scope recorded**, not Accepted.
 
 ## Related
 

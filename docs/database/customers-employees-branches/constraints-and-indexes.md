@@ -1,6 +1,6 @@
 # Customers, Employees, and Branches Constraints and Indexes
 
-> **Status: Proposed.** Constraints are design candidates, not generated or validated migrations. Partial indexes or range constraints must be checked against the pinned PostgreSQL/Prisma versions.
+> **Status: Mixed after Phase 5.6.1.** Foundation Branch requirements (paired/bounded coordinates, required bilingual names, timezone, archive/history and RESTRICT actions) are approved in direction. Exact branch status/archive predicates and all non-foundation domain constraints remain proposed. Partial indexes and custom SQL require Prisma/PostgreSQL compatibility verification before implementation.
 
 ## Durable local constraints
 

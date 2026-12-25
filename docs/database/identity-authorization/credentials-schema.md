@@ -1,6 +1,6 @@
 # Password Credentials Schema
 
-> **Status: Proposed.** Argon2id and the numeric length bounds below are recommendations from the Phase 4.2 brief, not approved account policy. Exact parameter tuning belongs to a security review against deployment hardware.
+> **Status: Foundation credential direction approved in Phase 5.6.1; authentication implementation remains deferred.** The owner approved optional one-to-one `UserCredential`, Argon2id, password length 12–128, verifier-only storage, version tracking, and change-time tracking. Exact character-count semantics, Argon2id cost tuning, rehash and invalidation policy remain open. See the [final specification](../final-review/foundation-schema-final-specification.md).
 
 ## Entity: `UserCredential` → `user_credentials`
 
@@ -8,14 +8,14 @@
 
 | Database column | Prisma field | Proposed PostgreSQL type | Null/default | Meaning |
 | --- | --- | --- | --- | --- |
-| `id` | `id` | `uuid` | PK; UUIDv7 candidate | Credential record ID. |
+| `id` | `id` | `uuid` | PK; DB UUIDv7 (`uuidv7()`), conditional on compatibility | Credential record ID. |
 | `user_id` | `userId` | `uuid` | NOT NULL UNIQUE FK → `users.id` | Enforces at most one local password credential per principal. |
 | `password_hash` | `passwordHash` | `text` | NOT NULL | Self-describing Argon2id verifier including salt and cost parameters as encoded by the reviewed implementation. Never return or log. |
 | `hash_format_version` | `hashFormatVersion` | `smallint` | NOT NULL DEFAULT 1; CHECK > 0 | Application-controlled interpretation/upgrade marker; not a substitute for the encoded algorithm identifier. |
 | `credential_version` | `credentialVersion` | `integer` | NOT NULL DEFAULT 1; CHECK > 0 | Incremented on credential reset/change/revocation if used to invalidate authenticated state. Sessions may snapshot it; implementation must define enforcement. |
 | `password_changed_at` | `passwordChangedAt` | `timestamptz` | NOT NULL on credential creation | Latest successful set/change event. |
-| `created_at` | `createdAt` | `timestamptz` | NOT NULL; DB default proposed | Record creation instant. |
-| `updated_at` | `updatedAt` | `timestamptz` | NOT NULL; authority TBD | Hash/format update instant. |
+| `created_at` | `createdAt` | `timestamptz(3)` | NOT NULL; DB default | Record creation instant. |
+| `updated_at` | `updatedAt` | `timestamptz(3)` | NOT NULL; DB default and trigger | Hash/format update instant; no concurrent Prisma `@updatedAt`. |
 
 **Keys/actions:** PK `id`; unique `user_id`; FK `user_id → users.id ON DELETE RESTRICT`. Hard-delete only through controlled user-data lifecycle after sessions/tokens are revoked and retention obligations are reviewed; normal account closure changes status and revokes sessions.
 

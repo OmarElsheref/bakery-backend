@@ -2,6 +2,8 @@
 
 > **All policies below remain OPEN / OWNER DECISION REQUIRED in their source registers unless explicitly approved there.** Phase 4.3 records a reviewable proposal only.
 
+**Phase 5.6.1 reconciliation:** The owner separately approved the Phase 5.6.1 Branch foundation field set and lifecycle direction. The required bilingual names, IANA timezone with no default, historical archive and no destructive cascade are not open questions now. Exact branch status values/transitions, archive actor/time consistency, and unrelated profile/employment/schedule/business behavior remain open. See [remaining foundation decisions](../final-review/foundation-schema-remaining-decisions.md).
+
 ## Customer and checkout decisions
 
 | Source | Decision still needed | Schema/workflow impact |

@@ -2,6 +2,8 @@
 
 > **Status: PROPOSED — owner review required.** Retention periods, deletion rights, audit immutability, and legal/accounting obligations are not selected here.
 
+**Phase 5.6.1 foundation exception:** The owner approved DB-generated creation instants, trigger-managed `updated_at`, explicit lifecycle/history preservation, and RESTRICT FK actions for the eight foundation models. This is not approval of indefinite personal-data retention, anonymization/deletion policy, or a particular status vocabulary. See the [foundation specification](final-review/foundation-schema-final-specification.md) and [remaining decisions](final-review/foundation-schema-remaining-decisions.md).
+
 ## Lifecycle stages
 
 For each future entity, document its owner, creation source, allowed state changes, retention class, deletion/archive behavior, and whether it is historical evidence. A lifecycle can include creation, correction, archival, anonymization, and final deletion; not every record needs every stage. Do not use a generic `deletedAt` to represent cancellation, expiry, inactive status, legal hold, and privacy deletion at once.

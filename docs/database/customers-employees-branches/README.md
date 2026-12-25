@@ -2,6 +2,8 @@
 
 > **Status: Proposed design for review.** This is conceptual/logical modeling with illustrative physical details. It does not approve open business policy or create application behavior, executable Prisma schema, or database objects.
 
+**Phase 5.6.1 update:** The owner approved the bounded Branch foundation field set and explicit FS-014–FS-016 directions. The other ten Phase 4.3 entity proposals and all exact branch status/transition details remain proposed or open. See the [final foundation specification](../final-review/foundation-schema-final-specification.md).
+
 ## Scope and boundaries
 
 Phase 4.3 designs Customer Management and Organization-owned customer profiles, saved addresses, employee records, organizational catalogues, branch assignments, branches, schedules, and lifecycle evidence. It follows the [Phase 4.1 database standards](../README.md), preserves the approved single-business/multiple-branch architecture, and reuses the unified `User` principal and scoped `UserRoleAssignment` from [Phase 4.2](../identity-authorization/README.md).

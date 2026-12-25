@@ -1,6 +1,6 @@
 # Foundation database schema approval package
 
-> **Purpose:** project-owner review before Phase 5.6.2 implementation. This package records recommendations and existing proposals. It does not approve them, change any ADR status, create Prisma models, or authorize a database command. All owner approval boxes below are intentionally unchecked.
+> **Purpose and current status:** historical proposal package reconciled by the owner-provided Phase 5.6.1 approval. FS-001–FS-018 are now approved within the specific scope and conditions in [the owner approval record](foundation-schema-owner-approval.md). This package does not authorize Prisma models, a database command, or migration execution. The [final specification](foundation-schema-final-specification.md) and [remaining-decision register](foundation-schema-remaining-decisions.md) are the current source for field details and unresolved choices.
 
 ## 1. Executive summary
 
@@ -10,7 +10,7 @@ The recommended first schema contains exactly eight models: `User`, `UserIdentif
 
 This set is a foundation schema, not a working authentication or authorization system. It does not include sessions, recovery proofs, MFA, legal consent, customer/employee profiles, employee-to-branch membership, security-event storage, role seeds, permission seeds, APIs, or services. The absence of `full_name` from `User`, `UserIdentifier`, and the Phase 4.3 `CustomerProfile` proposal is a documented requirements-to-model gap: FR-ID-001 is `DESIGN_DERIVED` and its destination must be resolved before implementing registration, but it does not require a ninth table for this foundation migration.
 
-The eight models remain proposals. **There are 18 unresolved package decisions: 15 block schema approval, FS-018 blocks migration operations, and FS-002/FS-010 do not block this empty-table migration.** No seed rows are proposed.
+The owner approved the recommendation scope for all eight models in Phase 5.6.1. **FS-001–FS-018 are approved within the explicit limits below.** Fifteen remaining decision/compatibility groups block executable schema authoring; environment verification separately blocks migration execution. No seed rows are proposed.
 
 ## 2. Documents reviewed and decision status
 
@@ -31,20 +31,20 @@ The review used the repository files as the source of truth:
 
 ### What remains proposed
 
-ADR-003 explicitly says no identity policy or schema is approved. ADR-004 says no branch policy or schema is approved. ADR-025 is proposed and has no approval record. The canonical registry labels the entities `PROPOSED`; the owner checklist is unchecked. Dynamic RBAC, field types/lengths/defaults, lifecycle values, indexes, and relationship policies below are recommendations until accepted.
+ADR-003, ADR-004 and ADR-025 remain proposed overall, with the scoped Phase 5.6.1 owner approval now recorded. The canonical registry marks only the eight foundation scopes as approved; field details and unrelated entities remain proposed or open. Dynamic RBAC shape, selected types/timestamp/UUID direction, scope shape and referential actions are approved as specified; exact lifecycle values, several defaults/predicates and technical SQL details remain open.
 
 ## 3. Recommended initial model set
 
 | Model / table | Owner and required relations | Security/lifecycle boundary | Current approval status | Source specification |
 | --- | --- | --- | --- | --- |
-| `User` / `users` (ENT-001) | Identity root; referenced by identifiers, credential, role/grant actors, and branch archive actor. | Principal status; no email/phone/password on row; anonymization is policy controlled. | **PROPOSED** | [Identity schema](../identity-authorization/identity-schema.md) |
-| `UserIdentifier` / `user_identifiers` (ENT-002) | Identity; required `user_id` → User. | PII/login value; never logged; retire rather than delete where history is referenced. | **PROPOSED** | [Identity schema](../identity-authorization/identity-schema.md) |
-| `UserCredential` / `user_credentials` (ENT-003) | Identity; required unique `user_id` → User; row optional for a User. | Critical verifier; never plaintext, returned, logged, or indexed by hash. | **PROPOSED** | [Credential schema](../identity-authorization/credentials-schema.md) |
-| `Role` / `roles` (ENT-011) | Identity; optional self-reference and creator → User; parent of permissions/assignments. | Protected roles are not modified by ordinary operations; archive when referenced. | **PROPOSED** | [Roles and permissions](../identity-authorization/roles-permissions-schema.md) |
-| `Permission` / `permissions` (ENT-012) | Identity; parent of role-permission grants. | Backend-controlled catalogue; deprecate, do not delete referenced definitions. | **PROPOSED** | [Roles and permissions](../identity-authorization/roles-permissions-schema.md) |
-| `RolePermission` / `role_permissions` (ENT-013) | Identity; required Role and Permission; optional grant/approval actor FKs → User. | Retain grant/revoke evidence; regrant with a new row. | **PROPOSED** | [Roles and permissions](../identity-authorization/roles-permissions-schema.md) |
-| `UserRoleAssignment` / `user_role_assignments` (ENT-014) | Identity; required User and Role; optional Branch by scope; optional actor FKs → User. | Access-grant history; direct self-grant denied under proposed policy; preserve revoked/expired rows. | **PROPOSED** | [Scoped authorization](../identity-authorization/scoped-authorization-schema.md) |
-| `Branch` / `branches` (ENT-028) | Organization; optional archive actor → User; target of branch assignment FK. | Public contact/location facts; archive and preserve referencing history. | **PROPOSED** | [Branch schema](../customers-employees-branches/branch-schema.md) |
+| `User` / `users` (ENT-001) | Identity root; referenced by identifiers, credential, role/grant actors, and branch archive actor. | Principal status; no email/phone/password on row; anonymization is policy controlled. | **FOUNDATION SCOPE APPROVED; FIELD DETAILS OPEN** | [Identity schema](../identity-authorization/identity-schema.md) |
+| `UserIdentifier` / `user_identifiers` (ENT-002) | Identity; required `user_id` → User. | PII/login value; never logged; retire rather than delete where history is referenced. | **FOUNDATION SCOPE APPROVED; FIELD DETAILS OPEN** | [Identity schema](../identity-authorization/identity-schema.md) |
+| `UserCredential` / `user_credentials` (ENT-003) | Identity; required unique `user_id` → User; row optional for a User. | Critical verifier; never plaintext, returned, logged, or indexed by hash. | **FOUNDATION SCOPE APPROVED; FIELD DETAILS OPEN** | [Credential schema](../identity-authorization/credentials-schema.md) |
+| `Role` / `roles` (ENT-011) | Identity; optional self-reference and creator → User; parent of permissions/assignments. | Protected roles are not modified by ordinary operations; archive when referenced. | **FOUNDATION SCOPE APPROVED; FIELD DETAILS OPEN** | [Roles and permissions](../identity-authorization/roles-permissions-schema.md) |
+| `Permission` / `permissions` (ENT-012) | Identity; parent of role-permission grants. | Backend-controlled catalogue; deprecate, do not delete referenced definitions. | **FOUNDATION SCOPE APPROVED; FIELD DETAILS OPEN** | [Roles and permissions](../identity-authorization/roles-permissions-schema.md) |
+| `RolePermission` / `role_permissions` (ENT-013) | Identity; required Role and Permission; optional grant/approval actor FKs → User. | Retain grant/revoke evidence; regrant with a new row. | **FOUNDATION SCOPE APPROVED; FIELD DETAILS OPEN** | [Roles and permissions](../identity-authorization/roles-permissions-schema.md) |
+| `UserRoleAssignment` / `user_role_assignments` (ENT-014) | Identity; required User and Role; optional Branch by scope; optional actor FKs → User. | Access-grant history; direct self-escalation prevention is owner-approved; preserve revoked/expired rows. | **FOUNDATION SCOPE APPROVED; FIELD DETAILS OPEN** | [Scoped authorization](../identity-authorization/scoped-authorization-schema.md) |
+| `Branch` / `branches` (ENT-028) | Organization; optional archive actor → User; target of branch assignment FK. | Public contact/location facts; archive and preserve referencing history. | **FOUNDATION SCOPE APPROVED; FIELD DETAILS OPEN** | [Branch schema](../customers-employees-branches/branch-schema.md) |
 
 ### Dependency conclusion
 
@@ -71,9 +71,9 @@ flowchart TD
 
 ## 4. Complete proposed field-level specifications
 
-The scalar mappings below follow Prisma ORM 7 conventions: UUID is represented by Prisma `String` with PostgreSQL `uuid`; bounded strings use `String` with `@db.VarChar(n)`/`@db.Char(n)`; `integer` uses `Int`; `smallint` uses `Int @db.SmallInt`; timestamps use `DateTime` with an explicit PostgreSQL `timestamptz` native type; coordinates use `Decimal @db.Decimal(9, 6)`. Timestamp precision is not supplied by the source design and remains a decision. A precision of 3 is recommended to align with JavaScript `Date` millisecond precision, but is not approved.
+The scalar mappings below follow Prisma ORM 7 conventions: UUID is represented by Prisma `String` with PostgreSQL `uuid`; bounded strings use `String` with `@db.VarChar(n)`/`@db.Char(n)`; `integer` uses `Int`; `smallint` uses `Int @db.SmallInt`; timestamps use `DateTime` with PostgreSQL `timestamptz(3)` for this foundation (FS-008); coordinates use `Decimal @db.Decimal(9, 6)`.
 
-Every Prisma model and field should map explicitly to its snake_case table/column. The recommendations in the default column are not approved schema. A UUIDv7 database default is recommended in FS-007; source dictionaries currently say only “UUIDv7 candidate.”
+Every Prisma model and field should map explicitly to its snake_case table/column. The default column is a historical proposal where not explicitly settled by FS-001–FS-018. Database-generated UUIDv7 is approved directionally in FS-007, subject to PostgreSQL 18/toolchain verification; exact SQL still needs compatibility validation.
 
 ### `User` → `users`
 
@@ -81,13 +81,13 @@ Purpose: stable Identity principal; not a customer or employee profile. No email
 
 | Prisma field | PostgreSQL column | Prisma type / PostgreSQL native type | Nullability and current proposed default | Meaning |
 | --- | --- | --- | --- | --- |
-| `id` | `id` | `String @db.Uuid` / `uuid` | Required PK; UUIDv7 candidate, generator TBD. | Immutable principal key. |
+| `id` | `id` | `String @db.Uuid` / `uuid` | Required PK; database-generated UUIDv7 (`uuidv7()`), subject to PostgreSQL 18/toolchain verification. | Immutable principal key. |
 | `accountStatus` | `account_status` | `String @db.Text` / `text` | Required; no default. Candidate: `PENDING_ACTIVATION`, `ACTIVE`, `SUSPENDED`, `DEACTIVATED`, `ANONYMIZED`. | Account lifecycle state. |
 | `preferredLanguage` | `preferred_language` | `String @db.VarChar(2)` / `varchar(2)` | Required; caller supplied, no default. | `en` or `ar` in the current proposal. |
 | `authorizationVersion` | `authorization_version` | `Int @db.Integer` / `integer` | Required; proposed default `1`. | Cache/token invalidation counter; affected assignments/role-permission changes must bump users transactionally in future services. |
-| `lastSuccessfulLoginAt` | `last_successful_login_at` | `DateTime` / `timestamptz` (precision TBD) | Optional; no default. | Last successful authentication instant; failures do not update it. |
-| `createdAt` | `created_at` | `DateTime` / `timestamptz` (precision TBD) | Required; database default proposed, exact default authority/precision not approved. | UTC creation instant. |
-| `updatedAt` | `updated_at` | `DateTime` / `timestamptz` (precision TBD) | Required; update authority/default TBD. | UTC last mutable account change. |
+| `lastSuccessfulLoginAt` | `last_successful_login_at` | `DateTime` / `timestamptz(3)` | Optional; no default. | Last successful authentication instant; failures do not update it. |
+| `createdAt` | `created_at` | `DateTime` / `timestamptz(3)` | Required; database-generated at approved `TIMESTAMPTZ(3)` precision. | UTC creation instant. |
+| `updatedAt` | `updated_at` | `DateTime` / `timestamptz(3)` | Required; initial DB default plus trigger-managed updates at `TIMESTAMPTZ(3)`. | UTC last mutable account change. |
 
 ### `UserIdentifier` → `user_identifiers`
 
@@ -95,7 +95,7 @@ Purpose: exact email/phone value linked to a principal, with verification and ch
 
 | Prisma field | PostgreSQL column | Prisma type / PostgreSQL native type | Nullability and current proposed default | Meaning |
 | --- | --- | --- | --- | --- |
-| `id` | `id` | `String @db.Uuid` / `uuid` | Required PK; UUIDv7 candidate, generator TBD. | Identifier-row key. |
+| `id` | `id` | `String @db.Uuid` / `uuid` | Required PK; database-generated UUIDv7 (`uuidv7()`), subject to PostgreSQL 18/toolchain verification. | Identifier-row key. |
 | `userId` | `user_id` | `String @db.Uuid` / `uuid` | Required FK → `users.id`. | Owning principal. |
 | `identifierKind` | `identifier_kind` | `String @db.Text` / `text` | Required; no default. Candidate `EMAIL` or `PHONE`. | Identifier type. |
 | `canonicalValue` | `canonical_value` | `String @db.Text` / `text` | Required; no default. | Normalized uniqueness/login lookup value; sensitive and never logged. |
@@ -103,10 +103,10 @@ Purpose: exact email/phone value linked to a principal, with verification and ch
 | `loginEnabled` | `login_enabled` | `Boolean` / `boolean` | Required; proposed default `false`. | Whether lookup may authenticate; enable only under approved uniqueness/verification policy. |
 | `isPrimary` | `is_primary` | `Boolean` / `boolean` | Required; proposed default `false`. | Preferred contact of this kind; does not imply login or verification. |
 | `verificationState` | `verification_state` | `String @db.Text` / `text` | Required; no default. Candidate `UNVERIFIED`, `VERIFIED`, `REJECTED`. | Current verification state. |
-| `verifiedAt` | `verified_at` | `DateTime` / `timestamptz` (precision TBD) | Optional; no default. | Verification instant. |
+| `verifiedAt` | `verified_at` | `DateTime` / `timestamptz(3)` | Optional; no default. | Verification instant. |
 | `identifierRevision` | `identifier_revision` | `Int @db.Integer` / `integer` | Required; proposed default `1`; positive. | Revision for the rare in-place change; preferred flow creates a new identifier row. |
-| `createdAt` | `created_at` | `DateTime` / `timestamptz` (precision TBD) | Required; database default proposed. | UTC creation instant. |
-| `retiredAt` | `retired_at` | `DateTime` / `timestamptz` (precision TBD) | Optional; no default. | Retires an old identifier while retaining evidence/history. |
+| `createdAt` | `created_at` | `DateTime` / `timestamptz(3)` | Required; database-generated at approved `TIMESTAMPTZ(3)` precision. | UTC creation instant. |
+| `retiredAt` | `retired_at` | `DateTime` / `timestamptz(3)` | Optional; no default. | Retires an old identifier while retaining evidence/history. |
 
 ### `UserCredential` → `user_credentials`
 
@@ -114,14 +114,14 @@ Purpose: optional one-to-one local password verifier. Never store plaintext, pas
 
 | Prisma field | PostgreSQL column | Prisma type / PostgreSQL native type | Nullability and current proposed default | Meaning |
 | --- | --- | --- | --- | --- |
-| `id` | `id` | `String @db.Uuid` / `uuid` | Required PK; UUIDv7 candidate, generator TBD. | Credential-row key. |
+| `id` | `id` | `String @db.Uuid` / `uuid` | Required PK; database-generated UUIDv7 (`uuidv7()`), subject to PostgreSQL 18/toolchain verification. | Credential-row key. |
 | `userId` | `user_id` | `String @db.Uuid` / `uuid` | Required UNIQUE FK → `users.id`. | Enforces at most one local password credential per User. |
 | `passwordHash` | `password_hash` | `String @db.Text` / `text` | Required; no default. | Self-describing reviewed password verifier; never returned or logged. |
 | `hashFormatVersion` | `hash_format_version` | `Int @db.SmallInt` / `smallint` | Required; proposed default `1`; positive. | Application interpretation/upgrade marker, not algorithm ID replacement. |
 | `credentialVersion` | `credential_version` | `Int @db.Integer` / `integer` | Required; proposed default `1`; positive. | Increment on reset/change/revocation if used to invalidate authenticated state. |
-| `passwordChangedAt` | `password_changed_at` | `DateTime` / `timestamptz` (precision TBD) | Required when row is created; no default specified. | Latest successful set/change event. |
-| `createdAt` | `created_at` | `DateTime` / `timestamptz` (precision TBD) | Required; database default proposed. | UTC creation instant. |
-| `updatedAt` | `updated_at` | `DateTime` / `timestamptz` (precision TBD) | Required; update authority/default TBD. | UTC verifier/format update instant. |
+| `passwordChangedAt` | `password_changed_at` | `DateTime` / `timestamptz(3)` | Required when row is created; no default specified. | Latest successful set/change event. |
+| `createdAt` | `created_at` | `DateTime` / `timestamptz(3)` | Required; database-generated at approved `TIMESTAMPTZ(3)` precision. | UTC creation instant. |
+| `updatedAt` | `updated_at` | `DateTime` / `timestamptz(3)` | Required; initial DB default plus trigger-managed updates at `TIMESTAMPTZ(3)`. | UTC verifier/format update instant. |
 
 ### `Role` → `roles`
 
@@ -129,10 +129,10 @@ Purpose: stable named bundle of permissions. Roles are assigned through `UserRol
 
 | Prisma field | PostgreSQL column | Prisma type / PostgreSQL native type | Nullability and current proposed default | Meaning |
 | --- | --- | --- | --- | --- |
-| `id` | `id` | `String @db.Uuid` / `uuid` | Required PK; UUIDv7 candidate, generator TBD. | Role key. |
+| `id` | `id` | `String @db.Uuid` / `uuid` | Required PK; database-generated UUIDv7 (`uuidv7()`), subject to PostgreSQL 18/toolchain verification. | Role key. |
 | `roleCode` | `role_code` | `String @db.VarChar(80)` / `varchar(80)` | Required UNIQUE; no default. | Stable lowercase machine code; exact catalogue not approved. |
 | `displayNameEn` | `display_name_en` | `String @db.VarChar(120)` / `varchar(120)` | Required; no default. | English operator label. |
-| `displayNameAr` | `display_name_ar` | `String? @db.VarChar(120)` / `varchar(120)` | Optional; no default. | Arabic operator label. |
+| `displayNameAr` | `display_name_ar` | `String @db.VarChar(120)` / `varchar(120)` | Required; no default. | Arabic operator label; required by FS-014. |
 | `descriptionEn` | `description_en` | `String? @db.Text` / `text` | Optional; no default. | English purpose/guardrail. |
 | `descriptionAr` | `description_ar` | `String? @db.Text` / `text` | Optional; no default. | Arabic description. |
 | `isSystem` | `is_system` | `Boolean` / `boolean` | Required; proposed default `false`. | Definition controlled by backend releases. |
@@ -141,9 +141,9 @@ Purpose: stable named bundle of permissions. Roles are assigned through `UserRol
 | `scopePolicy` | `scope_policy` | `String @db.Text` / `text` | Required; no default. Candidate `BUSINESS_ONLY`, `BRANCH_ONLY`, `BUSINESS_OR_BRANCH`. | Allowed assignment scope; cross-row check against assignment is application logic. |
 | `basedOnRoleId` | `based_on_role_id` | `String? @db.Uuid` / `uuid` | Optional self-FK; no default. | Clone provenance, not live inheritance. |
 | `createdByUserId` | `created_by_user_id` | `String? @db.Uuid` / `uuid` | Optional FK → `users.id`; no default. | Creator; null only for approved system provisioning. |
-| `createdAt` | `created_at` | `DateTime` / `timestamptz` (precision TBD) | Required; database default proposed. | UTC creation instant. |
-| `updatedAt` | `updated_at` | `DateTime` / `timestamptz` (precision TBD) | Required; update authority/default TBD. | UTC descriptive/status update instant. |
-| `archivedAt` | `archived_at` | `DateTime?` / `timestamptz` (precision TBD) | Optional; no default. | Archive time. |
+| `createdAt` | `created_at` | `DateTime` / `timestamptz(3)` | Required; database-generated at approved `TIMESTAMPTZ(3)` precision. | UTC creation instant. |
+| `updatedAt` | `updated_at` | `DateTime` / `timestamptz(3)` | Required; initial DB default plus trigger-managed updates at `TIMESTAMPTZ(3)`. | UTC descriptive/status update instant. |
+| `archivedAt` | `archived_at` | `DateTime?` / `timestamptz(3)` | Optional; no default. | Archive time. |
 
 ### `Permission` → `permissions`
 
@@ -151,17 +151,17 @@ Purpose: backend-owned authorization capability catalogue. Admins may assign def
 
 | Prisma field | PostgreSQL column | Prisma type / PostgreSQL native type | Nullability and current proposed default | Meaning |
 | --- | --- | --- | --- | --- |
-| `id` | `id` | `String @db.Uuid` / `uuid` | Required PK; UUIDv7 candidate, generator TBD. | Permission key. |
+| `id` | `id` | `String @db.Uuid` / `uuid` | Required PK; database-generated UUIDv7 (`uuidv7()`), subject to PostgreSQL 18/toolchain verification. | Permission key. |
 | `permissionCode` | `permission_code` | `String @db.VarChar(160)` / `varchar(160)` | Required UNIQUE; no default. | Stable `resource.action` code; examples are not approved catalogue. |
 | `resourceCode` | `resource_code` | `String @db.VarChar(80)` / `varchar(80)` | Required; no default. | Code prefix/resource. |
 | `actionCode` | `action_code` | `String @db.VarChar(80)` / `varchar(80)` | Required; no default. | Code suffix/action. |
 | `groupCode` | `group_code` | `String @db.VarChar(80)` / `varchar(80)` | Required; no default. | Backend-defined catalogue group. |
 | `descriptionEn` | `description_en` | `String @db.Text` / `text` | Required; no default. | English curator explanation. |
-| `descriptionAr` | `description_ar` | `String? @db.Text` / `text` | Optional; no default. | Arabic curator explanation. |
+| `descriptionAr` | `description_ar` | `String @db.Text` / `text` | Required; no default. | Arabic curator explanation; required by FS-014. |
 | `permissionStatus` | `permission_status` | `String @db.Text` / `text` | Required; no default. Candidate `ACTIVE` or `DEPRECATED`. | Deprecate rather than delete referenced codes. |
 | `isProtected` | `is_protected` | `Boolean` / `boolean` | Required; proposed default `true`. | Definition changes only through controlled release/catalogue sync. |
-| `createdAt` | `created_at` | `DateTime` / `timestamptz` (precision TBD) | Required; database default proposed. | UTC catalogue addition instant. |
-| `deprecatedAt` | `deprecated_at` | `DateTime?` / `timestamptz` (precision TBD) | Optional; no default. | Retirement instant. |
+| `createdAt` | `created_at` | `DateTime` / `timestamptz(3)` | Required; database-generated at approved `TIMESTAMPTZ(3)` precision. | UTC catalogue addition instant. |
+| `deprecatedAt` | `deprecated_at` | `DateTime?` / `timestamptz(3)` | Optional; no default. | Retirement instant. |
 
 ### `RolePermission` → `role_permissions`
 
@@ -169,15 +169,15 @@ Purpose: explicit role-to-permission grant history. A revoked pair remains and a
 
 | Prisma field | PostgreSQL column | Prisma type / PostgreSQL native type | Nullability and current proposed default | Meaning |
 | --- | --- | --- | --- | --- |
-| `id` | `id` | `String @db.Uuid` / `uuid` | Required PK; UUIDv7 candidate, generator TBD. | Grant-history key. |
+| `id` | `id` | `String @db.Uuid` / `uuid` | Required PK; database-generated UUIDv7 (`uuidv7()`), subject to PostgreSQL 18/toolchain verification. | Grant-history key. |
 | `roleId` | `role_id` | `String @db.Uuid` / `uuid` | Required FK → `roles.id`. | Role receiving capability. |
 | `permissionId` | `permission_id` | `String @db.Uuid` / `uuid` | Required FK → `permissions.id`. | Backend-defined capability. |
 | `grantStatus` | `grant_status` | `String @db.Text` / `text` | Required; no default. Candidate `ACTIVE` or `REVOKED`. | Grant lifecycle. |
-| `grantedAt` | `granted_at` | `DateTime` / `timestamptz` (precision TBD) | Required; database default proposed. | Grant instant. |
+| `grantedAt` | `granted_at` | `DateTime` / `timestamptz(3)` | Required; database-generated at approved `TIMESTAMPTZ(3)` precision. | Grant instant. |
 | `grantedByUserId` | `granted_by_user_id` | `String? @db.Uuid` / `uuid` | Optional FK → `users.id`; null only for controlled system provisioning. | Grant actor. |
 | `approvedByUserId` | `approved_by_user_id` | `String? @db.Uuid` / `uuid` | Optional FK → `users.id`; no default. | Separate approver if selected policy requires one. |
-| `approvedAt` | `approved_at` | `DateTime?` / `timestamptz` (precision TBD) | Optional; no default. | Approval instant. |
-| `revokedAt` | `revoked_at` | `DateTime?` / `timestamptz` (precision TBD) | Optional; no default. | Revocation instant. |
+| `approvedAt` | `approved_at` | `DateTime?` / `timestamptz(3)` | Optional; no default. | Approval instant. |
+| `revokedAt` | `revoked_at` | `DateTime?` / `timestamptz(3)` | Optional; no default. | Revocation instant. |
 | `reasonCode` | `reason_code` | `String? @db.VarChar(80)` / `varchar(80)` | Optional; no default. | Allowlisted reason for high-risk changes. |
 
 ### `UserRoleAssignment` → `user_role_assignments`
@@ -186,21 +186,21 @@ Purpose: history-bearing grant of one role to one user at business or branch sco
 
 | Prisma field | PostgreSQL column | Prisma type / PostgreSQL native type | Nullability and current proposed default | Meaning |
 | --- | --- | --- | --- | --- |
-| `id` | `id` | `String @db.Uuid` / `uuid` | Required PK; UUIDv7 candidate, generator TBD. | Assignment-history key. |
+| `id` | `id` | `String @db.Uuid` / `uuid` | Required PK; database-generated UUIDv7 (`uuidv7()`), subject to PostgreSQL 18/toolchain verification. | Assignment-history key. |
 | `userId` | `user_id` | `String @db.Uuid` / `uuid` | Required FK → `users.id`. | Assigned principal. |
 | `roleId` | `role_id` | `String @db.Uuid` / `uuid` | Required FK → `roles.id`. | Assigned role. |
 | `scopeType` | `scope_type` | `String @db.Text` / `text` | Required; no default. Candidate `BUSINESS` or `BRANCH`. | Business-wide or one branch. |
 | `branchId` | `branch_id` | `String? @db.Uuid` / `uuid` | Optional FK → `branches.id`; required iff `scopeType=BRANCH`. | Branch scope; null iff BUSINESS. |
 | `assignmentStatus` | `assignment_status` | `String @db.Text` / `text` | Required; no default. Candidate `PENDING_APPROVAL`, `ACTIVE`, `REVOKED`, `EXPIRED`, `DENIED`. | Grant lifecycle. |
-| `effectiveAt` | `effective_at` | `DateTime?` / `timestamptz` (precision TBD) | Optional until approval; no default. | Start instant. |
-| `expiresAt` | `expires_at` | `DateTime?` / `timestamptz` (precision TBD) | Optional; null means no scheduled end in current proposal. | End instant. |
+| `effectiveAt` | `effective_at` | `DateTime?` / `timestamptz(3)` | Optional until approval; no default. | Start instant. |
+| `expiresAt` | `expires_at` | `DateTime?` / `timestamptz(3)` | Optional; null means no scheduled end in current proposal. | End instant. |
 | `assignedByUserId` | `assigned_by_user_id` | `String? @db.Uuid` / `uuid` | Optional FK → `users.id`; null only for controlled bootstrap/system work. | Grant initiator. |
 | `approvedByUserId` | `approved_by_user_id` | `String? @db.Uuid` / `uuid` | Optional FK → `users.id`; no default. | Separate approver when policy requires. |
-| `approvedAt` | `approved_at` | `DateTime?` / `timestamptz` (precision TBD) | Optional; no default. | Approval instant. |
+| `approvedAt` | `approved_at` | `DateTime?` / `timestamptz(3)` | Optional; no default. | Approval instant. |
 | `revokedByUserId` | `revoked_by_user_id` | `String? @db.Uuid` / `uuid` | Optional FK → `users.id`; no default. | Revoking actor. |
-| `revokedAt` | `revoked_at` | `DateTime?` / `timestamptz` (precision TBD) | Optional; no default. | Revocation instant. |
+| `revokedAt` | `revoked_at` | `DateTime?` / `timestamptz(3)` | Optional; no default. | Revocation instant. |
 | `reasonCode` | `reason_code` | `String? @db.VarChar(80)` / `varchar(80)` | Optional; no default. | Bounded reason; sensitive grants should require one if policy approves. |
-| `createdAt` | `created_at` | `DateTime` / `timestamptz` (precision TBD) | Required; database default proposed. | Request/grant row creation instant. |
+| `createdAt` | `created_at` | `DateTime` / `timestamptz(3)` | Required; database-generated at approved `TIMESTAMPTZ(3)` precision. | Request/grant row creation instant. |
 
 ### `Branch` → `branches`
 
@@ -208,10 +208,10 @@ Purpose: operational location inside the single approved business. It is not a t
 
 | Prisma field | PostgreSQL column | Prisma type / PostgreSQL native type | Nullability and current proposed default | Meaning |
 | --- | --- | --- | --- | --- |
-| `id` | `id` | `String @db.Uuid` / `uuid` | Required PK; UUIDv7 candidate, generator TBD. | Stable branch key. |
+| `id` | `id` | `String @db.Uuid` / `uuid` | Required PK; database-generated UUIDv7 (`uuidv7()`), subject to PostgreSQL 18/toolchain verification. | Stable branch key. |
 | `branchCode` | `branch_code` | `String @db.VarChar(32)` / `varchar(32)` | Required UNIQUE; no default; normalized and never reused after archive. | Stable internal code. |
 | `nameEn` | `name_en` | `String @db.VarChar(140)` / `varchar(140)` | Required; no default. | English branch name. |
-| `nameAr` | `name_ar` | `String? @db.VarChar(140)` / `varchar(140)` | Optional; no default. | Arabic branch name. |
+| `nameAr` | `name_ar` | `String @db.VarChar(140)` / `varchar(140)` | Required; no default. | Arabic branch name; required by FS-014. |
 | `descriptionEn` | `description_en` | `String? @db.Text` / `text` | Optional; no default. | English description. |
 | `descriptionAr` | `description_ar` | `String? @db.Text` / `text` | Optional; no default. | Arabic description. |
 | `contactEmail` | `contact_email` | `String? @db.VarChar(254)` / `varchar(254)` | Optional; no default. | Public branch contact; not a login identifier. |
@@ -226,16 +226,16 @@ Purpose: operational location inside the single approved business. It is not a t
 | `longitude` | `longitude` | `Decimal? @db.Decimal(9, 6)` / `numeric(9,6)` | Optional; no default. | Longitude; paired with latitude and bounded. |
 | `timeZone` | `time_zone` | `String @db.VarChar(64)` / `varchar(64)` | Required; no default. | IANA zone; validate against deployed timezone database. |
 | `branchStatus` | `branch_status` | `String @db.Text` / `text` | Required; no default. Candidate `ACTIVE`, `TEMPORARILY_CLOSED`, `INACTIVE`, `ARCHIVED`. | Lifecycle/restriction state; not current opening-hours state. |
-| `createdAt` | `created_at` | `DateTime` / `timestamptz` (precision TBD) | Required; source specifies no default. | UTC creation instant. |
-| `updatedAt` | `updated_at` | `DateTime` / `timestamptz` (precision TBD) | Required; update authority/default TBD. | UTC last update instant. |
-| `archivedAt` | `archived_at` | `DateTime?` / `timestamptz` (precision TBD) | Optional; no default. | Archive instant. |
+| `createdAt` | `created_at` | `DateTime` / `timestamptz(3)` | Required; database-generated at approved `TIMESTAMPTZ(3)` precision. | UTC creation instant. |
+| `updatedAt` | `updated_at` | `DateTime` / `timestamptz(3)` | Required; initial DB default plus trigger-managed updates at `TIMESTAMPTZ(3)`. | UTC last update instant. |
+| `archivedAt` | `archived_at` | `DateTime?` / `timestamptz(3)` | Optional; no default. | Archive instant. |
 | `archivedByUserId` | `archived_by_user_id` | `String? @db.Uuid` / `uuid` | Optional FK → `users.id`; no default. | Archiving actor. |
 
 ### Field-definition gaps and contradictions
 
 - FR-ID-001 says a registration screen collects full name, email, phone, password, confirmation, and policy acceptance. `UserIdentifier` owns email/phone and `UserCredential` owns the verifier, but none of the eight models has `full_name`. Phase 4.3 `CustomerProfile` also omits it. Recommendation: keep names out of the foundation `User`, decide a Customer-owned field before registration work, and do not silently add it here.
 - FR-ID-001's Terms/Privacy acceptance is not represented by the eight models. Because OQ-ID-005 is open, recommend deferring `UserConsent` and its document/version dependencies until legal/product review; registration cannot be fully implemented until then.
-- Source material marks several values/defaults as candidates or `TBD`: UUID generator, timestamp precision, `updated_at` authority, branch timestamp defaults, status transition rules, identifier verification gates, role catalogue, approval fields, and retention/anonymization. They are shown as such above.
+- The owner approval resolves UUIDv7 direction, `TIMESTAMPTZ(3)`, creation defaults, and trigger-owned `updated_at`. Candidate status transitions, non-foundation field defaults, verification/recovery detail, role catalogue, approval actor rules, and privacy retention remain open as recorded in the final specification.
 - Some consistency rules are named but their exact predicate is not: `approved_by_user_id`/`approved_at` pairing; assignment `ACTIVE` prerequisites; `ARCHIVED`/`archived_at`/actor combinations; and reactivation/retirement behavior. Exact checks must be approved before SQL is authored.
 
 ## 5. Relationships, integrity, and lifecycle
@@ -290,7 +290,7 @@ Prisma ORM v7.10.1 does not provide a schema-language authoring surface for Post
 
 | Table | Proposed CHECK | Rule |
 | --- | --- | --- |
-| `users` | `ck_users_account_status` | `account_status` is one of the owner-approved candidate lifecycle values. |
+| `users` | `ck_users_account_status` | `account_status` must be in the owner-approved final set; exact values remain open. |
 | `users` | `ck_users_preferred_language` | `preferred_language IN ('en','ar')`. |
 | `users` | `ck_users_authorization_version_positive` | `authorization_version > 0`. |
 | `user_identifiers` | `ck_user_identifiers_kind` | Kind is `EMAIL` or `PHONE`. |
@@ -360,18 +360,18 @@ The separate identifier model avoids stale-token ambiguity and allows contact-on
 - **Email/phone:** keep values on UserIdentifier only. Preserve canonical/display distinction; no raw value in logs, audit metadata, or metrics.
 - **Account lifecycle:** current candidate text set is `PENDING_ACTIVATION`, `ACTIVE`, `SUSPENDED`, `DEACTIVATED`, `ANONYMIZED`. Recommend a DB CHECK for the accepted set, while transition rules belong to a future application state machine. Exact path (including reactivation and anonymization) is not defined.
 - **Credential ownership:** optional UserCredential one-to-one; no hash on User or profile. Password verifier is text and never indexed/serialized/logged. No uniqueness constraint on password hash.
-- **Password policy:** recommend Argon2id with self-describing cost data and benchmarked target parameters. The 12–128 bound in Phase 4.2 is an example only. OQ-ID-006 requires owner/security approval of length, normalization, compromised-password check, throttling/lockout, MFA and credential reset consequences.
+- **Password policy:** Argon2id and the 12–128 character bound are approved foundation direction. Cost parameters require target-hardware benchmark; character counting, normalization, compromise checks, throttling/lockout, MFA and credential-reset consequences remain authentication-phase decisions.
 - **Sessions and rotation:** Session and token models are deferred. The `credential_version` field can support future invalidation, but exact session expiry, refresh rotation, replay and revocation policy remains OQ-ID-004/007 and is not schema behavior in this migration.
 - **Deletion/anonymization:** RESTRICT protects FKs. Recommend transition User to an approved terminal/anonymized state and retire identifiers; do not cascade-delete role, credential, identifier or grant history. Actual redaction, retention periods, and legal holds require OQ-DATA-001 and OQ-AUD-001.
-- **UUID:** all PKs and FKs use PostgreSQL native `uuid`. Prisma 7.10.1 supports UUIDv7 client-side generation. Recommended writer-independent behavior is PostgreSQL 18's `uuidv7()` database default, because any non-Prisma insert then receives the same strategy. If the owner chooses Prisma-side `uuid(7)` instead, every other writer must supply an ID. Neither generator is approved yet.
-- **Timestamps:** use `timestamptz` and exchange UTC instants; don't store a presumed local zone in timestamp values. Recommend millisecond precision (3) for JavaScript Date compatibility, pending owner approval. Recommend database `CURRENT_TIMESTAMP` defaults for `created_at`; source explicitly leaves `updated_at` authority open. A practical initial choice is DB default on create plus Prisma-managed `@updatedAt`, with every non-Prisma writer required to set it. A DB trigger is an alternative if all writers must be covered and must be separately reviewed.
+- **UUID:** FS-007 approves PostgreSQL native `uuid` with database-generated UUIDv7 on PostgreSQL 18, conditional on actual compatibility verification. The preferred Prisma mapping is `@default(dbgenerated("uuidv7()")) @db.Uuid`; no UUIDv4 or application-side fallback is authorized.
+- **Timestamps:** FS-008 approves UTC `TIMESTAMPTZ(3)`, database creation defaults, and a database trigger as the sole `updated_at` authority. Do not add Prisma `@updatedAt`. Trigger SQL, function ownership, clock semantics and generated-value behavior remain to be documented and verified.
 - **Separation of DB/service rules:** CHECK/UNIQUE/FK should enforce local row shape, durable lookup uniqueness, and referential integrity. Password verification/hash upgrades, rate limits, login gates, credential/session revocation, authorization checks, status transitions, and audit emission belong to future application use cases.
 
 ## 9. RBAC decisions
 
 ### Proposed database shape
 
-Use dynamic Role and Permission tables, explicit RolePermission grant history, and history-bearing UserRoleAssignment. A User may have multiple active role assignments when scope/policy permits. BUSINESS scope has no `branch_id`; BRANCH scope references exactly one existing Branch. Role `scope_policy` is one of the three candidate values in the field table. No guest role, tenant ID, or single hardcoded role enum.
+FS-009–FS-013 approve dynamic Role and Permission tables, explicit RolePermission grant history, history-bearing UserRoleAssignment, multiple assignments, BUSINESS/BRANCH scope, and no Guest role, tenant ID or single hardcoded role. `BUSINESS_ONLY`, `BRANCH_ONLY`, and `BUSINESS_OR_BRANCH` remain candidate `scope_policy` values; the owner did not approve that value set or role catalogue.
 
 ### PostgreSQL responsibilities
 
@@ -398,13 +398,13 @@ Do not seed role or permission rows in this phase. Proposed role codes such as `
 
 ### Field groups
 
-The Phase 4.3 proposal marks `id`, `branch_code`, `name_en`, `country_code`, `city`, `address_line_1`, `time_zone`, `branch_status`, `created_at`, and `updated_at` required. Other proposed fields are nullable. The business still must confirm the required information for creating a real branch.
+The owner approved the proposed Branch field set in FS-014, with the explicit modification that both `name_en` and `name_ar` are required. Other field requiredness follows the field-level table; this does not approve candidate status literals or unspecified defaults.
 
-Recommendation for the initial model is to preserve the Phase 4.3 field list instead of inventing a reduced Branch contract. Optional descriptions, contact details, administrative area, district, address line 2, and coordinates may be deferred only if the owner intentionally narrows the entity before migration; any later addition then needs a follow-up migration. Required public location fields and IANA timezone remain part of the proposed Branch definition. `name_ar` is optional; `name_en` is required. The field-level requirements table above is the exact proposed definition.
+FS-014 approves preserving the Phase 4.3 Branch field list instead of silently reducing it. Optional descriptions, contact details, administrative area, district, address line 2, and coordinates retain their proposed optionality. Both `name_en` and `name_ar` are required. The [final foundation specification](foundation-schema-final-specification.md) is the current field-level definition.
 
 ### Branch lifecycle and relationships
 
-- Keep `branch_code` unique, normalized, and non-reusable after archival.
+- Keep `branch_code` unique as a foundation invariant. Exact normalization and reuse-after-archive behavior remain owner decisions (RD-011).
 - Proposed status values are `ACTIVE`, `TEMPORARILY_CLOSED`, `INACTIVE`, and terminal `ARCHIVED`. `ACTIVE` does not mean “open now.” Do not add `is_open`.
 - Recommend archive instead of DELETE. All history and scope FKs use RESTRICT. Exact transition permissions, emergency closure behavior, archive actor requirement, and status/archive timestamp pairing need owner approval.
 - Validate time-zone names against the deployed IANA database at the write boundary; a varchar CHECK alone cannot guarantee an installed/valid zone. Do not hardcode Cairo as a universal default.
@@ -416,55 +416,54 @@ Recommendation for the initial model is to preserve the Phase 4.3 field list ins
 | Item | Review |
 | --- | --- |
 | Title | **ADR 025: Consolidated database design baseline**. |
-| Current status | Proposed for owner review; not approved. Approval record says no owner approval is recorded. Do not change it to Accepted. |
+| Current status | Proposed overall; the owner recorded scoped approval of FS-001–FS-018. Do not mark this ADR Accepted as a whole. |
 | Problem | Phase 4 design proposals have gaps and unresolved OQs; a common review baseline is needed before platform/schema work. |
 | Proposed decision | Use Phase 4.12 review as a navigation baseline; treat 327 entities and 580 relationship assertions as design candidates/evidence rather than approved tables/FKs; preserve source OQs and status; proceed with bounded Phase 5 infrastructure only after separate authorization. |
 | Alternatives | Do not migrate all dictionary rows; do not replace source docs with an invented schema; do not close OQs based on recommendations. |
 | Consequences | Coherent review traceability, but field types/defaults/actions remain incomplete; platform/owner decisions gate each executable model; no broad schema mandate. |
-| Models affected here | `User`, `UserIdentifier`, `UserCredential`, `Role`, `Permission`, `RolePermission`, `UserRoleAssignment`, `Branch`; proposed dependencies, not approved production tables. |
+| Models affected here | `User`, `UserIdentifier`, `UserCredential`, `Role`, `Permission`, `RolePermission`, `UserRoleAssignment`, `Branch`; exact initial recommendation scope is owner-approved, while field-level blockers remain. |
 | Required dependencies | `UserIdentifier` for exact email/phone; `User` for all actor/identity FKs; `Branch` for branch scope and archive actor; `Role`/`Permission` for explicit join; no additional table for these listed FKs. |
-| Unresolved | Owner's exact model/field approval, relevant identity/RBAC/branch lifecycle decisions, UUID/timestamp strategy, constraint realization, and verified migration/shadow target. |
+| Unresolved | Exact field/status/default/constraint decisions and verified migration/shadow target. |
 
 ### Exact ADR/owner decisions requested
 
-1. Accept, amend, or reject ADR-025 in a separate approval record; this package does not perform that action.
-2. Approve or amend the exact eight-model initial set and its field-level specification in §4.
+1. ADR-025 remains proposed overall; the owner has not accepted it as a whole.
+2. The exact eight-model recommendation set is approved; resolve the remaining details in the linked decision register.
 3. Decide any requested scope change, especially `UserCredential` inclusion, registration full-name destination, versioned consent models, or employee branch-membership tables.
-4. Approve the identifier strategy, lifecycle/status sets, uniqueness/verification gates, branch scope, retention/FK policy, UUID/timestamp generation, and database constraints listed below.
+4. FS-001–FS-018 are approved within scope. Do not reopen them; close only the residual details listed in foundation-schema-remaining-decisions.md.
 5. Keep unrelated pricing, inventory, finance, marketing and other Phase 4 questions open; they are not dependencies of this initial schema.
 
-## 12. Consolidated unresolved decision register
+## 12. Owner disposition of FS-001–FS-018
 
-The `FS-*` IDs are local to this approval package. They do not replace or close source OQs. “Blocks schema” means the recommended schema is not ready for implementation. “Blocks migration operations” means a safely generated/applied migration cannot proceed with the current target state.
+The previous unresolved register is superseded by this owner disposition. All 18 recommendations are **APPROVED within their specific scope and conditions**. This does not close source OQs, approve unspecified details, or mark all fields executable. See the [owner record](foundation-schema-owner-approval.md), [final specification](foundation-schema-final-specification.md), and [remaining decisions](foundation-schema-remaining-decisions.md).
 
-| Decision ID | Title; affected models/fields | Existing proposal | Recommendation | Alternatives / implications | Blocks? | Approval status |
-| --- | --- | --- | --- | --- | --- | --- |
-| FS-001 | Foundation scope/dependencies; all models | Eight candidates, all PROPOSED; exact set not approved. | Approve exactly the eight models in §3; no extra tables; defer employees, sessions, consent, audit events, and seeds. | Add only if owner confirms a real FK or DB invariant dependency. Wider scope adds business-policy and migration surface. | **Yes — schema.** | Owner decision required. |
-| FS-002 | Contact ownership and registration name; `User`, `UserIdentifier`, future `CustomerProfile` | Email/phone on UserIdentifier; no full name in these models or Phase 4.3 CustomerProfile. FR-ID-001 is DESIGN_DERIVED. | Keep email/phone solely on UserIdentifier; keep name out of foundation User; decide name destination before Phase 6 registration. | Add a field to a domain profile later or amend profile design; duplicating email/phone creates competing sources of truth. | **No — initial empty-table migration; yes for registration.** | Owner decision required. |
-| FS-003 | Identifier normalization, uniqueness, primary and retirement; `UserIdentifier` | Canonical email/phone; login-only active partial unique; one active primary per user/kind. | Canonicalize email case-insensitively, phone as E.164; active login values unique; phone may be shared only when contact-only; insert-new/verify/retire on change. | Single email/phone columns on User are simpler but lose revisions/proof binding. PII backups/logging and reuse require privacy policy. | **Yes — schema.** | Owner decision required (OQ-ID-002/005, DATA-001). |
-| FS-004 | Email/phone verification and login gates; `UserIdentifier` | Verification states exist; exact gates are open. | Require verified email for recovery and protected account changes; keep sign-in gate open for owner choice; phone login stays off until verified/shared-number policy is approved. | Requiring verification before all sign-in is stricter; phone login creates account-resolution and uniqueness risks. | **Yes — schema semantics.** | Owner decision required (OQ-ID-001/002). |
-| FS-005 | User lifecycle and anonymization; `User.accountStatus`, identifier relations | Candidate statuses: PENDING_ACTIVATION, ACTIVE, SUSPENDED, DEACTIVATED, ANONYMIZED. | Approve the candidate set; apply transition state machine in future application services; never cascade-delete history; define anonymization/retention separately. | Hard deletion has retention, linkage and audit consequences. No transition graph is documented today. | **Yes — schema.** | Owner/security/privacy decision required (OQ-ID-006/007, DATA-001, AUD-001). |
-| FS-006 | Credential inclusion and password storage; `UserCredential` | Optional one-to-one hash row; Argon2id/12–128 are proposals. | Include optional row; verifier only; Argon2id with benchmarked parameters; approve length, normalization, throttling/lockout, compromise checks, credential reset effects. | Delay credential model until authentication design; storing hash on User has weaker access/lifecycle isolation. | **Yes — schema/credential policy.** | Owner/security decision required (OQ-ID-006/007). |
-| FS-007 | Identifier version and generator authority; every `id` | Native UUID proposed; UUIDv7 candidate, generator not selected. | Use native PostgreSQL uuid and DB default `uuidv7()` on PostgreSQL 18.7 for writer-independent generation. | Prisma-side `uuid(7)` is supported, but non-Prisma writers must provide an ID. UUIDv4 is not a silent fallback. DB function exposes approximate creation time. | **Yes — schema.** | Owner/platform decision required. |
-| FS-008 | Timestamp precision/default/update authority; all timestamp fields | UTC `timestamptz`; precision/defaults partly TBD. | Recommend precision 3; DB default `CURRENT_TIMESTAMP` for created_at; Prisma `@updatedAt` plus DB insert default for updated_at if Prisma is sole writer. | DB trigger covers all writers but adds SQL and maintenance. Precision 6 may exceed JS Date millisecond fidelity. | **Yes — schema.** | Owner/platform decision required. |
-| FS-009 | Dynamic RBAC shape/system/custom roles; `Role`, `Permission`, `RolePermission`, assignments | Dynamic RBAC proposed; single role enum rejected by Phase 5.6 scope. | Approve explicit tables, protected system catalogue, custom-role policy, multiple assignments and no Guest role; create empty tables now. | Fixed enum/single role is smaller but conflicts with the proposed permissions model and Phase 5.6 requirement. | **Yes — schema architecture.** | Owner/security decision required (OQ-ORG-004). |
-| FS-010 | Initial role and permission code catalogue; `roleCode`, `permissionCode`, descriptions | Examples exist, no initial set is approved. | Defer exact codes, labels and bundles to reviewed RBAC catalogue/seed work; no seed records in Phase 5.6. | Approving a catalogue now expands into permissions and admin workflows; no rows are needed to create tables. | **No — empty-table migration.** | Deferred, not an approval request for this migration. |
-| FS-011 | RolePermission grant/revoke and approval; status, actor, approver, reason/time | History row, active pair unique, independent approver when required. | Retain history; only one ACTIVE role/permission pair; permit regrant via new row; require a second approver only for owner-defined high-risk cases. | Always-required approval adds friction; no approval can weaken separation of duties; actor/approval retention is an audit concern. | **Yes — schema.** | Owner/security decision required (OQ-ORG-004, AUD-001/002). |
-| FS-012 | Assignment scope and branch membership; `scopeType`, `branchId`, `scopePolicy` | BUSINESS or BRANCH, with Branch FK and scope/NULL check; membership may be cross-domain. | Approve multiple grants and branch scope; require Branch when scope is BRANCH; enforce role policy and employee branch membership in a later owning transaction. | Adding EmployeeProfile/EmployeeBranchAssignment makes membership a persistence invariant but expands migration; no extra entity is otherwise needed for FK completeness. | **Yes — schema/authorization contract.** | Owner decision required (OQ-ORG-003/004). |
-| FS-013 | Assignment states, uniqueness, approvals and self-escalation; assignment status/effective/expiry/actors | Proposed states and separate business/branch partial uniques; approval process undefined. | Approve state set; preserve revoked/expired history; unique active pair by exact scope; direct self-grant prohibited; define active approval/time and reason/approver rules. | Single-step grants are simpler; two-person approval improves high-risk control but needs workflow and audit ownership. | **Yes — schema.** | Owner/security decision required (OQ-ORG-003/004, ADM-001, AUD-002). |
-| FS-014 | Branch identity and required fields; `branchCode`, names, country/address/timezone | Phase 4.3 has one detailed proposed field list; requiredness and code rules not owner-approved. | Keep the complete listed Branch shape; required fields follow §4; unique normalized non-reused code; no tenant ID. | Defer selected nullable fields only by approving a narrower entity now and scheduling follow-up migration. Address details and timezone affect operations. | **Yes — schema.** | Owner decision required (FR-ORG-002, OQ-ADM-001/DATA-001). |
-| FS-015 | Branch lifecycle, archive, timezone validity; `branchStatus`, `archivedAt`, `archivedByUserId`, `timeZone` | Candidate statuses, IANA zone and archive lifecycle; transitions/pairing open. | Keep candidate states and archive instead of delete; validate IANA timezone on writes; define status/archive/actor consistency and transition authority. | Removing TEMPORARILY_CLOSED or changing archival behavior changes CHECKs and later APIs. No default timezone should be inferred. | **Yes — schema.** | Owner decision required (OQ-ORG-004, ADM-001, DATA-001, AUD-001/002). |
-| FS-016 | FKs, deletion, retention and historical evidence; all FKs and identifier/grant history | RESTRICT is generally proposed; retention/anonymization is open. | Explicit `ON DELETE RESTRICT ON UPDATE RESTRICT`; archive/deprecate/revoke/retire instead of deleting. Approve redaction/retention process separately. | SET NULL loses actor identity; CASCADE erases evidence; actual retention periods need legal/privacy input. | **Yes — schema.** | Owner/privacy/security decision required (DATA-001, AUD-001). |
-| FS-017 | Constraints, indexes, naming/custom SQL; all models | Unique/partial/check candidates are documented; exact names and Prisma representation need version review. | Use Prisma 7.10.1 `partialIndexes` preview for partial uniques; use reviewed SQL for CHECKs; explicitly name objects and verify PostgreSQL catalogs. | Raw SQL for all indexes is possible but less schema-visible; removing partial indexes permits duplicate active state. CHECKs cannot be omitted in favor of application validation alone. | **Yes — schema/migration SQL.** | Owner/technical decision required. |
-| FS-018 | Development and shadow database target; migration workflow | No local env URL, verified dev target, existing DB state, or isolated shadow target is available. | Before `migrate dev --create-only`, verify the exact local development DB, existing contents/history, a separate disposable shadow DB, and permissions; never use test or production as shadow. | Could use an approved isolated disposable test DB for replay, but not a production or unknown remote target. | **Yes — migration operations.** | Operational safety verification pending. |
-
+| ID | Owner-approved recommendation | Conditions / details still open |
+| --- | --- | --- |
+| FS-001 | Exactly User, UserIdentifier, UserCredential, Role, Permission, RolePermission, UserRoleAssignment, Branch. | No new dependency/model without owner approval. |
+| FS-002 | UserIdentifier owns email/phone; no name on User or profiles/consent tables here. | Name destination and versioned consent design before registration. |
+| FS-003 | Deterministic email, E.164 phone, EMAIL/PHONE kinds, active login uniqueness, preserved history, retirement, one active primary per user/kind. | Exact normalizer, alias/reuse/reassignment/race/recovery rules. |
+| FS-004 | Verification required before normal email/phone login; recovery uses eligible verified identifier; sensitive changes require verification. | Exact states, transitions and recovery eligibility. |
+| FS-005 | Explicit lifecycle, controlled transitions, preserved history, no destructive cascade. | Exact account statuses and transition matrix. |
+| FS-006 | Optional one-to-one UserCredential, Argon2id, 12–128 characters, verifier only, format/version and change time. | Argon2id cost benchmark, character definition, rehash/invalidation policy. |
+| FS-007 | PostgreSQL 18 native UUID, DB-generated UUIDv7, immutable IDs. | Compatibility is conditional; verify actual server/toolchain; no UUIDv4/app fallback. |
+| FS-008 | TIMESTAMPTZ(3), UTC, DB creation defaults, DB trigger-managed updated_at, no competing Prisma @updatedAt. | Trigger function/names/clock semantics and SQL verification. |
+| FS-009 | Dynamic RBAC tables and multi-assignment, system/custom/protected concepts, no Guest role/role column/tenant. | Catalogue and grant authority details remain later decisions. |
+| FS-010 | No role, permission, admin, branch, user or sample seed rows. | Catalogue seed phase is deferred. |
+| FS-011 | RolePermission grant/revoke history, active uniqueness, new row on regrant, actors/approval/revocation/reason fields. | Sensitive-action classification and actor consistency. |
+| FS-012 | BUSINESS/BRANCH scope shape, Branch FK, role-scope compatibility, future employee membership transaction. | Exact role scope vocabulary; no employee membership model now. |
+| FS-013 | Historical assignments, separate active uniqueness, direct self-escalation prevention, actor/revoker/effective/expiry fields. | Exact status/predicate and approval rules; no `now()` index predicate. |
+| FS-014 | Proposed Branch field set; Branch.nameAr, Role.displayNameAr and Permission.descriptionAr required. | Other proposed defaults/check exactness not implicitly approved. |
+| FS-015 | Branch lifecycle/archive and required IANA zone without a default; archive actor/time. | Exact status and transition policy. |
+| FS-016 | All FKs RESTRICT on delete and update; immutable IDs and preserved history. | Privacy retention/anonymization/reuse policy remains separate. |
+| FS-017 | Named PK/FK/unique/NOT NULL/CHECK/partial unique/justified index invariants; reviewed custom SQL where necessary. | Do not auto-enable Prisma preview; verify exact syntax and preserve custom SQL. |
+| FS-018 | Isolated `bakery_dev`, `bakery_test`, `bakery_shadow` strategy; no production/reset without authorization. | Existence, version, contents, isolation and permissions are unverified. |
 ## 13. Prisma/PostgreSQL compatibility and migration readiness
 
 ### Compatibility findings
 
 - Prisma CLI/Client are pinned at 7.10.1. The active generator is `prisma-client`, output `src/generated/prisma`, ESM. The one datasource is PostgreSQL; the schema root is `prisma/`.
 - PostgreSQL native UUID maps to Prisma `String @db.Uuid`; Prisma 7 supports UUIDv7 generation. Prisma `uuid(7)` is Prisma-side generation, not a database default. PostgreSQL 18 has native `uuidv7()`; the DB-side `dbgenerated("uuidv7()")` approach is the recommendation if every writer must share one default. Validate exact emitted SQL when a safe target is available.
-- Prisma ORM v7.4 introduced partial index support behind `previewFeatures = ["partialIndexes"]`; 7.10.1 is later in the v7 line. The simple predicates proposed here can use schema `where` clauses when validated with the installed CLI. If the preview is rejected or predicates cannot be represented, keep explicit custom SQL and a catalog check.
+- Prisma v7 partial-index authoring is a preview route. Do not enable `partialIndexes` automatically. Prefer reviewed custom SQL for the approved partial unique invariants unless exact installed-version support is validated and its stability/migration implications are recorded; verify catalog state either way.
 - Prisma ORM v7 does not provide schema-language CHECK authoring. The proposed row CHECKs therefore require reviewed SQL in migrations and separate actual PostgreSQL catalog verification.
 - Ordinary `@id`, `@unique`, `@@unique`, `@@index`, mappings, native types, relations, and explicit referential actions are within Prisma's relational schema patterns. Avoid unsupported PostgreSQL enums; source proposals use text with CHECKs.
 - PostgreSQL migration behavior, UUID function availability, time precision, and actual shadow permissions still require validation against the intended local target. No database was connected in this review.
@@ -492,57 +491,15 @@ Deferred: UserSession, RefreshToken, EmailVerificationToken, PhoneVerificationCh
 
 Remaining blockers: owner approval of the schema and OQ-dependent fields; name/consent handling before registration; exact lifecycle/approval checks; safe development target and current-state inspection; separate disposable shadow database; review of generated SQL; later build/lint/tests and clean replay against an isolated test DB.
 
-## 14. Owner approval checklist
+## 14. Owner approval record and residual checklist
 
-All boxes remain unchecked. Mark only after the owner gives explicit evidence and update the source ADR/OQs with the exact decision and date.
+**Owner recommendation status:** APPROVED for FS-001–FS-018 within the exact scope and conditions documented in [foundation-schema-owner-approval.md](foundation-schema-owner-approval.md). The owner-provided Phase 5.6.1 instructions say no recommendations were rejected and provide no additional comments. No owner name or signature is fabricated. Workspace record date: 2026-12-24.
 
-- [ ] Accept, amend, or reject ADR-025; record owner and date separately.
-- [ ] Approve exactly the eight models listed in §3 and the deferrals/dependency boundary.
-- [ ] Approve every field, nullability, default, type, precision, relation, index, CHECK, and lifecycle in §§4–6, or record exact amendments.
-- [ ] Approve UserIdentifier as the sole email/phone authority, canonicalization, login uniqueness, primary identifier, verification gates, change, retirement, and reuse rules.
-- [ ] Approve the User lifecycle/status set, transition policy, account deactivation, anonymization, and retention boundaries.
-- [ ] Approve optional UserCredential, the hash algorithm/parameters review, password policy, lockout/throttle, and reset/version behavior.
-- [ ] Approve UUIDv7 and database-side `uuidv7()` default (or record the chosen generation authority for every writer).
-- [ ] Approve timestamp precision/default/update ownership.
-- [ ] Approve dynamic RBAC tables, system/custom role policy, the no-Guest-role boundary, and deferred role/permission seeds.
-- [ ] Approve RolePermission audit/approval/revocation policy and UserRoleAssignment scope/status/uniqueness/self-grant behavior.
-- [ ] Approve Branch fields, code normalization/reuse, status/archive lifecycle, timezone validation, and no-tenant boundary.
-- [ ] Approve RESTRICT referential actions, historical preservation, and the future retention/anonymization procedure.
-- [ ] Acknowledge FS-002 registration name/consent gaps for resolution before Phase 6, without expanding this migration unless intended.
+- [x] Record approval of exactly eight foundation model recommendations and exclusions.
+- [x] Record all FS-001–FS-018 recommendations and qualifications.
+- [x] Record conditional UUID/PostgreSQL direction, timestamp strategy, security scope and isolated environment strategy.
+- [ ] Resolve the remaining field/status/default/constraint/compatibility details in [foundation-schema-remaining-decisions.md](foundation-schema-remaining-decisions.md).
+- [ ] Verify each environment target before any separately authorized migration operation.
+- [ ] Decide separately whether to accept ADR-025 as a whole. This is not required to acknowledge the scoped foundation decision and remains undecided.
 
-### Explicit owner approval record
-
-**Status:** Pending — no approval is recorded by this document.
-
-- Owner name/role: ______________________________
-- Decision date: ________________________________
-- ADR-025 decision (accept/amend/reject): ________
-- Foundation schema decision (approve/amend/reject): ________
-- Approved model set and version/hash: ___________
-- Accepted FS decision IDs: _____________________
-- Rejected/deferred FS decision IDs and rationale: __________
-- Required amendments/source OQ updates: _________
-- Explicit exclusions: __________________________
-- Owner approval reference/signature: ____________
-
-Approving this design package does not verify or authorize a database target. Phase 5.6.2 must independently perform the Phase 5.6 target, existing-state, and shadow-database safety checks before generating or applying a migration.
-
-## 15. Completion report
-
-- Documentation reviewed: ADR-025/003/004/001, final review registries/ERDs/readiness/approval/handoff, Phase 4.2 identity and Phase 4.3 branch schemas and OQs, relevant functional requirements/business rules/RBAC proposals, Phase 5.6 verification, current Prisma config/package, and infrastructure records.
-- Approval package created: this document; navigation indexes and the roadmap link to it.
-- Candidate models: exactly eight—User, UserIdentifier, UserCredential, Role, Permission, RolePermission, UserRoleAssignment, Branch.
-- Mandatory dependencies: UserIdentifier for exact contact identity; Branch for branch scope and optional archive actor; User/Role/Permission relations are included. No further table is required for the selected FKs. Employee branch-membership is a deferred cross-domain rule unless the owner explicitly requires it as a database invariant.
-- Unresolved package decisions: 18. Schema-approval blockers: 15. Operational migration blocker: FS-018. Non-blocking for the empty-table migration: FS-002 (name destination/registration) and FS-010 (initial catalogue contents).
-- Recommended migration scope: eight empty tables, mapped PK/FK/unique/partial/check constraints and justified indexes, no seeds or application endpoints.
-- Remaining blockers: owner approval of the exact schema/decisions, resolution of exact row checks/default authorities, and safe target/shadow verification before migration commands.
-- Exact owner approval needed: decide ADR-025 separately; accept/amend the eight-model field specification; accept/reject FS-001 through FS-017 individually or by explicit grouped scope; acknowledge FS-002/FS-010 deferrals; later verify FS-018 operational safeguards. All checkboxes above remain unchecked.
-
-## References
-
-- [Prisma ORM v7 indexes and partial indexes](https://www.prisma.io/docs/orm/v7/prisma-schema/data-model/indexes)
-- [Prisma ORM v7 database feature matrix](https://www.prisma.io/docs/orm/v7/reference/database-features)
-- [Prisma ORM v7 native database types](https://www.prisma.io/docs/orm/v7/prisma-migrate/workflows/native-database-types)
-- [Prisma ORM v7 shadow database](https://www.prisma.io/docs/orm/v7/prisma-migrate/understanding-prisma-migrate/shadow-database)
-- [PostgreSQL 18 UUID type](https://www.postgresql.org/docs/18/datatype-uuid.html)
-- [PostgreSQL 18 UUID functions](https://www.postgresql.org/docs/18/functions-uuid.html)
+No executable Prisma model, schema change, migration, database connection, database record, seed, Docker operation, or Git/GitHub action is authorized by this package.

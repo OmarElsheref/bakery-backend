@@ -2,6 +2,8 @@
 
 > **Status: PROPOSED — owner review required.** Indexes require workload evidence; no business schema or executable index is defined here.
 
+**Phase 5.6.1 foundation exception:** FS-017 approves named primary/foreign/unique/not-null/check/partial-unique and justified standard index invariants for the eight foundation models. For Prisma v7, partial-index authoring uses the `partialIndexes` Preview feature and PostgreSQL CHECK authoring is not available in Prisma schema; custom SQL is preferred where needed, with migration/catalog drift verification. This is an implementation-design note, not a new generator preview setting. See the [final foundation constraint registry](final-review/foundation-schema-final-specification.md#6-constraint-and-index-registry).
+
 ## Constraints: durable correctness
 
 Application validation should reject bad requests clearly, but it can be bypassed by concurrent requests, scripts, alternate writers, or future integrations. Use database constraints as the final guard for invariants the database can express locally.

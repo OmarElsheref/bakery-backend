@@ -1,6 +1,6 @@
 # Scoped Role Assignments and Authorization Invariants
 
-> **Status: Proposed.** Role and branch assignment rules are subject to OQ-ORG-003/004 and OQ-ADM-001. This design is for one business with multiple branches, not multi-tenancy.
+> **Phase 5.6.1 overlay:** BUSINESS/BRANCH scope, the matching null/non-null `branch_id` shape, historical assignment, distinct active uniqueness by scope and direct self-escalation prevention are owner-approved directions. The candidate assignment status list and exact active predicates remain unapproved. See the [final specification](../final-review/foundation-schema-final-specification.md) and [remaining decisions](../final-review/foundation-schema-remaining-decisions.md).
 
 ## Entity: UserRoleAssignment → user_role_assignments
 
@@ -8,7 +8,7 @@
 
 | Column | Prisma field | PostgreSQL type | Null/default | Purpose |
 | --- | --- | --- | --- | --- |
-| `id` | `id` | `uuid` | PK; UUIDv7 candidate | Grant-history row. |
+| `id` | `id` | `uuid` | PK; DB UUIDv7 (`uuidv7()`), conditional on compatibility | Grant-history row. |
 | `user_id` | `userId` | `uuid` | NOT NULL FK → users.id | Assigned principal. |
 | `role_id` | `roleId` | `uuid` | NOT NULL FK → roles.id | Assigned role. |
 | `scope_type` | `scopeType` | `text` | NOT NULL | BUSINESS or BRANCH; check constrained. |
@@ -22,7 +22,7 @@
 | `revoked_by_user_id` | `revokedByUserId` | `uuid` | NULL FK → users.id | Revoking actor. |
 | `revoked_at` | `revokedAt` | `timestamptz` | NULL | Revocation instant. |
 | `reason_code` | `reasonCode` | `varchar(80)` | NULL | Bounded reason code; sensitive grants should require a reason. |
-| `created_at` | `createdAt` | `timestamptz` | NOT NULL; DB default proposed | Request/grant row creation time. |
+| `created_at` | `createdAt` | `timestamptz(3)` | NOT NULL; DB default | Request/grant row creation time. |
 
 **Keys and referential actions:** PK id; user and role FKs use ON DELETE RESTRICT. Future branch_id FK also uses RESTRICT so branch archival/deletion cannot erase authorization history. Actor/approver/revoker FKs use RESTRICT; anonymize the principal under approved lifecycle rather than deleting evidence.
 

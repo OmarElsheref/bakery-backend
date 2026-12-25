@@ -1,6 +1,8 @@
 # Identity Schema: Users and Login Identifiers
 
-> **Status: Proposed logical/physical model.** Customer and Employee profiles are deferred to Phase 4.3. Identifier uniqueness, verification gates, and retention are still governed by open owner decisions.
+> **Status: Phase 4.2 proposal with a bounded Phase 5.6.1 owner-approved foundation subset.** Customer and Employee profiles are deferred. Exact identifier normalization/reuse/recovery and lifecycle status values remain open.
+
+**Phase 5.6.1 reconciliation:** The owner later approved bounded foundation recommendations FS-001–FS-008 and FS-009–FS-013. `UserIdentifier` is the email/phone source and verification before normal login is approved; exact status/normalization/recovery rules remain open. Apply the [final foundation specification](../final-review/foundation-schema-final-specification.md) where this older Phase 4.2 proposal differs, including DB-generated UUIDv7 direction and `TIMESTAMPTZ(3)`.
 
 ## Entity: `User` → `users`
 
@@ -8,13 +10,13 @@
 
 | Database column | Prisma field | Proposed PostgreSQL type | Null/default | Meaning |
 | --- | --- | --- | --- | --- |
-| `id` | `id` | `uuid` | PK; UUIDv7 candidate | Stable identity key. |
+| `id` | `id` | `uuid` | PK; DB UUIDv7 (`uuidv7()`), conditional on compatibility | Stable identity key. |
 | `account_status` | `accountStatus` | `text` | NOT NULL; no unapproved default | Candidate values: `PENDING_ACTIVATION`, `ACTIVE`, `SUSPENDED`, `DEACTIVATED`, `ANONYMIZED`; closed set enforced by check or a reviewed lookup strategy. Contact verification remains separately represented. |
 | `preferred_language` | `preferredLanguage` | `varchar(2)` | NOT NULL; supplied at creation | `en` or `ar`, check constrained; no default is selected here. |
 | `authorization_version` | `authorizationVersion` | `integer` | NOT NULL DEFAULT 1; CHECK > 0 | Invalidation counter for cached/effective authorization. Changes to a user's assignments or any granted role's permissions must bump affected users in the same transaction. |
 | `last_successful_login_at` | `lastSuccessfulLoginAt` | `timestamptz` | NULL | Latest successful authentication instant; do not update on failures. |
-| `created_at` | `createdAt` | `timestamptz` | NOT NULL; database default proposed | Creation instant, stored/handled as UTC. |
-| `updated_at` | `updatedAt` | `timestamptz` | NOT NULL; authority TBD | Last mutable account change; a database default/trigger or ORM authority must be chosen consistently. |
+| `created_at` | `createdAt` | `timestamptz(3)` | NOT NULL; database default | Creation instant, stored/handled as UTC. |
+| `updated_at` | `updatedAt` | `timestamptz(3)` | NOT NULL; database default and trigger | Last mutable account change; no concurrent Prisma `@updatedAt`. |
 
 **Primary/foreign keys:** `id` primary key. No profile, branch, or role foreign key is stored on this row. The proposed `customer_profiles.user_id` and `employee_profiles.user_id` in [Phase 4.3](../customers-employees-branches/README.md) each reference it with an explicit FK.
 
@@ -28,7 +30,7 @@
 
 | Database column | Prisma field | Type | Null/default | Meaning |
 | --- | --- | --- | --- | --- |
-| `id` | `id` | `uuid` | PK; UUIDv7 candidate | Identifier-row identity. |
+| `id` | `id` | `uuid` | PK; DB UUIDv7 (`uuidv7()`), conditional on compatibility | Identifier-row identity. |
 | `user_id` | `userId` | `uuid` | NOT NULL FK → `users.id` | Principal that owns the identifier. |
 | `identifier_kind` | `identifierKind` | `text` | NOT NULL | `EMAIL` or `PHONE`; check constrained. |
 | `canonical_value` | `canonicalValue` | `text` | NOT NULL | Normalized lookup value: case-insensitive canonical email or E.164 phone. Sensitive; never logged. |
@@ -38,7 +40,7 @@
 | `verification_state` | `verificationState` | `text` | NOT NULL | Candidate `UNVERIFIED`, `VERIFIED`, `REJECTED`; check constrained. |
 | `verified_at` | `verifiedAt` | `timestamptz` | NULL | Verification instant. |
 | `identifier_revision` | `identifierRevision` | `integer` | NOT NULL DEFAULT 1; CHECK > 0 | Increments only if a value is changed in-place; preferred change flow creates a new row so issued proof stays tied to one immutable target. |
-| `created_at` | `createdAt` | `timestamptz` | NOT NULL; DB default proposed | Creation instant. |
+| `created_at` | `createdAt` | `timestamptz(3)` | NOT NULL; DB default | Creation instant. |
 | `retired_at` | `retiredAt` | `timestamptz` | NULL | Retired/changed contact; keeps historical references and releases login uniqueness only after an approved transition. |
 
 **Keys/actions:** PK `id`; FK `user_id → users.id ON DELETE RESTRICT`. Verification/recovery rows reference the exact identifier row with `ON DELETE RESTRICT`. No cascading deletion of evidence.
