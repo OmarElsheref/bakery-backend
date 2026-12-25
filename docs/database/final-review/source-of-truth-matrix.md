@@ -1,5 +1,7 @@
 # Source-of-truth matrix
 
+**Foundation update:** The owner approved UserIdentifier as the authoritative account email/phone source in FS-002–FS-004. The matrix already names User/UserIdentifier/UserCredential as identity authorities; this does not add full name to User, create profile or consent tables, or close the remaining consent/name/retention decisions. Scoped foundation fields and boundaries are in the [final specification](foundation-schema-final-specification.md).
+
 | Fact | Authoritative source | Copies/snapshots allowed | Duplicate authority to avoid |
 |---|---|---|---|
 | User identity and credentials | Identity User/UserIdentifier/UserCredential | Owner IDs and verified contact snapshots where needed | CustomerProfile credential or a second login table |

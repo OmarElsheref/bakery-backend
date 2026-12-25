@@ -1,5 +1,9 @@
 # Remaining blockers and owner decisions
 
+## Phase 5.6.1 foundation status
+
+FS-001–FS-018 are approved within the exact recommendation scope and conditions recorded in the [owner approval record](foundation-schema-owner-approval.md). Do not list those as still awaiting the same approval. Remaining foundation decisions and compatibility/environment gates are itemized in [foundation-schema-remaining-decisions.md](foundation-schema-remaining-decisions.md). The eight-model schema is not yet executable-ready and the database environment is unverified; migration execution remains blocked.
+
 ## Blocks executable PostgreSQL/Prisma baseline
 
 - Select and pin PostgreSQL and Prisma versions and deployment target. Until then, native type, UUID generation, partial index, check constraint, locking, and migration capabilities remain version-sensitive.

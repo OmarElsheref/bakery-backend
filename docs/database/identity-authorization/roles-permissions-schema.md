@@ -1,6 +1,6 @@
 # Dynamic Roles and Permission Catalogue
 
-> **Status: Proposed.** All current role bundles and granular permission codes remain proposals in user-roles.md and permissions-matrix.md. OQ-ORG-004 keeps the role/customization/grant policy open.
+> **Phase 5.6.1 overlay:** The owner approved the eight-model foundation scope and dynamic RBAC direction, including Role, Permission, RolePermission history and scoped UserRoleAssignment. This document's sample status values, role catalogue, code catalogue, defaults and exact approval rules remain proposals. Required bilingual fields, timestamp and referential-action changes are governed by the [final foundation specification](../final-review/foundation-schema-final-specification.md).
 
 ## Entity: Role → roles
 
@@ -8,10 +8,10 @@
 
 | Column | Prisma field | Type | Null/default | Purpose |
 | --- | --- | --- | --- | --- |
-| `id` | `id` | `uuid` | PK; UUIDv7 candidate | Role ID. |
+| `id` | `id` | `uuid` | PK; DB UUIDv7 (`uuidv7()`), conditional on compatibility | Role ID. |
 | `role_code` | `roleCode` | `varchar(80)` | NOT NULL UNIQUE | Stable lowercase machine code, e.g. proposed super_admin or branch_manager. |
 | `display_name_en` | `displayNameEn` | `varchar(120)` | NOT NULL | English dashboard label. |
-| `display_name_ar` | `displayNameAr` | `varchar(120)` | NULL until translated | Arabic label; return via existing bilingual contract, not raw DB rows. |
+| `display_name_ar` | `displayNameAr` | `varchar(120)` | NOT NULL | Required Arabic label under FS-014; return via existing bilingual contract, not raw DB rows. |
 | `description_en` | `descriptionEn` | `text` | NULL | English purpose/guardrail. |
 | `description_ar` | `descriptionAr` | `text` | NULL | Arabic description where supplied. |
 | `is_system` | `isSystem` | `boolean` | NOT NULL DEFAULT false | Definition is controlled by backend releases. |
@@ -20,8 +20,8 @@
 | `scope_policy` | `scopePolicy` | `text` | NOT NULL | Candidate BUSINESS_ONLY, BRANCH_ONLY, or BUSINESS_OR_BRANCH; assignment writes validate the selected scope. |
 | `based_on_role_id` | `basedOnRoleId` | `uuid` | NULL self-FK | Optional clone provenance, not a live inheritance link. |
 | `created_by_user_id` | `createdByUserId` | `uuid` | NULL FK → users.id | Creator; NULL may represent controlled system provisioning. |
-| `created_at` | `createdAt` | `timestamptz` | NOT NULL; DB default proposed | Creation instant. |
-| `updated_at` | `updatedAt` | `timestamptz` | NOT NULL; authority TBD | Descriptive/status update time. |
+| `created_at` | `createdAt` | `timestamptz(3)` | NOT NULL; DB default | Creation instant. |
+| `updated_at` | `updatedAt` | `timestamptz(3)` | NOT NULL; DB default and trigger | Descriptive/status update time. |
 | `archived_at` | `archivedAt` | `timestamptz` | NULL | Archive time; assignment/history references remain. |
 
 **Keys/actions:** PK id; unique role_code. Self-FK and creator FK use ON DELETE RESTRICT. A role with assignment or permission history is archived, not cascade-deleted.
@@ -40,16 +40,16 @@
 
 | Column | Prisma field | Type | Null/default | Purpose |
 | --- | --- | --- | --- | --- |
-| `id` | `id` | `uuid` | PK; UUIDv7 candidate | Permission row ID. |
+| `id` | `id` | `uuid` | PK; DB UUIDv7 (`uuidv7()`), conditional on compatibility | Permission row ID. |
 | `permission_code` | `permissionCode` | `varchar(160)` | NOT NULL UNIQUE | Stable resource.action code, e.g. catalog.product.read; examples are not a final catalogue. |
 | `resource_code` | `resourceCode` | `varchar(80)` | NOT NULL | Group/filter field; must match the code prefix. |
 | `action_code` | `actionCode` | `varchar(80)` | NOT NULL | Action field; must match the code suffix. |
 | `group_code` | `groupCode` | `varchar(80)` | NOT NULL | Backend-defined admin catalogue group. |
 | `description_en` | `descriptionEn` | `text` | NOT NULL | Explanation for a permission curator. |
-| `description_ar` | `descriptionAr` | `text` | NULL | Arabic description where translated. |
+| `description_ar` | `descriptionAr` | `text` | NOT NULL | Required Arabic description under FS-014. |
 | `permission_status` | `permissionStatus` | `text` | NOT NULL | ACTIVE or DEPRECATED; check constrained. |
 | `is_protected` | `isProtected` | `boolean` | NOT NULL DEFAULT true | Definition changes only through controlled release/catalogue synchronization. |
-| `created_at` | `createdAt` | `timestamptz` | NOT NULL; DB default proposed | Catalogue addition time. |
+| `created_at` | `createdAt` | `timestamptz(3)` | NOT NULL; DB default | Catalogue addition time. |
 | `deprecated_at` | `deprecatedAt` | `timestamptz` | NULL | Retirement time; keep row for audit/history, deny for new/effective access. |
 
 **Keys/actions:** PK id; permission_code unique. Permission rows referenced by RolePermission are deprecated rather than deleted. Catalogue writes use a release/migration principal; the normal runtime role must not arbitrarily add definitions.
@@ -66,11 +66,11 @@
 
 | Column | Prisma field | Type | Null/default | Purpose |
 | --- | --- | --- | --- | --- |
-| `id` | `id` | `uuid` | PK; UUIDv7 candidate | Grant-history row. |
+| `id` | `id` | `uuid` | PK; DB UUIDv7 (`uuidv7()`), conditional on compatibility | Grant-history row. |
 | `role_id` | `roleId` | `uuid` | NOT NULL FK → roles.id | Role receiving capability. |
 | `permission_id` | `permissionId` | `uuid` | NOT NULL FK → permissions.id | Backend-defined capability. |
 | `grant_status` | `grantStatus` | `text` | NOT NULL | ACTIVE or REVOKED; check constrained. |
-| `granted_at` | `grantedAt` | `timestamptz` | NOT NULL; DB default proposed | Grant time. |
+| `granted_at` | `grantedAt` | `timestamptz(3)` | NOT NULL; DB default | Grant time. |
 | `granted_by_user_id` | `grantedByUserId` | `uuid` | NULL FK → users.id | Grant actor; NULL only for controlled system provisioning. |
 | `approved_by_user_id` | `approvedByUserId` | `uuid` | NULL FK → users.id | Separate approver where policy requires it. |
 | `approved_at` | `approvedAt` | `timestamptz` | NULL | Approval instant. |

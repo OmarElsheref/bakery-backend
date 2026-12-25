@@ -1,15 +1,15 @@
 # Branch Schema
 
-> **Status: Proposed.** A Branch is an operational location within the one approved business, not a tenant or company boundary.
+> **Status: Branch foundation field set and lifecycle direction owner-approved in Phase 5.6.1; exact statuses/transitions and wider Phase 4.3 design remain proposed.** A Branch is an operational location within the one approved business, not a tenant or company boundary.
 
 ## Entity: `Branch` → `branches`
 
 | Database column | Prisma field | Proposed PostgreSQL type | Null/default | Purpose |
 | --- | --- | --- | --- | --- |
-| `id` | `id` | `uuid` | PK; UUIDv7 candidate | Stable branch key referenced by other domains. |
+| `id` | `id` | `uuid` | PK; DB UUIDv7 (`uuidv7()`), conditional on compatibility | Stable branch key referenced by other domains. |
 | `branch_code` | `branchCode` | `varchar(32)` | NOT NULL UNIQUE | Stable normalized internal code; never recycle after archive. |
 | `name_en` | `nameEn` | `varchar(140)` | NOT NULL | English branch name. |
-| `name_ar` | `nameAr` | `varchar(140)` | NULL | Arabic display name when provided. |
+| `name_ar` | `nameAr` | `varchar(140)` | NOT NULL | Required Arabic display name under FS-014. |
 | `description_en` / `description_ar` | `descriptionEn` / `descriptionAr` | `text` | NULL | Optional bilingual description. |
 | `contact_email` | `contactEmail` | `varchar(254)` | NULL | Public operational branch contact, not a login identifier. |
 | `contact_phone` | `contactPhone` | `varchar(16)` | NULL | Optional normalized E.164 phone. |
@@ -23,8 +23,8 @@
 | `longitude` | `longitude` | `numeric(9,6)` | NULL | Optional coordinates. |
 | `time_zone` | `timeZone` | `varchar(64)` | NOT NULL | IANA zone name, e.g. `Africa/Cairo`; validate against deployed timezone database. |
 | `branch_status` | `branchStatus` | `text` | NOT NULL | Proposed `ACTIVE`, `TEMPORARILY_CLOSED`, `INACTIVE`, `ARCHIVED`; check constrained. |
-| `created_at` / `updated_at` | `createdAt` / `updatedAt` | `timestamptz` | NOT NULL | UTC instants; update authority TBD. |
-| `archived_at` | `archivedAt` | `timestamptz` | NULL | Archive instant. |
+| `created_at` / `updated_at` | `createdAt` / `updatedAt` | `timestamptz(3)` | NOT NULL; creation default and DB update trigger | UTC instants under FS-008; no competing Prisma `@updatedAt`. |
+| `archived_at` | `archivedAt` | `timestamptz(3)` | NULL | Archive instant. |
 | `archived_by_user_id` | `archivedByUserId` | `uuid` | NULL FK → `users.id` | Actor archiving the branch. |
 
 There is no `business_id`, `tenant_id`, subscription status, or per-tenant configuration because the approved topology is one business with branches.

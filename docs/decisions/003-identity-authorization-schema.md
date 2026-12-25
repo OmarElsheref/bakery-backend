@@ -1,11 +1,13 @@
 # ADR 003: Proposed Identity and Authorization Database Design
 
-- **Status:** Proposed — owner review required; no identity policy or schema is approved by this ADR.
+- **Status:** Proposed overall; selected foundation recommendations FS-001–FS-013 are owner-approved within the Phase 5.6.1 record. This ADR is not Accepted and does not approve the complete identity design.
 - **Date:** 2026-12-13
 - **Scope:** Phase 4.2 conceptual/logical database design and illustrative physical-model documentation.
 - **Decision owner:** Project owner (pending review).
 
 ## Context
+
+**Phase 5.6.1 owner approval overlay:** The owner approved bounded recommendations for User, UserIdentifier, UserCredential, Role, Permission, RolePermission and UserRoleAssignment only. Other Phase 4.2 entities and identity policies remain proposed. See the [owner record](../database/final-review/foundation-schema-owner-approval.md) and [final foundation specification](../database/final-review/foundation-schema-final-specification.md).
 
 At the time this Phase 4.2 design was drafted, the repository contained a NestJS modular-monolith foundation and business requirements, but no Prisma schema, PostgreSQL connection, database client, migration, seed data, or identity/authentication behavior. Phase 4.1 documents proposed database conventions. Phase 4.2 defines a reviewable model before the later customer and employee profiles and before database implementation.
 

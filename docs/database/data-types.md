@@ -2,6 +2,8 @@
 
 > **Status: PROPOSED — owner review required.** Precision, scale, currency policy, and minimum database/ORM versions must be approved before executable schema work.
 
+**Phase 5.6.1 foundation exception:** For the eight approved foundation models only, the owner selected PostgreSQL 18 native UUID with database-generated UUIDv7 (compatibility conditional), and UTC `TIMESTAMPTZ(3)`. These choices do not approve unrelated money/quantity scales or settle environment compatibility. See the [foundation specification](final-review/foundation-schema-final-specification.md).
+
 ## Selection method
 
 For each persisted value, document its meaning, valid range, precision or granularity, source of truth, nullability, unit, and rounding rule. Choose the narrowest type that safely represents approved business values plus realistic growth. Application validation helps produce clear messages; database constraints remain the final guard for durable invariants.

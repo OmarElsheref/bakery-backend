@@ -1,11 +1,13 @@
 # ADR 004: Proposed Customer, Employee, and Branch Database Design
 
-- **Status:** Proposed — owner review required; no customer, employment, branch, or scheduling policy is approved by this ADR.
+- **Status:** Proposed overall; the bounded Branch foundation recommendation FS-014–FS-016 is owner-approved within the Phase 5.6.1 record. This ADR is not Accepted; customer, employment, schedule and remaining branch policies are not approved by it.
 - **Date:** 2026-12-13
 - **Scope:** Phase 4.3 conceptual/logical model and illustrative physical design for Customer Management and Organization/Branches.
 - **Decision owner:** Project owner (pending review).
 
 ## Context
+
+**Phase 5.6.1 owner approval overlay:** The owner approved the Branch foundation field set and bilingual/timezone/lifecycle directions only, with required `nameEn` and `nameAr`. Exact branch status values, transitions and archive consistency remain open. Customer/employee profiles, membership, schedules and the broader Phase 4.3 design remain proposed. See the [owner record](../database/final-review/foundation-schema-owner-approval.md) and [final foundation specification](../database/final-review/foundation-schema-final-specification.md).
 
 The project is a NestJS modular monolith with requirements, architecture, Phase 4.1 database standards, and the Phase 4.2 proposed Identity/Authorization design. PostgreSQL and Prisma are future target technologies; the repository has no executable Prisma schema, PostgreSQL connection, client, tables, or migration. Phase 4.2 defines a unified `User` principal and scoped `UserRoleAssignment`, while explicitly deferring customer/employee profiles and the Organization-owned `Branch` table.
 

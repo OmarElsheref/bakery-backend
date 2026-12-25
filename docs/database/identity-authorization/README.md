@@ -2,6 +2,8 @@
 
 > **Status: Proposed design for review.** This is conceptual/logical database documentation with illustrative physical details. It is not an approved identity policy, executable Prisma schema, migration, or implementation.
 
+**Phase 5.6.1 update:** Owner approval now covers only the seven identity foundation models and explicit FS-001–FS-013 recommendations. This broader 20-entity design and the unresolved identity policies remain proposed. The [final foundation specification](../final-review/foundation-schema-final-specification.md) controls approved fields and open details.
+
 ## Scope
 
 This set designs the future Identity, Authentication, Session, Authorization, MFA, Employee Invitation, Legal Consent, and identity Security Event data for the single-business backend. It follows the [Phase 4.1 database standards](../README.md) and preserves the approved single-business/multi-branch architecture. Branch is an operational scope; no tenant identifiers or tenant isolation are introduced.

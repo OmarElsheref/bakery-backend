@@ -1,11 +1,13 @@
 # ADR 002: Proposed Database Standards
 
-- **Status:** Proposed — owner review required; not an accepted implementation decision.
+- **Status:** Proposed overall; selected PostgreSQL/UUID/timestamp/FK/constraint recommendations for the foundation were owner-approved in Phase 5.6.1. This ADR is not Accepted as a whole.
 - **Date:** 2026-12-12
 - **Scope:** Phase 4.1 documentation standards for future Phase 4 database design and Phase 5 PostgreSQL/Prisma integration.
 - **Decision owner:** Project owner (pending review).
 
 ## Context
+
+**Phase 5.6.1 approval overlay:** FS-007–FS-008 and FS-016–FS-017 approve the foundation direction for PostgreSQL 18/native DB UUIDv7, `TIMESTAMPTZ(3)`, database-owned creation/update timestamps, RESTRICT FKs, and named DB constraints/indexes. Actual server/toolchain compatibility and exact custom SQL remain gates. Other database standards in this ADR remain proposals. See the [owner record](../database/final-review/foundation-schema-owner-approval.md).
 
 The backend currently provides NestJS infrastructure and business/domain documentation, but no PostgreSQL connection, Prisma schema/client, or database migration. The roadmap separates database design/ERD (Phase 4) from PostgreSQL and Prisma integration (Phase 5). The system is one bakery business with multiple branches and explicitly excludes tenant IDs and multi-tenant SaaS isolation.
 

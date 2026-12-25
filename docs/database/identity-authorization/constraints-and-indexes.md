@@ -2,6 +2,8 @@
 
 > **Status: Proposed.** SQL is illustrative documentation only. Partial indexes, some checks, and composite self-FKs may require custom SQL migrations. No migration has been created or validated.
 
+**Phase 5.6.1 overlay:** For the eight foundation models only, the owner approved named PK/FK/unique/NOT NULL/CHECK/partial-unique and justified-index enforcement, plus RESTRICT referential actions. Use custom SQL for checks and partial uniqueness when required; do not automatically enable Prisma preview behavior. Exact state predicates, status values and actor/time checks remain open. Canonical rules are in the [final foundation specification](../final-review/foundation-schema-final-specification.md).
+
 ## Constraint design principles
 
 Use DB constraints for local durable facts and uniqueness that must survive concurrent writers. Use application transactions for cross-row authorization, actor authority, time-dependent status, and external-domain decisions that a normal CHECK cannot prove. Enforce the same rule at request validation for clear bilingual errors; map unique/FK/check failures to safe API errors without leaking identifiers or SQL.

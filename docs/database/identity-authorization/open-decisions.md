@@ -2,6 +2,8 @@
 
 > **All decisions below remain OPEN — OWNER DECISION REQUIRED** in the canonical business register. The proposed schema makes the relationships reviewable; it does not answer the policies.
 
+**Phase 5.6.1 reconciliation:** The owner has approved the bounded foundation decisions FS-001–FS-013. The older “not approved” proposal list below applies only to items explicitly unresolved in the [remaining-decision register](../final-review/foundation-schema-remaining-decisions.md); it does not reopen verification-before-normal-login, Argon2id/12–128 verifier direction, dynamic RBAC shape or assignment scope. This does not close other OQ-ID items or approve sessions, recovery-token tables, MFA, consent, invitation, audit or complete authentication behavior.
+
 ## Identity and privacy decisions
 
 | ID | Owner decision still required | Effect on this proposed design |

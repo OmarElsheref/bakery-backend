@@ -1,16 +1,20 @@
 # Canonical data dictionary
 
+## Phase 5.6.1 foundation approval overlay
+
+Owner approval of FS-001–FS-018 applies to the bounded eight-model foundation and the explicit requirements in the [final specification](foundation-schema-final-specification.md). This dictionary remains a source-preserving index of all 327 logical candidates; it is not a blanket approval of those entries. For the foundation rows, use the final specification for the approved field boundary, `TIMESTAMPTZ(3)`, DB-generated UUIDv7 direction and bilingual changes: `Branch.nameAr`, `Role.displayNameAr`, and `Permission.descriptionAr` are required; bilingual descriptions otherwise remain optional where source says so. Candidate status values and unapproved defaults remain open. `UserIdentifier` is the sole email/phone source; no full name or contact is added to `User`.
+
 This consolidates field, type, key, constraint, lifecycle and privacy declarations as stated in Phase 4.2-4.11 dictionaries. It does not infer omitted nullability, defaults, precision, or retention.
 
 ## Shared type and naming baseline
 
 | Concern | Candidate convention | Unresolved gate |
 |---|---|---|
-| IDs | PostgreSQL UUID; UUIDv7 candidate | Select database or application generator after pinning versions. |
+| IDs | PostgreSQL UUID; DB-generated UUIDv7 for approved foundation only | Foundation direction approved conditionally; other entity generator details remain open. |
 | Names | Singular Prisma model, plural snake_case tables/columns, mapped fields | Normalize source discrepancies before schema authoring. |
 | Money | Exact NUMERIC plus explicit currency | OQ-FIN-001/002: currency, precision, scale, rounding and tax. |
 | Quantities | Exact NUMERIC with UOM | OQ-INV-002/006: per-domain precision/conversion. |
-| Time | timestamptz UTC instants; local schedule plus IANA zone | Precision, DST behavior and default owner. |
+| Time | Foundation instants use `timestamptz(3)` and DB-owned timestamps; local schedules use IANA zone | Foundation precision/update strategy approved; other timestamps, DST and default policy remain open. |
 | JSONB | Bounded, validated metadata only | Never replaces FK or searchable invariant. |
 | FKs | Explicit relations; RESTRICT for history by default | Cross-domain constraints wait for migration order. |
 | Retention | Per-owner, purpose and legal hold | OQ-DATA-001; no duration inferred. |
@@ -23,7 +27,7 @@ Each row preserves source wording. Grouped declarations such as actor/timestamp 
 
 ### User (users)
 
-- Registry ID: ENT-001; owner: Identity and Authorization; design status: PROPOSED.
+- Registry ID: ENT-001; owner: Identity and Authorization; design status: FOUNDATION SCOPE APPROVED; field details partially open.
 - Branch scope: No direct branch scope stated; customer ownership: No direct customer owner stated.
 - Data class: Personal/customer; retention review.
 - Declared columns, native type hints, keys, constraints, lifecycle and traceability: 1 | User → users | Identity: common authentication principal | account_status text; preferred_language varchar(2); authorization_version integer; last_successful_login_at timestamptz; created_at/updated_at timestamptz | Future Customer/Employee profiles each reference users.id; no profile fields here | PK id; checks for status/language/version; status+created query only if measured | Active/suspended/deactivated/anonymized; personal principal ID. FR-ID-004..007, FR-ORG-003, OQ-ID-006/007
@@ -31,7 +35,7 @@ Each row preserves source wording. Grouped declarations such as actor/timestamp 
 
 ### UserIdentifier (user_identifiers)
 
-- Registry ID: ENT-002; owner: Identity and Authorization; design status: PROPOSED.
+- Registry ID: ENT-002; owner: Identity and Authorization; design status: FOUNDATION SCOPE APPROVED; field details partially open.
 - Branch scope: No direct branch scope stated; customer ownership: No direct customer owner stated.
 - Data class: Personal/customer; retention review.
 - Declared columns, native type hints, keys, constraints, lifecycle and traceability: 2 | UserIdentifier → user_identifiers | Identity: exact email/phone login/contact address | user_id uuid; identifier_kind text; canonical_value/display_value text; login_enabled/is_primary boolean; verification_state text; verified_at/retired_at timestamptz; identifier_revision integer | many-to-one User, ON DELETE RESTRICT; verification proofs reference exact identifier row | Partial unique login key (kind, canonical_value) while login-enabled/not retired; one active primary per user/kind; lookup by user/kind | PII and login identifier; immutable-on-change preferred. FR-ID-001..003/006/007, OQ-ID-001/002/005
@@ -39,7 +43,7 @@ Each row preserves source wording. Grouped declarations such as actor/timestamp 
 
 ### UserCredential (user_credentials)
 
-- Registry ID: ENT-003; owner: Identity and Authorization; design status: PROPOSED.
+- Registry ID: ENT-003; owner: Identity and Authorization; design status: FOUNDATION SCOPE APPROVED; field details partially open.
 - Branch scope: No direct branch scope stated; customer ownership: No direct customer owner stated.
 - Data class: Restricted credential/token.
 - Declared columns, native type hints, keys, constraints, lifecycle and traceability: 3 | UserCredential → user_credentials | Identity: local password verifier | user_id uuid; password_hash text; hash_format_version smallint; credential_version integer; password_changed_at/created_at/updated_at timestamptz | optional one-to-one User, ON DELETE RESTRICT | unique user_id; positive version checks; no index on verifier | Critical secret; change/reset revokes sessions. FR-ID-001..003/007, NFR-SEC-002, OQ-ID-006
@@ -103,7 +107,7 @@ Each row preserves source wording. Grouped declarations such as actor/timestamp 
 
 ### Role (roles)
 
-- Registry ID: ENT-011; owner: Identity and Authorization; design status: PROPOSED.
+- Registry ID: ENT-011; owner: Identity and Authorization; design status: FOUNDATION SCOPE APPROVED; field details partially open.
 - Branch scope: No direct branch scope stated; customer ownership: No direct customer owner stated.
 - Data class: Internal; finer class not stated.
 - Declared columns, native type hints, keys, constraints, lifecycle and traceability: 11 | Role → roles | Identity: named permission bundle | role_code varchar; bilingual display/description; is_system/is_protected boolean; scope_policy/status text; based_on_role_id/created_by uuid; created/updated/archived timestamptz | self-reference for clone provenance; creator User; assignment/permission child rows | unique role_code; status/code listing as measured; no hard deletion after references | Protected/archived; initial role list not approved. OQ-ORG-003/004, OQ-ADM-001
@@ -111,7 +115,7 @@ Each row preserves source wording. Grouped declarations such as actor/timestamp 
 
 ### Permission (permissions)
 
-- Registry ID: ENT-012; owner: Identity and Authorization; design status: PROPOSED.
+- Registry ID: ENT-012; owner: Identity and Authorization; design status: FOUNDATION SCOPE APPROVED; field details partially open.
 - Branch scope: No direct branch scope stated; customer ownership: No direct customer owner stated.
 - Data class: Internal; finer class not stated.
 - Declared columns, native type hints, keys, constraints, lifecycle and traceability: 12 | Permission → permissions | Identity: backend-owned capability catalogue | permission_code/resource/action/group codes; descriptions en/ar; status; is_protected; created/deprecated timestamptz | one-to-many RolePermission; referenced permissions restricted from deletion | unique permission_code; checks code parts/status; group/status catalogue query | Backend release changes only; deprecated history retained. NFR-SEC-001/003, OQ-ORG-004
@@ -119,7 +123,7 @@ Each row preserves source wording. Grouped declarations such as actor/timestamp 
 
 ### RolePermission (role_permissions)
 
-- Registry ID: ENT-013; owner: Identity and Authorization; design status: PROPOSED.
+- Registry ID: ENT-013; owner: Identity and Authorization; design status: FOUNDATION SCOPE APPROVED; field details partially open.
 - Branch scope: No direct branch scope stated; customer ownership: No direct customer owner stated.
 - Data class: Internal; finer class not stated.
 - Declared columns, native type hints, keys, constraints, lifecycle and traceability: 13 | RolePermission → role_permissions | Identity: explicit role-to-permission grant history | role_id/permission_id/granted_by/approved_by uuid; status; granted/approved/revoked timestamptz; reason text | Role and Permission FKs plus actor FKs, RESTRICT | partial unique active role/permission; indexes by role/status and permission/status | Revoke then add a new row on regrant. OQ-ORG-004, OQ-AUD-001/002
@@ -127,7 +131,7 @@ Each row preserves source wording. Grouped declarations such as actor/timestamp 
 
 ### UserRoleAssignment (user_role_assignments)
 
-- Registry ID: ENT-014; owner: Identity and Authorization; design status: PROPOSED.
+- Registry ID: ENT-014; owner: Identity and Authorization; design status: FOUNDATION SCOPE APPROVED; field details partially open.
 - Branch scope: Branch scoped/reference; verify FK/scope; customer ownership: No direct customer owner stated.
 - Data class: Internal; finer class not stated.
 - Declared columns, native type hints, keys, constraints, lifecycle and traceability: 14 | UserRoleAssignment → user_role_assignments | Identity: historical user role and scope grant | user_id/role_id/branch_id and grant/approve/revoke actors uuid; scope/status text; effective/expires/approved/revoked timestamptz; reason | User/Role and actor FKs RESTRICT; future Branch FK RESTRICT | two partial uniques separating BUSINESS null-branch from BRANCH; scope/status/time checks; indexes by user, role, branch | Retain grant/revoke history; no cross-tenant key. FR-ORG-003, NFR-SEC-001/003, OQ-ORG-003/004
@@ -241,7 +245,7 @@ Each row preserves source wording. Grouped declarations such as actor/timestamp 
 
 ### Branch (branches)
 
-- Registry ID: ENT-028; owner: Customers, Employees and Branches; design status: PROPOSED.
+- Registry ID: ENT-028; owner: Customers, Employees and Branches; design status: FOUNDATION SCOPE APPROVED; field details partially open.
 - Branch scope: Branch scoped/reference; verify FK/scope; customer ownership: No direct customer owner stated.
 - Data class: Personal/customer; retention review.
 - Declared columns, native type hints, keys, constraints, lifecycle and traceability: 8 | Branch → branches | Single-business operational site: code, bilingual names, contact/address, coordinates, IANA timezone, lifecycle status, archive actor/time. | PK UUID; unique code; country/phone/coordinate/status checks; User archive-actor RESTRICT; status/city query index only if measured. | Public location/contact; archived not deleted; referenced by operational domains. FR-ORG-001/002/004; BR-ORG-001..004.

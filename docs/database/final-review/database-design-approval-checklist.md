@@ -32,6 +32,8 @@ Use this checklist at review meetings. Mark an item only when the owner or accou
 
 ## Decision records and release gate
 
+- [x] Record owner approval for the bounded foundation recommendations FS-001–FS-018, exactly eight models, and the conditions in the [owner approval record](foundation-schema-owner-approval.md).
+- [ ] Resolve or explicitly bound the remaining foundation field/status/default/constraint decisions in the [remaining-decision register](foundation-schema-remaining-decisions.md); verify PostgreSQL/Prisma compatibility.
 - [ ] Accept, amend, or reject proposed ADR-025 with owner and date.
 - [ ] Update source ADR/OQ and affected traceability after decisions.
 - [ ] Resolve findings or explicitly accept them with owner, scope and review date.
