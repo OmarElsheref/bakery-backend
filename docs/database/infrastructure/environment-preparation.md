@@ -2,6 +2,8 @@
 
 **Status: Phase 5.1/5.2 preparation.** This record describes the local tooling and typed configuration; application database connections remain out of scope.
 
+The Docker and container results below are historical observations from the earlier preparation run. For the later environment check, see the current [Phase 5.6.2 verification record](phase-5.6.2-verification.md); Docker Engine was not accessible in that session, so old container/volume findings were not treated as current state.
+
 ## Observed repository state
 
 | Area | Finding |

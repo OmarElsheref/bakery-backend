@@ -2,7 +2,7 @@
 
 ## Result
 
-**Status: Phase 5.6.1 documentation reconciled; executable schema and migration remain BLOCKED.** The owner explicitly approved FS-001–FS-018 for exactly eight foundation models, with no rejections or additional comments. The [owner record](../final-review/foundation-schema-owner-approval.md) and [final specification](../final-review/foundation-schema-final-specification.md) capture the scope. Remaining statuses, defaults, predicates, SQL compatibility and environment checks are listed in the [remaining-decision register](../final-review/foundation-schema-remaining-decisions.md). This approval does not authorize Phase 5.6.2.
+**Status: Phase 5.6.1 documentation reconciled; Phase 5.6.2 environment recovery is partially complete and blocked before database startup; executable schema and migration remain BLOCKED.** The owner explicitly approved FS-001–FS-018 for exactly eight foundation models, with no rejections or additional comments. The [owner record](../final-review/foundation-schema-owner-approval.md) and [final specification](../final-review/foundation-schema-final-specification.md) capture that separate scope. See the current [Phase 5.6.2 verification](phase-5.6.2-verification.md) for environment findings. Remaining statuses, defaults, predicates, SQL compatibility and environment checks are listed in the [remaining-decision register](../final-review/foundation-schema-remaining-decisions.md).
 
 No Prisma model, migration, migration script, seed, database record, or runtime behavior was added or changed. No database connection or database-dependent command was run.
 
@@ -52,7 +52,7 @@ The shadow database is also **unverified**: no isolated disposable shadow target
 
 ## Required next steps
 
-Complete the residual specification and compatibility decisions in [foundation-schema-remaining-decisions.md](../final-review/foundation-schema-remaining-decisions.md). Keep the environment gate blocked until the local development, test and shadow targets, contents, versions and permissions are independently verified. Any later Phase 5.6.2 schema authoring or migration execution requires separate explicit owner authorization after those gates are satisfied. Phase 5.6.1 does not start 5.6.2.
+Complete the residual specification and compatibility decisions in [foundation-schema-remaining-decisions.md](../final-review/foundation-schema-remaining-decisions.md). The owner separately authorized Phase 5.6.2 environment recovery; its current assessment is documented in [phase-5.6.2-verification.md](phase-5.6.2-verification.md) and remains blocked until Docker Engine and existing storage can be inspected safely. Schema authoring and migration execution remain separately gated by the residual design decisions and verified targets. Phase 5.6.3 has not started.
 ## References
 
 - [Phase 4 entity registry](../final-review/database-entity-registry.md)
