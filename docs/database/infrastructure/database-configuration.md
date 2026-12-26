@@ -12,8 +12,10 @@ Defaults apply only when a variable is absent. Explicit empty or malformed value
 
 | Variable | Required | Default | Validation / meaning |
 |---|---|---:|---|
-| `DATABASE_URL` | Production only | Absent in development/test | PostgreSQL URL with host and database; credentials and port are optional. Never logged. |
-| `TEST_DATABASE_URL` | Only when the explicit test helper is called | Absent | Separate PostgreSQL test URL. Never falls back to `DATABASE_URL`. |
+| `DATABASE_URL` | Production runtime; optional for database-independent development/tests | Absent in development/test | Application runtime PostgreSQL URL. The local app login targets `bakery_dev`; never used as a Prisma migration fallback. Never logged. |
+| `MIGRATION_DATABASE_URL` | Development Prisma database commands only | Absent | Separate explicit login on the same `bakery_dev` target as `DATABASE_URL`. No production fallback. |
+| `TEST_DATABASE_URL` | Explicit test database operation only | Absent | Must identify `bakery_test`; only selected under `NODE_ENV=test`. Never falls back to runtime or migration URLs. |
+| `SHADOW_DATABASE_URL` | Prisma commands that require a shadow database | Absent | Must identify the dedicated `bakery_shadow`; never the development or test target. |
 | `DB_POOL_MAX` | No | `10` | Integer from 1 through 100; maximum client connections per process. |
 | `DB_POOL_MIN` | No | `0` | Integer from 0 through 100 and no greater than max; protects existing idle clients from eviction but does not pre-create connections. |
 | `DB_CONNECTION_TIMEOUT_MS` | No | `5000` | Integer from 1 through 120000; maps to node-postgres `connectionTimeoutMillis`. |
@@ -34,9 +36,9 @@ These are initial infrastructure recommendations, not production capacity or lat
 
 ## Environment loading and precedence
 
-The existing order remains authoritative: runtime process variables override local dotenv files (`override: false`). Development and test load their existing environment-specific files, followed by `.env.local` and `.env`; production ignores local environment files and must receive its settings from the runtime. No `.env` file is replaced or created by Phase 5.2.
+The existing order remains authoritative: runtime process variables override local dotenv files (`override: false`). Development and test load their existing environment-specific files, followed by `.env.local` and `.env`; production ignores local environment files and must receive its settings from the runtime. Phase 5.6.3 configured all four local database URLs in the ignored `.env`; actual credentials are not documented or checked in.
 
-`DATABASE_URL` is optional during database-independent development and ordinary tests. When runtime `NODE_ENV=production`, `AppModule` imports `DatabaseModule`; production fails before listening if configuration is absent or the startup connection policy fails. Production TLS defaults to `verify-full`; there is no production bypass. A database integration test must explicitly call `requireDatabaseTestUrl` with the typed config, which requires `NODE_ENV=test`, requires `TEST_DATABASE_URL`, and rejects a matching host/port/database target. Unit and ordinary E2E tests continue to run without PostgreSQL.
+`DATABASE_URL` remains optional during database-independent development and ordinary tests. In production, `AppModule` imports `DatabaseModule`; startup fails before listening if its runtime URL or connection policy is invalid. Production TLS defaults to `verify-full`. A database integration test must explicitly call `requireDatabaseTestUrl`, which requires `NODE_ENV=test` and the dedicated `bakery_test` URL. Development migration operations require both the runtime target identity and a distinct migration login; Prisma uses only `MIGRATION_DATABASE_URL` as its connection. Shadow operations additionally require and compare `SHADOW_DATABASE_URL`. Prisma database operations are blocked under `NODE_ENV=production` by the local phase safety policy. Unit and ordinary E2E tests continue to run without PostgreSQL.
 
 ## Typed usage pattern for a later phase
 
@@ -55,4 +57,4 @@ This illustrates configuration retrieval only. Phase 5.2 added no `DatabaseModul
 
 Prisma 7's PostgreSQL adapter accepts a `pg.PoolConfig` or an existing `pg.Pool`. The Phase 5.4 adapter factory passes the validated URL, pool sizes, timeouts, application name, statement timeout, and one constructed SSL policy to `PrismaPg`. It does not also encode those settings as URL query parameters. Prisma's schema selection belongs to its adapter option / later schema configuration, not a `schema=public` query parameter passed through to node-postgres.
 
-No Prisma schema or `prisma.config.ts` belongs to this phase. See the [Prisma integration plan](prisma-integration-plan.md) and [Phase 5.1 verification](phase-5.1-verification.md).
+Prisma 7 CLI target selection is documented in [Prisma CLI configuration](prisma-configuration.md). The existing multi-file schema location and generated-client output remain unchanged.

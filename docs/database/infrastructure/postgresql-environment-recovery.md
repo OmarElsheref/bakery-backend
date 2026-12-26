@@ -1,6 +1,6 @@
 # PostgreSQL environment recovery
 
-**Status: Phase 5.6.2 development recovery complete.** The current Docker Engine was verified, the existing project volume was inspected read-only, and the bakery PostgreSQL 18.7 service is healthy on loopback port 5434. The Phase 5.1/5.2 records remain historical evidence for the container's earlier run.
+**Status: Phase 5.6.2 development recovery complete.** The current Docker Engine was verified, the existing project volume was inspected read-only, and the bakery PostgreSQL 18.7 service is healthy on loopback port 5434. The Phase 5.1/5.2 records remain historical evidence for the container's earlier run. Phase 5.6.3 added the logical test and shadow databases on the existing cluster without creating a new container or volume; see the [current Phase 5.6.3 report](phase-5.6.3-verification.md).
 
 ## Current findings
 
@@ -24,7 +24,7 @@ The prior stopped container had no host binding because its Compose labels recor
 
 ## Compose and database configuration
 
-The checked-in `compose.yaml` selects `postgres:18.7-bookworm`. The reused bakery volume is mounted at `/var/lib/postgresql`, matching the PostgreSQL 18 image layout, and contains initialized version 18 storage. The development service binds to `127.0.0.1:5434:5432`. The test service remains behind the `test` profile and its host port 5433 is occupied by a Windows PostgreSQL process; it was not started. Its health check and provisioning remain for a later phase.
+The checked-in `compose.yaml` selects `postgres:18.7-bookworm`. The reused bakery volume is mounted at `/var/lib/postgresql`, matching the PostgreSQL 18 image layout, and contains initialized version 18 storage. The development service binds to `127.0.0.1:5434:5432`. At the time of Phase 5.6.2, a separate test service was still defined but not started. Phase 5.6.3 removed that service and provisioned logical test/shadow databases on the existing verified cluster; see the [current isolation record](database-environments.md).
 
 The local `DATABASE_URL` resolves to the verified development service on `127.0.0.1:5434`. It was built from the existing container's configured user, database, and initialization password. The password matches a local-only placeholder in `.env.example`; it was preserved, and authentication passed. No password reset was performed. Test and shadow URLs remain unset. Development and ordinary test startup may omit a database URL; production requires a configured URL and verified TLS.
 

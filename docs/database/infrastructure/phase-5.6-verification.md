@@ -2,7 +2,7 @@
 
 ## Result
 
-**Status: Phase 5.6.1 owner approval recorded; Phase 5.6.2 local development recovery COMPLETE; executable foundation schema and migration remain BLOCKED by residual design decisions and later-phase test/shadow gates.** The owner explicitly approved FS-001–FS-018 for exactly eight foundation models, with no rejections or additional comments. The [owner record](../final-review/foundation-schema-owner-approval.md) and [final specification](../final-review/foundation-schema-final-specification.md) capture that separate scope. See the current [Phase 5.6.2 verification](phase-5.6.2-verification.md) for environment findings and the [remaining-decision register](../final-review/foundation-schema-remaining-decisions.md) for schema decisions.
+**Status: Phase 5.6.1 owner approval recorded; Phase 5.6.2 development recovery and Phase 5.6.3 database target isolation are complete within scope.** The development database and existing volume were preserved; dedicated test and shadow targets and role isolation passed. Foundation schema and migration execution remain **BLOCKED** by residual design decisions, unverified migration replay behavior, and separate authorization. See the [Phase 5.6.3 verification](phase-5.6.3-verification.md), the [owner record](../final-review/foundation-schema-owner-approval.md), and the [remaining-decision register](../final-review/foundation-schema-remaining-decisions.md).
 
 No Prisma model, migration, migration script, seed, or business runtime behavior was added. Phase 5.6.1 made no database connection; Phase 5.6.2 configured the existing local connection and ran only read-only database checks.
 
@@ -11,10 +11,10 @@ No Prisma model, migration, migration script, seed, or business runtime behavior
 - Installed Prisma CLI and Client are both **7.10.1**. PostgreSQL adapter and `pg` are pinned to **7.10.1** and **8.23.1** in `package.json`.
 - `prisma/schema.prisma` contains only the existing PostgreSQL datasource and ESM client generator. There are no domain schema files or model definitions.
 - `prisma/migrations/` contains only `.gitkeep`; there is no initial migration or local migration history to review.
-- `prisma.config.ts` points to `prisma/migrations/` and resolves the runtime URL through the existing typed configuration. No shadow database is explicitly configured or verified.
+- `prisma.config.ts` points to `prisma/migrations/`, uses `MIGRATION_DATABASE_URL` for development database commands, uses only `TEST_DATABASE_URL` in test mode, and configures `SHADOW_DATABASE_URL` for operations that need it.
 - Existing npm scripts cover Prisma version, format, validate, and generate. Migration create/dev/status/deploy scripts do not yet exist.
-- At the Phase 5.6.1 assessment, `DATABASE_URL` and `TEST_DATABASE_URL` were unset and there was no local `.env`. Phase 5.6.2 created an ignored local `.env` with only the verified development URL; test/shadow URLs remain unset.
-- The previous container had no host binding and its named volume was retained. Phase 5.6.2 verified `PG_VERSION=18`, reused the same volume, started the service on loopback port 5434, and inspected the empty application schema without reading business records. The test-profile database remains unverified.
+- Phase 5.6.2 created the ignored local `.env` with the preserved development initialization settings. Phase 5.6.3 added separate runtime, migration, test, and shadow URLs; actual local credentials are not recorded here.
+- The previous container had no host binding and its named volume was retained. Phase 5.6.2 verified `PG_VERSION=18`, reused the same volume, started the service on loopback port 5434, and inspected the empty application schema without reading business records. At that point test/shadow targets were not provisioned; Phase 5.6.3 later provisioned and verified both on the same cluster.
 
 The safe, non-database command `npm.cmd run prisma:version` passed and reported Prisma CLI/Client 7.10.1 on Windows with Node.js 24.21.0 in the earlier Phase 5.6 assessment. No schema-format, validation, generation, build, lint, or regression command was run in Phase 5.6.1; this work only reconciles documentation.
 
@@ -35,7 +35,7 @@ This does not mean every proposed field default, status literal, transition, exa
 
 The local development database target is verified in Phase 5.6.2. Its public schema has no application relations and no `_prisma_migrations` table. The repository migration directory still contains only `.gitkeep`. No reset, baseline, reconciliation, migration creation, deployment, or schema write was attempted.
 
-The shadow database is also **unverified**: no isolated disposable shadow target or permissions were established. The test database is not a substitute and was not used. These checks must be completed only after the design approval gate is satisfied and before running Prisma migration commands.
+Phase 5.6.3 verified the empty `bakery_test` and `bakery_shadow` databases, their owners, schema privileges, and positive/negative login isolation. No Prisma migration or shadow replay was run. The explicit shadow user has database-local schema authority; end-to-end replay permissions remain a future migration gate.
 
 ## Checks
 
@@ -46,13 +46,16 @@ The shadow database is also **unverified**: no isolated disposable shadow target
 | Schema formatting, validation, and generation for Phase 5.6 models | Not run: Phase 5.6.1 was documentation-only; executable schema work remains separately gated. |
 | Initial migration generation and SQL review | Blocked: residual schema decisions, compatibility checks, and separate implementation authorization remain outstanding. |
 | Development database schema inspection | Passed read-only in Phase 5.6.2: no application relations or migration history. No migration application was performed. |
-| Shadow database verification and clean replay | Blocked: no isolated disposable shadow/test target is verified. |
-| Build, lint, unit tests, and E2E tests | Not run: no source or schema changes were made. |
+| Test/shadow provisioning and cross-database connection isolation | Passed read-only/live connection checks in Phase 5.6.3; clean Prisma replay remains blocked because migrations were not authorized or run. |
+| Build | **PASSED** in Phase 5.6.3. |
+| Lint | **PASSED** in Phase 5.6.3. |
+| Unit tests | **PASSED**: 35 files, 486 tests in Phase 5.6.3. |
+| E2E tests | **PASSED**: 10 files, 86 tests in Phase 5.6.3. |
 | Destructive operations, production access, Git/GitHub commands | None performed. |
 
 ## Required next steps
 
-Complete the residual specification and compatibility decisions in [foundation-schema-remaining-decisions.md](../final-review/foundation-schema-remaining-decisions.md). The verified local dev target is ready. Test/shadow target verification and executable schema/migration work remain separately gated. Phase 5.6.3 has not started.
+Complete the residual specification and compatibility decisions in [foundation-schema-remaining-decisions.md](../final-review/foundation-schema-remaining-decisions.md). Development/test/shadow target isolation is verified. Before a future migration, separately verify Prisma replay permissions on a disposable authorized database and establish a recovery procedure. Phase 5.6.4 and all migration work remain outside this phase.
 ## References
 
 - [Phase 4 entity registry](../final-review/database-entity-registry.md)

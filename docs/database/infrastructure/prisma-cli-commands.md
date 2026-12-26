@@ -17,9 +17,9 @@ All scripts use the local `prisma` 7.10.1 package. No destructive or migration s
 
 Prisma CLI loads files using the same order as the Nest configuration helper: development or test environment files, then `.env.local`, then `.env`; production loads no local files. Runtime-provided variables keep precedence. `.env.example` is never loaded as an implicit credential source.
 
-When `NODE_ENV=test`, datasource operations require and use `TEST_DATABASE_URL`; `DATABASE_URL` is never used as a fallback. Other environments use `DATABASE_URL`. The Phase 5.2 URL parser rejects invalid input and checks that configured test and development targets differ. Error messages include the variable and rule without echoing its URL.
+When `NODE_ENV=test`, datasource operations require and use only `TEST_DATABASE_URL`. Development Prisma operations require and use only `MIGRATION_DATABASE_URL`; `DATABASE_URL` is used as a target identity check, never as a credential fallback. Prisma database commands are blocked in production by the Phase 5.6.3 local safety policy. `migrate dev` and migration-based `migrate diff` also require an explicit isolated `SHADOW_DATABASE_URL`. Error messages include the variable and rule without echoing URLs or credentials.
 
-`migrate`, `db`, `studio`, and `generate --sql` are treated as database-dependent. They fail before Prisma proceeds if the correct URL is missing, invalid, or violates the production `verify-full` policy. The config derives CLI SSL parameters from `DB_SSL_MODE` and `DB_SSL_CA_PATH`; caller-supplied conflicting URL parameters remain rejected.
+`migrate`, `db`, `studio`, and `generate --sql` are treated as database-dependent. They fail before Prisma proceeds if the operation-specific URL is missing, invalid, or targets the wrong logical database. The config derives CLI SSL parameters from `DB_SSL_MODE` and `DB_SSL_CA_PATH`; caller-supplied conflicting URL parameters remain rejected.
 
 ## Not provided
 

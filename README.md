@@ -122,7 +122,7 @@ The NestJS CLI template uses Vitest. Tests are isolated from a developer's local
 
 Defaults apply only when a variable is absent. An explicitly empty or malformed value is rejected. Boolean values accept only the exact strings `true` and `false`; values such as `TRUE`, `yes`, and `1` are invalid. For example, `APP_PORT=65535`, `API_VERSION=2`, and `LOG_SLOW_REQUEST_THRESHOLD_MS=2500` are valid; `APP_PORT=0`, `API_PREFIX=/api`, `API_VERSION=v1`, and a threshold above `300000` are invalid.
 
-Database variables are documented in [typed database configuration](docs/database/infrastructure/database-configuration.md). `DATABASE_URL` is optional during database-independent development and ordinary tests, but required in production. Production imports `DatabaseModule`, establishes a Prisma connection, and verifies it with a read-only `SELECT 1` before the HTTP listener starts. If startup fails, the application does not become ready or listen. Production requires `DB_SSL_MODE=verify-full` (also the production default). Explicit database integration tests must use `TEST_DATABASE_URL`; the typed helper rejects a target matching the configured development database. Unit and ordinary E2E tests do not connect to PostgreSQL.
+Database variables are documented in [typed database configuration](docs/database/infrastructure/database-configuration.md). `DATABASE_URL` is the application runtime URL; `MIGRATION_DATABASE_URL` is a separate development-only Prisma login; `TEST_DATABASE_URL` and `SHADOW_DATABASE_URL` target isolated databases on the same local PostgreSQL instance. Development and ordinary tests can start without opening a database connection. Explicit database tests never fall back to runtime or migration URLs. Prisma database commands are blocked under `NODE_ENV=production` by the current local safety policy. Production application startup still requires `DATABASE_URL`, verified TLS, and a successful read-only connection before the HTTP listener starts.
 
 ### Environment file loading and precedence
 
@@ -134,7 +134,7 @@ The runtime `NODE_ENV` selects the local file profile; if it is absent, the deve
 
 Runtime-injected variables take precedence over values in all files. Production should receive settings from the process environment or deployment platform and does not require a local `.env` file. Set `NODE_ENV=production` in the runtime to disable file loading.
 
-For local development, copy `.env.example` to `.env` and edit the non-secret application settings. The example file contains no credentials. Tests use isolated configuration inputs and temporary files rather than the developer's `.env`.
+For local development, copy `.env.example` to `.env` and edit the non-secret application settings. Database URLs in the example contain placeholders; provisioning must replace them with independent generated secrets. The ignored local `.env` contains credentials and must not be copied into source control. Unit and ordinary E2E tests use isolated configuration inputs and do not connect to the local databases.
 
 ## Structured logging and request tracking
 
@@ -726,9 +726,9 @@ Each future business feature belongs in its own module under `src/modules/`. Sha
 | `src/integrations/` | Reserved for third-party integrations |
 | `src/modules/` | Independent business feature modules |
 | `prisma/` | Prisma CLI configuration, model-free PostgreSQL schema foundation, future migration directory, and planned multi-file domain schema |
-| `compose.yaml` | Local PostgreSQL development service and isolated test-profile service |
+| `compose.yaml` | One local PostgreSQL 18.7 service hosting isolated development, test, and shadow databases |
 | `test/integration/` | Integration tests |
 | `test/e2e/` | End-to-end tests |
 | `docs/` | Technical documentation and business requirements |
 
-PostgreSQL and Prisma local tooling is prepared in Phase 5.1; typed database configuration is implemented in Phase 5.2; and the Prisma 7.10.1 CLI/schema foundation is implemented in Phase 5.3. Phase 5.4 adds explicit database infrastructure around the generated model-free client. Phase 5.5 requires and verifies a database before production starts listening, while development and ordinary test startup remain database independent. The PostgreSQL 18.7 development container passed internal health and CLI SQL checks; Windows denied publishing host port 5432, and the separate test-profile service remains unverified. No business schema or migration exists, and Redis, queues, and production infrastructure are not configured.
+PostgreSQL and Prisma local tooling is prepared through Phase 5.6.3. The existing PostgreSQL 18.7 container and persistent volume host `bakery_dev`, `bakery_test`, and `bakery_shadow`; the databases have separate roles, credentials, database ownership, and explicit connection grants. The service remains loopback-bound at port 5434. Phase 5.6.3 verified positive and negative role connections and configured Prisma 7.10.1's explicit shadow URL without running migrations. The application schema remains empty, and Redis, queues, production provisioning, and migration execution are not configured.

@@ -195,7 +195,9 @@ function createService(
   const configuration: DatabaseConfiguration = {
     environment: Environment.Test,
     connectionString: undefined,
+    migrationConnectionString: undefined,
     testConnectionString: 'postgresql://test:secret@localhost:5433/bakery_test',
+    shadowConnectionString: undefined,
     applicationName: 'bakery-test',
     pool: {
       max: 10,

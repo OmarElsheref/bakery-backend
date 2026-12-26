@@ -14,7 +14,9 @@ export function createDatabaseConfiguration(
   return {
     environment: environment.NODE_ENV,
     connectionString: environment.DATABASE_URL,
+    migrationConnectionString: environment.MIGRATION_DATABASE_URL,
     testConnectionString: environment.TEST_DATABASE_URL,
+    shadowConnectionString: environment.SHADOW_DATABASE_URL,
     applicationName: environment.DB_APPLICATION_NAME,
     pool: {
       max: environment.DB_POOL_MAX,

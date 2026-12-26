@@ -3,7 +3,10 @@ import { fileURLToPath } from 'node:url';
 import { config as loadEnvironmentFiles } from 'dotenv';
 import { defineConfig } from 'prisma/config';
 import { getEnvironmentFilePaths } from './src/config/environment-files.js';
-import { resolvePrismaCliDatasourceUrl } from './src/config/prisma-cli-config.js';
+import {
+  resolvePrismaCliDatasourceUrl,
+  resolvePrismaCliShadowDatabaseUrl,
+} from './src/config/prisma-cli-config.js';
 
 const projectRoot = dirname(fileURLToPath(import.meta.url));
 const environmentFiles = getEnvironmentFilePaths(process.env.NODE_ENV).map(
@@ -18,6 +21,13 @@ if (environmentFiles.length > 0) {
   });
 }
 
+const prismaArguments = process.argv.slice(2);
+const shadowDatabaseUrl = resolvePrismaCliShadowDatabaseUrl(
+  prismaArguments,
+  process.env,
+  projectRoot,
+);
+
 export default defineConfig({
   schema: 'prisma',
   migrations: {
@@ -25,9 +35,12 @@ export default defineConfig({
   },
   datasource: {
     url: resolvePrismaCliDatasourceUrl(
-      process.argv.slice(2),
+      prismaArguments,
       process.env,
       projectRoot,
     ),
+    ...(shadowDatabaseUrl === undefined
+      ? {}
+      : { shadowDatabaseUrl }),
   },
 });

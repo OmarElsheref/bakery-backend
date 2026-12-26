@@ -6,7 +6,7 @@ FS-001–FS-018 are approved within the exact recommendation scope and condition
 
 ## Blocks executable PostgreSQL/Prisma baseline
 
-- Local PostgreSQL 18.7 development recovery is complete: the verified project volume is running on loopback port 5434, authentication and read-only SQL passed, and UUID v7 is available. The separate Windows PostgreSQL 14/18 service data remains unverified and unused. Test/shadow targets, migration ownership/recovery procedure, and residual schema decisions remain open; see the [Phase 5.6.2 verification record](../infrastructure/phase-5.6.2-verification.md) and [upgrade/recovery plan](../infrastructure/postgresql-upgrade-plan.md).
+- Local PostgreSQL 18.7 storage and the `bakery_dev`, `bakery_test`, and `bakery_shadow` targets are provisioned on the existing loopback-only instance. Positive and negative role connectivity checks passed. The existing Windows PostgreSQL 14/18 services remain unverified and unused. Prisma shadow replay permission and migration ownership/recovery remain unverified because migrations were not run; see the [Phase 5.6.3 report](../infrastructure/phase-5.6.3-verification.md) and [upgrade/recovery plan](../infrastructure/postgresql-upgrade-plan.md).
 - Approve the consolidated logical model and field-level dictionary, including source omissions marked incomplete. The 327 candidates are not a final physical table mandate.
 - Establish migration ownership, secret/config handling, backup/restore expectations, connection-pool limits, and operational deployment controls before production persistence.
 

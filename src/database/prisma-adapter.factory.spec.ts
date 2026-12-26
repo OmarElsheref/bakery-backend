@@ -20,7 +20,9 @@ function createDatabaseConfiguration(
   return {
     environment: Environment.Development,
     connectionString: 'postgresql://app:secret@localhost:5432/bakery_dev',
+    migrationConnectionString: undefined,
     testConnectionString: undefined,
+    shadowConnectionString: undefined,
     applicationName: 'bakery-backend-test',
     pool: {
       max: 12,

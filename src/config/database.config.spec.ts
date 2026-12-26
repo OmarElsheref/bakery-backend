@@ -28,8 +28,10 @@ describe('typed database configuration namespace', () => {
     expect(configuration).toEqual({
       environment: Environment.Test,
       connectionString: 'postgresql://user:secret@localhost/bakery_dev',
+      migrationConnectionString: undefined,
       testConnectionString:
         'postgresql://test:secret@localhost:5433/bakery_test',
+      shadowConnectionString: undefined,
       applicationName: 'bakery-config-test',
       pool: {
         max: 12,
@@ -54,7 +56,9 @@ describe('typed database configuration namespace', () => {
     );
 
     expect(configuration.connectionString).toBeUndefined();
+    expect(configuration.migrationConnectionString).toBeUndefined();
     expect(configuration.testConnectionString).toBeUndefined();
+    expect(configuration.shadowConnectionString).toBeUndefined();
     expect(configuration.ssl.mode).toBe('disable');
   });
 });

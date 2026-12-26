@@ -43,7 +43,9 @@ export interface DatabaseTarget {
 
 export interface DatabaseEnvironmentConfiguration {
   DATABASE_URL: string | undefined;
+  MIGRATION_DATABASE_URL: string | undefined;
   TEST_DATABASE_URL: string | undefined;
+  SHADOW_DATABASE_URL: string | undefined;
   DB_POOL_MAX: number;
   DB_POOL_MIN: number;
   DB_CONNECTION_TIMEOUT_MS: number;
@@ -71,7 +73,9 @@ export interface DatabaseValidationResult {
 
 export interface SafeDatabaseConfigurationDiagnostic {
   databaseUrlConfigured: boolean;
+  migrationDatabaseUrlConfigured: boolean;
   testDatabaseUrlConfigured: boolean;
+  shadowDatabaseUrlConfigured: boolean;
   sslMode: DatabaseSslMode;
   poolMax: number;
   poolMin: number;
@@ -92,6 +96,50 @@ const messages = {
   requiredTestUrl: {
     en: 'is required when database integration tests are explicitly enabled',
     ar: 'مطلوب عند تشغيل اختبارات تكامل قاعدة البيانات صراحةً.',
+  },
+  requiredMigrationUrl: {
+    en: 'is required for development Prisma database commands',
+    ar: 'مطلوب لأوامر Prisma التي تتصل بقاعدة بيانات التطوير.',
+  },
+  requiredShadowUrl: {
+    en: 'is required for Prisma commands that need a shadow database',
+    ar: 'مطلوب لأوامر Prisma التي تحتاج إلى قاعدة بيانات ظل.',
+  },
+  developmentEnvironmentRequired: {
+    en: 'development Prisma migration commands may only run with NODE_ENV=development',
+    ar: 'لا تعمل أوامر ترحيل Prisma للتطوير إلا عند NODE_ENV=development.',
+  },
+  developmentTargetRequired: {
+    en: 'DATABASE_URL is required to verify the development database identity',
+    ar: 'يجب ضبط DATABASE_URL للتحقق من هوية قاعدة بيانات التطوير.',
+  },
+  testTargetRequiredForShadow: {
+    en: 'TEST_DATABASE_URL is required to verify shadow database isolation',
+    ar: 'يجب ضبط TEST_DATABASE_URL للتحقق من عزل قاعدة بيانات الظل.',
+  },
+  expectedDevelopmentDatabase: {
+    en: 'must target bakery_dev for local development database operations',
+    ar: 'يجب أن تستهدف bakery_dev في عمليات قاعدة بيانات التطوير المحلية.',
+  },
+  expectedTestDatabase: {
+    en: 'must target bakery_test for integration test operations',
+    ar: 'يجب أن تستهدف bakery_test في عمليات اختبارات التكامل.',
+  },
+  expectedShadowDatabase: {
+    en: 'must target bakery_shadow for Prisma shadow operations',
+    ar: 'يجب أن تستهدف bakery_shadow في عمليات قاعدة بيانات ظل Prisma.',
+  },
+  migrationTargetMismatch: {
+    en: 'must identify the same development database as DATABASE_URL',
+    ar: 'يجب أن تستهدف قاعدة التطوير نفسها التي يستهدفها DATABASE_URL.',
+  },
+  sameMigrationLogin: {
+    en: 'must use a separate PostgreSQL login from DATABASE_URL',
+    ar: 'يجب أن تستخدم حساب PostgreSQL منفصلاً عن DATABASE_URL.',
+  },
+  sameShadowTarget: {
+    en: 'must identify a database different from development, migration, and test targets',
+    ar: 'يجب أن تستهدف قاعدة بيانات مختلفة عن قواعد التطوير والترحيل والاختبار.',
   },
   invalidUrl: {
     en: 'must be a valid PostgreSQL URL with a hostname and database name',
@@ -198,12 +246,78 @@ export function validateDatabaseEnvironment(
     nodeEnvironment === Environment.Production,
     issues,
   );
+  const migrationDatabaseUrl = parseOptionalUrl(
+    environment.MIGRATION_DATABASE_URL,
+    'MIGRATION_DATABASE_URL',
+    false,
+    issues,
+  );
   const testDatabaseUrl = parseOptionalUrl(
     environment.TEST_DATABASE_URL,
     'TEST_DATABASE_URL',
     false,
     issues,
   );
+  const shadowDatabaseUrl = parseOptionalUrl(
+    environment.SHADOW_DATABASE_URL,
+    'SHADOW_DATABASE_URL',
+    false,
+    issues,
+  );
+
+  if (databaseUrl.target && migrationDatabaseUrl.target) {
+    if (!areSameDatabaseTarget(databaseUrl.target, migrationDatabaseUrl.target)) {
+      issues.push({
+        variable: 'MIGRATION_DATABASE_URL',
+        code: 'conflict',
+        localizedMessage: messages.migrationTargetMismatch,
+      });
+    } else if (
+      getPostgresUrlUsername(databaseUrl.value) ===
+      getPostgresUrlUsername(migrationDatabaseUrl.value)
+    ) {
+      issues.push({
+        variable: 'MIGRATION_DATABASE_URL',
+        code: 'conflict',
+        localizedMessage: messages.sameMigrationLogin,
+      });
+    }
+  }
+
+  if (testDatabaseUrl.target) {
+    const developmentTargets = [databaseUrl.target, migrationDatabaseUrl.target]
+      .filter((target): target is DatabaseTarget => target !== undefined);
+    if (
+      developmentTargets.some((target) =>
+        areSameDatabaseTarget(target, testDatabaseUrl.target!),
+      )
+    ) {
+      issues.push({
+        variable: 'TEST_DATABASE_URL',
+        code: 'conflict',
+        localizedMessage: messages.sameTestTarget,
+      });
+    }
+  }
+
+  if (shadowDatabaseUrl.target) {
+    const otherTargets = [
+      databaseUrl.target,
+      migrationDatabaseUrl.target,
+      testDatabaseUrl.target,
+    ].filter((target): target is DatabaseTarget => target !== undefined);
+    if (
+      otherTargets.some((target) =>
+        areSameDatabaseTarget(target, shadowDatabaseUrl.target!),
+      )
+    ) {
+      issues.push({
+        variable: 'SHADOW_DATABASE_URL',
+        code: 'conflict',
+        localizedMessage: messages.sameShadowTarget,
+      });
+    }
+  }
 
   const poolMax = parseInteger(
     environment.DB_POOL_MAX,
@@ -327,20 +441,12 @@ export function validateDatabaseEnvironment(
     issues,
   );
 
-  if (databaseUrl.target && testDatabaseUrl.target) {
-    if (areSameDatabaseTarget(databaseUrl.target, testDatabaseUrl.target)) {
-      issues.push({
-        variable: 'TEST_DATABASE_URL',
-        code: 'conflict',
-        localizedMessage: messages.sameTestTarget,
-      });
-    }
-  }
-
   return {
     configuration: {
       DATABASE_URL: databaseUrl.value,
+      MIGRATION_DATABASE_URL: migrationDatabaseUrl.value,
       TEST_DATABASE_URL: testDatabaseUrl.value,
+      SHADOW_DATABASE_URL: shadowDatabaseUrl.value,
       DB_POOL_MAX: poolMax,
       DB_POOL_MIN: poolMin,
       DB_CONNECTION_TIMEOUT_MS: connectionTimeoutMs,
@@ -362,6 +468,7 @@ export function requireDatabaseTestUrl(
   configuration: {
     environment: Environment;
     connectionString: string | undefined;
+    migrationConnectionString?: string | undefined;
     testConnectionString: string | undefined;
   },
 ): string {
@@ -386,6 +493,12 @@ export function requireDatabaseTestUrl(
       messages.invalidUrl,
     );
   }
+  if (testTarget.target.database !== 'bakery_test') {
+    throw new DatabaseConfigurationError(
+      'TEST_DATABASE_URL',
+      messages.expectedTestDatabase,
+    );
+  }
 
   if (configuration.connectionString !== undefined) {
     const developmentTarget = parsePostgresUrl(configuration.connectionString);
@@ -403,7 +516,164 @@ export function requireDatabaseTestUrl(
     }
   }
 
+  if (configuration.migrationConnectionString !== undefined) {
+    const migrationTarget = parsePostgresUrl(
+      configuration.migrationConnectionString,
+    );
+    if (!migrationTarget.valid) {
+      throw new DatabaseConfigurationError(
+        'MIGRATION_DATABASE_URL',
+        messages.invalidUrl,
+      );
+    }
+    if (areSameDatabaseTarget(migrationTarget.target, testTarget.target)) {
+      throw new DatabaseConfigurationError(
+        'TEST_DATABASE_URL',
+        messages.sameTestTarget,
+      );
+    }
+  }
+
   return configuration.testConnectionString;
+}
+
+export function requireDatabaseMigrationUrl(configuration: {
+  environment: Environment;
+  connectionString: string | undefined;
+  migrationConnectionString: string | undefined;
+}): string {
+  if (configuration.environment !== Environment.Development) {
+    throw new DatabaseConfigurationError(
+      'NODE_ENV',
+      messages.developmentEnvironmentRequired,
+    );
+  }
+  if (configuration.connectionString === undefined) {
+    throw new DatabaseConfigurationError(
+      'DATABASE_URL',
+      messages.developmentTargetRequired,
+    );
+  }
+  if (configuration.migrationConnectionString === undefined) {
+    throw new DatabaseConfigurationError(
+      'MIGRATION_DATABASE_URL',
+      messages.requiredMigrationUrl,
+    );
+  }
+
+  const migrationTarget = parsePostgresUrl(
+    configuration.migrationConnectionString,
+  );
+  if (!migrationTarget.valid) {
+    throw new DatabaseConfigurationError(
+      'MIGRATION_DATABASE_URL',
+      messages.invalidUrl,
+    );
+  }
+  const developmentTarget = parsePostgresUrl(configuration.connectionString);
+  if (!developmentTarget.valid) {
+    throw new DatabaseConfigurationError('DATABASE_URL', messages.invalidUrl);
+  }
+  if (developmentTarget.target.database !== 'bakery_dev' || migrationTarget.target.database !== 'bakery_dev') {
+    throw new DatabaseConfigurationError(
+      'MIGRATION_DATABASE_URL',
+      messages.expectedDevelopmentDatabase,
+    );
+  }
+  if (!areSameDatabaseTarget(developmentTarget.target, migrationTarget.target)) {
+    throw new DatabaseConfigurationError(
+      'MIGRATION_DATABASE_URL',
+      messages.migrationTargetMismatch,
+    );
+  }
+  const runtimeUsername = getPostgresUrlUsername(configuration.connectionString);
+  const migrationUsername = getPostgresUrlUsername(configuration.migrationConnectionString);
+  if (runtimeUsername === undefined || migrationUsername === undefined || runtimeUsername === migrationUsername) {
+    throw new DatabaseConfigurationError(
+      'MIGRATION_DATABASE_URL',
+      messages.sameMigrationLogin,
+    );
+  }
+  return configuration.migrationConnectionString;
+}
+
+export function requireDatabaseShadowUrl(configuration: {
+  environment: Environment;
+  connectionString: string | undefined;
+  migrationConnectionString: string | undefined;
+  testConnectionString: string | undefined;
+  shadowConnectionString: string | undefined;
+}): string {
+  if (configuration.environment !== Environment.Development) {
+    throw new DatabaseConfigurationError(
+      'NODE_ENV',
+      messages.developmentEnvironmentRequired,
+    );
+  }
+  if (configuration.shadowConnectionString === undefined) {
+    throw new DatabaseConfigurationError(
+      'SHADOW_DATABASE_URL',
+      messages.requiredShadowUrl,
+    );
+  }
+
+  requireDatabaseMigrationUrl({
+    environment: configuration.environment,
+    connectionString: configuration.connectionString,
+    migrationConnectionString: configuration.migrationConnectionString,
+  });
+  if (configuration.testConnectionString === undefined) {
+    throw new DatabaseConfigurationError(
+      'TEST_DATABASE_URL',
+      messages.testTargetRequiredForShadow,
+    );
+  }
+
+  const shadowTarget = parsePostgresUrl(configuration.shadowConnectionString);
+  if (!shadowTarget.valid) {
+    throw new DatabaseConfigurationError(
+      'SHADOW_DATABASE_URL',
+      messages.invalidUrl,
+    );
+  }
+  if (shadowTarget.target.database !== 'bakery_shadow') {
+    throw new DatabaseConfigurationError(
+      'SHADOW_DATABASE_URL',
+      messages.expectedShadowDatabase,
+    );
+  }
+  const otherUrls = [
+    configuration.connectionString,
+    configuration.migrationConnectionString,
+    configuration.testConnectionString,
+  ];
+  for (const url of otherUrls) {
+    if (url === undefined) continue;
+    const parsed = parsePostgresUrl(url);
+    if (!parsed.valid) {
+      throw new DatabaseConfigurationError(
+        'SHADOW_DATABASE_URL',
+        messages.invalidUrl,
+      );
+    }
+    if (areSameDatabaseTarget(parsed.target, shadowTarget.target)) {
+      throw new DatabaseConfigurationError(
+        'SHADOW_DATABASE_URL',
+        messages.sameShadowTarget,
+      );
+    }
+  }
+  const testTarget = parsePostgresUrl(configuration.testConnectionString);
+  if (!testTarget.valid) {
+    throw new DatabaseConfigurationError('TEST_DATABASE_URL', messages.invalidUrl);
+  }
+  if (testTarget.target.database !== 'bakery_test') {
+    throw new DatabaseConfigurationError(
+      'TEST_DATABASE_URL',
+      messages.expectedTestDatabase,
+    );
+  }
+  return configuration.shadowConnectionString;
 }
 
 export function createSafeDatabaseConfigurationDiagnostic(
@@ -411,8 +681,12 @@ export function createSafeDatabaseConfigurationDiagnostic(
 ): SafeDatabaseConfigurationDiagnostic {
   return {
     databaseUrlConfigured: configuration.DATABASE_URL !== undefined,
+    migrationDatabaseUrlConfigured:
+      configuration.MIGRATION_DATABASE_URL !== undefined,
     testDatabaseUrlConfigured:
       configuration.TEST_DATABASE_URL !== undefined,
+    shadowDatabaseUrlConfigured:
+      configuration.SHADOW_DATABASE_URL !== undefined,
     sslMode: configuration.DB_SSL_MODE,
     poolMax: configuration.DB_POOL_MAX,
     poolMin: configuration.DB_POOL_MIN,
@@ -553,7 +827,7 @@ export function parsePostgresUrl(value: string): UrlParseResult {
   return {
     valid: true,
     target: {
-      host: unbracketedHost.toLowerCase().replace(/\.$/u, ''),
+      host: normalizeDatabaseHost(unbracketedHost),
       port,
       database,
     },
@@ -562,7 +836,11 @@ export function parsePostgresUrl(value: string): UrlParseResult {
 
 function parseOptionalUrl(
   rawValue: unknown,
-  variable: 'DATABASE_URL' | 'TEST_DATABASE_URL',
+  variable:
+    | 'DATABASE_URL'
+    | 'MIGRATION_DATABASE_URL'
+    | 'TEST_DATABASE_URL'
+    | 'SHADOW_DATABASE_URL',
   required: boolean,
   issues: DatabaseValidationIssue[],
 ): { value: string | undefined; target: DatabaseTarget | undefined } {
@@ -730,10 +1008,53 @@ function areSameDatabaseTarget(
   second: DatabaseTarget,
 ): boolean {
   return (
-    first.host === second.host &&
+    normalizeDatabaseHost(first.host) === normalizeDatabaseHost(second.host) &&
     first.port === second.port &&
     first.database === second.database
   );
+}
+
+export function areSamePostgresDatabaseUrls(
+  firstUrl: string,
+  secondUrl: string,
+): boolean {
+  const first = parseUrlForTargetComparison(firstUrl);
+  const second = parseUrlForTargetComparison(secondUrl);
+  return (
+    first !== undefined &&
+    second !== undefined &&
+    areSameDatabaseTarget(first, second)
+  );
+}
+
+function parseUrlForTargetComparison(value: string): DatabaseTarget | undefined {
+  if (value.includes('#')) return undefined;
+  const queryStart = value.indexOf('?');
+  const connectionIdentity =
+    queryStart < 0 ? value : value.slice(0, queryStart);
+  const result = parsePostgresUrl(connectionIdentity);
+  return result.valid ? result.target : undefined;
+}
+
+function normalizeDatabaseHost(host: string): string {
+  const normalized = host.toLowerCase().replace(/\.$/u, '');
+  if (
+    normalized === 'localhost' ||
+    normalized === '::1' ||
+    /^127(?:\.\d{1,3}){3}$/u.test(normalized)
+  ) {
+    return 'loopback';
+  }
+  return normalized;
+}
+
+function getPostgresUrlUsername(value: string | undefined): string | undefined {
+  if (value === undefined) return undefined;
+  try {
+    return decodeURIComponent(new URL(value).username);
+  } catch {
+    return undefined;
+  }
 }
 
 function hasControlCharacters(value: string): boolean {
