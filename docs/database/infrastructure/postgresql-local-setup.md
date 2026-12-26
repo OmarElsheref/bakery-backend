@@ -4,14 +4,14 @@
 
 Compose pins the official image tag postgres:18.7-bookworm for both local services. PostgreSQL 18 is supported by Prisma 7, and 18.7 is the current maintenance release recorded at selection time. The image is not tagged latest.
 
-The development service is named postgres-dev. It uses the bakery_dev database, maps its container port to 127.0.0.1:5432 by default, and restarts unless stopped. The test service is named postgres-test, is enabled only by the test profile, uses bakery_test, maps to 127.0.0.1:5433 by default, and has its own named volume and credentials.
+The development service is named postgres-dev. It uses the bakery_dev database, maps its container port to 127.0.0.1:5434 by default, and restarts unless stopped. The test service is named postgres-test, is enabled only by the test profile, uses bakery_test, maps to 127.0.0.1:5433 by default, and has its own named volume and credentials. The test host port is currently occupied by a Windows PostgreSQL service and remains unverified for future test use.
 
 PostgreSQL 18's Docker Official Image uses a version-specific PGDATA below /var/lib/postgresql/18/docker. The named volume is therefore mounted at /var/lib/postgresql, matching the official image layout. Do not change the mount to the older /var/lib/postgresql/data path. See the [official image documentation](https://github.com/docker-library/docs/blob/master/postgres/content.md).
 
 ## Credentials and startup
 
-1. Copy .env.example to .env when no local .env exists. If a .env already exists, preserve it and add the documented local database variables without replacing other settings.
-2. Keep the example values explicitly local-only; replace them for your machine. Do not reuse them in a shared or deployed environment.
+1. The verified local .env already exists. If recreating a local setup, copy .env.example only when no .env exists and preserve any existing settings.
+2. For an initialized database, use its verified existing credentials; changing POSTGRES_PASSWORD does not reset the database role. Do not reuse local credentials in a shared or deployed environment.
 3. Validate Compose with docker compose config --quiet. It validates without printing resolved connection credentials.
 4. Start only the development service with npm.cmd run db:up.
 5. Wait until docker compose ps reports postgres-dev as healthy.

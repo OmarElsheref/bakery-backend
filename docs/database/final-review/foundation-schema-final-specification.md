@@ -390,6 +390,6 @@ PostgreSQL 18 documents the native [`uuidv7()` function](https://www.postgresql.
 | FS-011–013 | RolePermission/assignment fields, partial unique indexes, scopes and app invariants. |
 | FS-014–015 | Branch field table, required Arabic fields, lifecycle/timezone/coordinate requirements. |
 | FS-016–017 | §2, §5–7 referential actions and named constraints/indexes/custom SQL. |
-| FS-018 | Environment strategy in approval record and remaining-decision register; no live target is claimed. |
+| FS-018 | Environment strategy in approval record and remaining-decision register; the Phase 5.6.2 local PostgreSQL 18.7 development target is verified. Test/shadow target decisions remain open. |
 
-**Schema implementation readiness: CONDITIONALLY_READY** for documentation; not READY for executable model authoring while unresolved statuses/defaults/predicates/technical details remain. **Database environment readiness: UNVERIFIED. Migration execution: BLOCKED.** See [remaining decisions](foundation-schema-remaining-decisions.md) and [Phase 5.6 verification](../infrastructure/phase-5.6-verification.md).
+**Schema implementation readiness: CONDITIONALLY_READY** while unresolved statuses/defaults/predicates/technical details remain. **Local development environment readiness: VERIFIED in Phase 5.6.2. Test/shadow readiness and migration execution: BLOCKED.** See [remaining decisions](foundation-schema-remaining-decisions.md) and [Phase 5.6 verification](../infrastructure/phase-5.6-verification.md).

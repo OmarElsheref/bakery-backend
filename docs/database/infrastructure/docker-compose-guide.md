@@ -43,5 +43,5 @@ Database GUI tools should connect to localhost and the host port from .env. From
 - Restart development: docker compose restart postgres-dev
 - Restart test: docker compose --profile test restart postgres-test
 
-Stop leaves the named volumes intact. Do not use docker compose down -v, docker volume rm, docker system prune, or any cleanup command that removes storage. During Phase 5.2, the development service was checked with Docker internal networking and `psql`, then stopped while preserving its named volume. Windows denied publishing host port 5432; the test-profile service has not been started. See the [Phase 5.2 verification record](phase-5.2-verification.md).
+Stop leaves the named volumes intact. Do not use docker compose down -v, docker volume rm, docker system prune, or any cleanup command that removes storage. During Phase 5.2, the development service was checked with Docker internal networking and `psql`, then stopped while preserving its named volume; Windows denied publishing host port 5432. Phase 5.6.2 verified that volume and recovered postgres-dev on loopback port 5434. The test-profile service has not been started. See the [Phase 5.2 verification record](phase-5.2-verification.md) and [Phase 5.6.2 verification record](phase-5.6.2-verification.md).
 
