@@ -13,7 +13,7 @@ Windows has two PostgreSQL services in `RUNNING` state with automatic startup:
 
 ## Recovery decision
 
-Do not stop, reconfigure, connect to, or overwrite either service as part of this assessment. Do not mount either Windows data directory as a Compose volume. In particular, never use a PostgreSQL 14 data directory directly with PostgreSQL 18. The checked-in Compose service has its own named volume, but the Docker Engine is unavailable and the historic Compose volume remains uninspected.
+Do not stop, reconfigure, connect to, or overwrite either Windows service as part of this assessment. Do not mount either Windows data directory as a Compose volume. In particular, never use a PostgreSQL 14 data directory directly with PostgreSQL 18. The bakery Compose service now uses its separately verified project volume; the Windows service data remains uninspected.
 
 No data transfer or major-version upgrade was performed. A PostgreSQL 18 Windows service already being registered does not prove its database is empty, accessible, compatible with the bakery project, or safe to reuse.
 
@@ -25,4 +25,4 @@ No data transfer or major-version upgrade was performed. A PostgreSQL 18 Windows
 4. Prefer a separate PostgreSQL 18 target with newly created, project-specific storage when the old service must remain intact. Keep ports distinct and loopback-only. Do not transfer existing data without explicit owner authorization.
 5. Validate the restored target's version, roles, schemas, migration state, representative data integrity, authentication, and application queries before considering any switch. Keep the original service and data unchanged until an owner-approved rollback window is complete.
 
-The current Phase 5.6.2 recovery is blocked on Windows service/data ownership and Docker Engine access. This plan is documentation only and does not authorize backup creation, database connections, transfer, service changes, or a major-version upgrade.
+The bakery development target is now recovered on its verified PostgreSQL 18 volume. This plan applies only if the owner later chooses to identify or migrate data from the separate Windows PostgreSQL 14/18 services. It does not authorize backup creation, connection, transfer, service changes, or a major-version upgrade.

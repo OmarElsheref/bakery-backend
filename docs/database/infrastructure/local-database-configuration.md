@@ -2,9 +2,9 @@
 
 ## Current state
 
-Only `.env.example` exists in the project; it is not loaded as the local configuration file. The sample defines PostgreSQL 18.7, development database/user defaults, a local port of 5432, local SSL mode `disable`, and distinct test database/user defaults on port 5433. The example `DATABASE_URL` and `TEST_DATABASE_URL` use `localhost` and separate database names/ports, with placeholder passwords. Their complete values are intentionally not repeated here.
+An ignored local `.env` now exists, created from `.env.example` because no prior local file was present. It configures the verified bakery development database/user on `127.0.0.1:5434`, with local SSL mode `disable`. The configured user, database, and password came from the existing container initialization settings; the credential matches the local-only template placeholder and was not reset. Its complete URL and password are intentionally not repeated here.
 
-No ignored `.env` file was created because the target database and port could not be verified. No credentials were generated or reset. Existing Windows PostgreSQL services are listening on both default Compose host ports, 5432 and 5433, so neither sample URL is currently a verified target. The sample's password fields are PostgreSQL initialization examples; changing them after a data directory has already been initialized would not change the database role password.
+Authentication through the configured local URL succeeded. No credentials were generated or reset. The Windows PostgreSQL services on ports 5432 and 5433 remain untouched. `TEST_DATABASE_URL` and `SHADOW_DATABASE_URL` are absent from the local `.env`; no test/shadow database was provisioned. Changing POSTGRES_PASSWORD after initialization would not change the existing database role password.
 
 ## Runtime and Prisma behavior
 
@@ -12,8 +12,8 @@ The existing typed environment validator permits development and ordinary test s
 
 Prisma CLI configuration uses the existing environment-file selection and URL validation helpers. No competing environment loader or fallback URL was added. Prisma CLI version detection passed. The generated model-free client exists under `src/generated/prisma`; `prisma/schema.prisma` still has no business models, and no schema or generated-client files were changed in this phase.
 
-## After a local target has been verified
+## Credential handling
 
-Copy `.env.example` to the ignored `.env`, set a strong project-specific local password, and make the development URL match the verified host port, user, and database. Keep test credentials and URL distinct, and do not set a shadow target to the development database. URL-encode reserved characters in URL credentials. Do not use production credentials or put a credential-bearing URL in logs, source files, or documentation.
+The existing initialized database uses the value recorded in the container's initialization environment; it is a template placeholder and authentication succeeded with it. This phase preserved that value to avoid an unauthorized password reset. If the owner wants a stronger local credential, plan a role-password rotation separately and update the ignored `.env` only after the database-side change is authorized. URL-encode reserved characters in URL credentials. Do not use production credentials or put a credential-bearing URL in logs, source files, or documentation.
 
-The existing scripts are non-destructive in intent: `npm.cmd run db:up`, `db:status`, `db:logs`, and `db:stop` target the development Compose service; `db:test:*` targets only the separately profiled test service. None was run in this assessment. `db:stop` preserves the named volume.
+The existing scripts are non-destructive in intent: `npm.cmd run db:up`, `db:status`, `db:logs`, and `db:stop` target the development Compose service; `db:test:*` targets only the separately profiled test service. Development is running on port 5434. `db:stop` preserves the named volume. The test profile was not started and its current host port 5433 needs separate review.

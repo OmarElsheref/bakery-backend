@@ -44,7 +44,7 @@ The following are explicitly outside scope: customer/employee profiles, sessions
 
 - **Owner recommendation approval:** APPROVED for FS-001–FS-018 within the scope and conditions above.
 - **Foundation schema implementation readiness:** CONDITIONALLY_READY, not READY. Exact status vocabularies, transitions, check predicates, some field defaults/optional fields, and constraint implementation choices remain to be finalized without invention.
-- **Database environment readiness:** UNVERIFIED. No current target may be presumed safe from its name or Compose sample.
+- **Database environment readiness at approval time:** UNVERIFIED. Phase 5.6.2 later verified the local bakery PostgreSQL 18 development target; test/shadow readiness and migration safety remain separate gates.
 - **Migration execution readiness:** BLOCKED until schema specification is deterministic and all targets, existing state and shadow isolation are verified.
 - **Lifecycle history:** the approved eight-model set has no separate User/Role/Permission/Branch status-history model. Confirm a future audit/history contract before implementing those lifecycle workflows (RD-020); no extra model is added by this approval.
 - **Next authorized work:** documentation finalization and blocker recording under Phase 5.6.1 only. Phase 5.6.2 has not been authorized by this record.

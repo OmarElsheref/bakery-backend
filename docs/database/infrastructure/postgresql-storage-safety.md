@@ -2,15 +2,15 @@
 
 ## Evidence and status
 
-The historical [Phase 5.2 record](phase-5.2-verification.md) reports a stopped development container and a retained Compose volume named `bakery-backend_postgres-dev-data`. It does not establish the volume's current contents or whether it has a backup. The current Docker Engine could not be reached, so no container, image, volume, or bind mount could be inspected. Separately, the Windows host has running PostgreSQL 14 and 18 service registrations with data paths under `C:\Program Files\PostgreSQL`; access to both `PG_VERSION` files and directory ownership queries was denied. No PostgreSQL cluster signature was found within the project workspace, and Docker Desktop's WSL-backed storage was not visible.
+The historical [Phase 5.2 record](phase-5.2-verification.md) reports a stopped development container and a retained Compose volume named `bakery-backend_postgres-dev-data`. Current read-only Docker inspection confirmed the volume's Compose project/service association, attachment, PostgreSQL 18 storage location, `PG_VERSION=18`, and initialized cluster markers. The volume was mounted read-only for inspection before startup.
 
-**Disposition: preserve as potentially valuable, unverified data.** Do not remove, reinitialize, rename, migrate, or mount the historical volume or either Windows service data directory into another major version. No volume or service data operation was performed during Phase 5.6.2.
+**Disposition: verified compatible bakery volume, preserved and reused.** Compose recreated the stopped container to add its host-port mapping and retained the same named volume. PostgreSQL logs confirmed that it skipped initialization because a database already existed. The separate Windows service data directories remain unknown and untouched.
 
 ## Compose storage
 
-The checked-in Compose file defines separate named volumes for development and the test profile. PostgreSQL 18 mounts its development volume at `/var/lib/postgresql`, matching the official image's PostgreSQL 18 layout. Stopping `postgres-dev` preserves its named volume. The test volume is separate and has not been inspected or started in this phase.
+The checked-in Compose file defines separate named volumes for development and the test profile. PostgreSQL 18 mounts its development volume at `/var/lib/postgresql`, matching the official image's PostgreSQL 18 layout. The development volume is labeled for Compose project `bakery-backend`, logical volume `postgres-dev-data`, and is attached to `postgres-dev`. Stopping the service preserves it. The separate test volume was not inspected or started.
 
-The actual resolved volume names and Docker Desktop backing paths were not confirmed because `docker volume inspect` requires the unavailable Engine. The two Windows services' process mapping and protected data directories also could not be inspected. No backup was verified. The repository has general backup/restore policy in [data lifecycle](../data-lifecycle.md) and [database security](../database-security.md), but no project-specific PostgreSQL backup artifact or completed restore was identified in the workspace. Do not claim any of these stores is empty or recoverable until an authorized backup and read-only inspection establish that.
+Docker volume inspection and read-only PG_VERSION checks passed. Windows PostgreSQL 14 and 18 service data and ownership remain inaccessible, and no backup was verified. The repository has general backup/restore policy in [data lifecycle](../data-lifecycle.md) and [database security](../database-security.md), but no project-specific PostgreSQL backup artifact or completed restore was found in the workspace.
 
 ## If the historical cluster is older than PostgreSQL 18
 

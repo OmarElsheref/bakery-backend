@@ -4,7 +4,7 @@
 
 When an application runs directly on the developer's host, use the host mapping and loopback hostname:
 
-- Development: postgresql://bakery_dev_user:local_dev_only_change_me@localhost:5432/bakery_dev
+- Development: postgresql://bakery_dev_user:local_dev_only_change_me@127.0.0.1:5434/bakery_dev
 - Test: postgresql://bakery_test_user:local_test_only_change_me@localhost:5433/bakery_test
 
 These are examples only; their credentials are placeholders from .env.example. Read actual local values from .env. Phase 5.2 now parses these variables into the typed `database` configuration namespace but does not open a database connection. The optional `client_encoding=UTF8` query parameter is supported. Keep SSL, application name, and statement timeout in their dedicated `DB_*` variables; `schema` is configured through the future Prisma adapter option rather than this PostgreSQL driver URL.
@@ -17,6 +17,8 @@ From another service on the same Compose network, use the Compose service name a
 - Test: postgres-test:5432
 
 Use the corresponding database name, user and password. Do not use localhost from another container: localhost points to the calling container.
+
+The Windows host currently has a PostgreSQL service on port 5433. The test mapping is not part of Phase 5.6.2 and must be verified or moved before test database provisioning.
 
 ## URL encoding
 

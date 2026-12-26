@@ -6,7 +6,7 @@ FS-001–FS-018 are approved within the exact recommendation scope and condition
 
 ## Blocks executable PostgreSQL/Prisma baseline
 
-- Finish safe verification of the local PostgreSQL target. The repository selects the official PostgreSQL 18.7 image and Prisma 7.10.1, but the current Docker Engine is inaccessible. Windows PostgreSQL 14 and 18 services are running, their data paths could not be inspected, and processes occupy both default Compose ports. Service ownership, actual data versions, backups, database contents, authentication, and `uuidv7()` remain unverified. See the [Phase 5.6.2 verification record](../infrastructure/phase-5.6.2-verification.md) and [upgrade/recovery plan](../infrastructure/postgresql-upgrade-plan.md). Do not reuse unknown storage, stop existing services, or run schema commands until this gate is cleared.
+- Local PostgreSQL 18.7 development recovery is complete: the verified project volume is running on loopback port 5434, authentication and read-only SQL passed, and UUID v7 is available. The separate Windows PostgreSQL 14/18 service data remains unverified and unused. Test/shadow targets, migration ownership/recovery procedure, and residual schema decisions remain open; see the [Phase 5.6.2 verification record](../infrastructure/phase-5.6.2-verification.md) and [upgrade/recovery plan](../infrastructure/postgresql-upgrade-plan.md).
 - Approve the consolidated logical model and field-level dictionary, including source omissions marked incomplete. The 327 candidates are not a final physical table mandate.
 - Establish migration ownership, secret/config handling, backup/restore expectations, connection-pool limits, and operational deployment controls before production persistence.
 

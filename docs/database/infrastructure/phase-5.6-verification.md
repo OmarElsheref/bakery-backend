@@ -2,9 +2,9 @@
 
 ## Result
 
-**Status: Phase 5.6.1 documentation reconciled; Phase 5.6.2 environment recovery is partially complete and blocked before database startup; executable schema and migration remain BLOCKED.** The owner explicitly approved FS-001–FS-018 for exactly eight foundation models, with no rejections or additional comments. The [owner record](../final-review/foundation-schema-owner-approval.md) and [final specification](../final-review/foundation-schema-final-specification.md) capture that separate scope. See the current [Phase 5.6.2 verification](phase-5.6.2-verification.md) for environment findings. Remaining statuses, defaults, predicates, SQL compatibility and environment checks are listed in the [remaining-decision register](../final-review/foundation-schema-remaining-decisions.md).
+**Status: Phase 5.6.1 owner approval recorded; Phase 5.6.2 local development recovery COMPLETE; executable foundation schema and migration remain BLOCKED by residual design decisions and later-phase test/shadow gates.** The owner explicitly approved FS-001–FS-018 for exactly eight foundation models, with no rejections or additional comments. The [owner record](../final-review/foundation-schema-owner-approval.md) and [final specification](../final-review/foundation-schema-final-specification.md) capture that separate scope. See the current [Phase 5.6.2 verification](phase-5.6.2-verification.md) for environment findings and the [remaining-decision register](../final-review/foundation-schema-remaining-decisions.md) for schema decisions.
 
-No Prisma model, migration, migration script, seed, database record, or runtime behavior was added or changed. No database connection or database-dependent command was run.
+No Prisma model, migration, migration script, seed, or business runtime behavior was added. Phase 5.6.1 made no database connection; Phase 5.6.2 configured the existing local connection and ran only read-only database checks.
 
 ## Repository assessment
 
@@ -13,8 +13,8 @@ No Prisma model, migration, migration script, seed, database record, or runtime 
 - `prisma/migrations/` contains only `.gitkeep`; there is no initial migration or local migration history to review.
 - `prisma.config.ts` points to `prisma/migrations/` and resolves the runtime URL through the existing typed configuration. No shadow database is explicitly configured or verified.
 - Existing npm scripts cover Prisma version, format, validate, and generate. Migration create/dev/status/deploy scripts do not yet exist.
-- `DATABASE_URL` and `TEST_DATABASE_URL` are unset in the process environment. All supported local development and test `.env*` files are absent. `.env.example` is only a sample and does not identify an authorized live target.
-- Phase 5.1 records that Windows denied publishing the development PostgreSQL host port, the dev container was stopped, and its named volume remains. The current database contents and migration history therefore cannot be verified; the database must not be assumed empty. The test-profile database has not been verified.
+- At the Phase 5.6.1 assessment, `DATABASE_URL` and `TEST_DATABASE_URL` were unset and there was no local `.env`. Phase 5.6.2 created an ignored local `.env` with only the verified development URL; test/shadow URLs remain unset.
+- The previous container had no host binding and its named volume was retained. Phase 5.6.2 verified `PG_VERSION=18`, reused the same volume, started the service on loopback port 5434, and inspected the empty application schema without reading business records. The test-profile database remains unverified.
 
 The safe, non-database command `npm.cmd run prisma:version` passed and reported Prisma CLI/Client 7.10.1 on Windows with Node.js 24.21.0 in the earlier Phase 5.6 assessment. No schema-format, validation, generation, build, lint, or regression command was run in Phase 5.6.1; this work only reconciles documentation.
 
@@ -33,7 +33,7 @@ This does not mean every proposed field default, status literal, transition, exa
 | PostgreSQL/Prisma | PostgreSQL 18 and database UUIDv7/TIMESTAMPTZ(3) direction. | Actual server and installed-toolchain compatibility, exact DDL, custom SQL and trigger behavior. |
 ## Database and migration safety
 
-The intended database target is **unverified** because there is no configured local URL, the host-accessible dev service was previously blocked, and existing contents cannot be inspected safely. The migration history is unknown at the database level even though the repository migration directory is empty. No reset, baseline, reconciliation, migration creation, deployment, or schema introspection was attempted.
+The local development database target is verified in Phase 5.6.2. Its public schema has no application relations and no `_prisma_migrations` table. The repository migration directory still contains only `.gitkeep`. No reset, baseline, reconciliation, migration creation, deployment, or schema write was attempted.
 
 The shadow database is also **unverified**: no isolated disposable shadow target or permissions were established. The test database is not a substitute and was not used. These checks must be completed only after the design approval gate is satisfied and before running Prisma migration commands.
 
@@ -45,14 +45,14 @@ The shadow database is also **unverified**: no isolated disposable shadow target
 | Owner recommendation approval | Passed for FS-001–FS-018 within scope and conditions; see owner record. |
 | Schema formatting, validation, and generation for Phase 5.6 models | Not run: Phase 5.6.1 was documentation-only; executable schema work remains separately gated. |
 | Initial migration generation and SQL review | Blocked: residual schema decisions, compatibility checks, and separate implementation authorization remain outstanding. |
-| Migration application, status, and actual PostgreSQL schema inspection | Blocked: target and existing database state are unverified. |
+| Development database schema inspection | Passed read-only in Phase 5.6.2: no application relations or migration history. No migration application was performed. |
 | Shadow database verification and clean replay | Blocked: no isolated disposable shadow/test target is verified. |
 | Build, lint, unit tests, and E2E tests | Not run: no source or schema changes were made. |
 | Destructive operations, production access, Git/GitHub commands | None performed. |
 
 ## Required next steps
 
-Complete the residual specification and compatibility decisions in [foundation-schema-remaining-decisions.md](../final-review/foundation-schema-remaining-decisions.md). The owner separately authorized Phase 5.6.2 environment recovery; its current assessment is documented in [phase-5.6.2-verification.md](phase-5.6.2-verification.md) and remains blocked until Docker Engine and existing storage can be inspected safely. Schema authoring and migration execution remain separately gated by the residual design decisions and verified targets. Phase 5.6.3 has not started.
+Complete the residual specification and compatibility decisions in [foundation-schema-remaining-decisions.md](../final-review/foundation-schema-remaining-decisions.md). The verified local dev target is ready. Test/shadow target verification and executable schema/migration work remain separately gated. Phase 5.6.3 has not started.
 ## References
 
 - [Phase 4 entity registry](../final-review/database-entity-registry.md)

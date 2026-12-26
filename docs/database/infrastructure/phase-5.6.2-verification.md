@@ -2,57 +2,65 @@
 
 ## Result
 
-**Status: partially complete; runtime recovery is BLOCKED because Docker Engine is not accessible to this session.** This phase authorized local PostgreSQL environment work, separately from the Phase 5.6.1 owner approval of FS-001–FS-018. The foundation approval did not authorize schema implementation, and this phase did not create models or migrations.
+**Status: COMPLETE for local PostgreSQL development recovery.** The existing bakery PostgreSQL 18 volume was verified read-only, reused without data changes, and the postgres-dev container is healthy on loopback port 5434. Authentication, SQL, UUID v7, and read-only schema inspection passed. Test and shadow database provisioning remains outside this phase.
 
-The current session could inspect repository files and validate Compose syntax, but it could not inspect Docker containers or volumes, verify the Windows port, start the database, authenticate, run SQL, inspect the database schema, or verify UUID v7 against a live server. Existing storage was left untouched. See [environment recovery](postgresql-environment-recovery.md), [version compatibility](postgresql-version-compatibility.md), [storage safety](postgresql-storage-safety.md), and [local configuration](local-database-configuration.md).
+This work is separate from Phase 5.6.1's owner approval of FS-001–FS-018. No executable business models or migrations were created.
 
-## Checks
+## Environment and Compose
 
-| Area | Result |
+| Check | Result |
 |---|---|
-| Docker CLI | Passed: 29.10.2. |
+| Docker CLI | 29.10.2. |
+| Docker Engine | Passed: 29.10.2, Linux, x86_64. The tool session required approved elevated access to the Docker pipe. Normal sandboxed CLI calls still report access denied to the Docker config/pipe. |
 | Docker Compose | Passed: v5.8.1. |
-| Docker Engine | Blocked: Docker CLI config access warns Access Denied and Docker's named pipe is missing; `docker info` cannot reach an Engine. The CLI config file was not read or changed. |
-| WSL | Blocked: `wsl --status` returned Access Denied. No OS settings or services were changed. |
-| Windows host architecture | AMD64. Engine architecture could not be queried. |
-| Node.js / npm | Passed: 24.21.0 / 11.19.0. PowerShell uses `npm.cmd`. |
-| Prisma toolchain | Passed: CLI and Client 7.10.1; adapter 7.10.1; `pg` 8.23.1. `npm.cmd run prisma:version` completed. |
-| Prisma Client | Existing generated model-free client files are present under `src/generated/prisma`. |
-| Compose configuration | Passed: `docker compose config --quiet` with temporary placeholder variables in the command process. No `.env` file was created and no Engine was contacted. |
-| Existing Docker containers/images/volumes | Blocked: unavailable Docker Engine prevented inspection. Historical Phase 5.2 evidence reports a stopped dev container and retained named volume `bakery-backend_postgres-dev-data`; its current state is unknown. |
-| Existing Windows PostgreSQL services | `postgresql-x64-14` and `postgresql-x64-18` are both running with automatic startup. Their configured data paths are under `C:\Program Files\PostgreSQL\14\data` and `...\18\data`. Service ownership by this project is unknown. |
-| PostgreSQL data directory / `PG_VERSION` | Reads of both Windows service `PG_VERSION` files and directory-owner queries were denied. No cluster signature was found inside the workspace; Docker Desktop/WSL backing storage was not accessible. Actual cluster versions, contents, ownership, and backup state remain unknown. |
-| Port mapping | Compose declares loopback-only dev port 5432 and test port 5433. `netstat` found postgres processes listening on `0.0.0.0:5432` and `0.0.0.0:5433`; listener-to-service mapping was denied. No port was selected or changed, and neither process was stopped. |
-| Image selection | Compose pins the default tag `postgres:18.7-bookworm`, the Docker Official Image. Vendor tag listing includes AMD64. The image was not pulled or run. |
-| Persistent storage | Compose definitions use separate named volumes and PostgreSQL 18 mount path `/var/lib/postgresql`. Existing Compose volume and Windows service data compatibility and persistence could not be inspected. |
-| Local credentials / URLs | No local `.env` and no database variables in the process. Sample URLs use distinct local development/test targets and placeholder passwords. No real credentials or URL were written. |
-| PostgreSQL startup / container health | Blocked: no service was started. |
-| Authentication and `SELECT 1` | Blocked: no verified local target was available. |
-| PostgreSQL major version / `uuidv7()` | Not checked on a server. PostgreSQL 18 vendor documentation supports `uuidv7()` returning native `uuid`; live capability remains unverified. |
-| Existing schemas and migration history | Not inspected because no verified database connection was available. Repository `prisma/migrations/` still contains only `.gitkeep`. |
-| Build, lint, unit, E2E | Not run: only documentation changed; no application source or package scripts changed. |
-| Migrations / destructive operations / production | None executed; no production database was accessed. |
-| Git or GitHub | No commands or API operations were used. |
+| WSL | wsl --version passed and reported 3.0.5.0; wsl --status remains Access Denied. Docker Engine operation was verified independently. |
+| Compose configuration | Passed with docker compose config --quiet. Resolved dev service uses postgres:18.7-bookworm, maps 127.0.0.1:5434 to container port 5432, and mounts postgres-dev-data at /var/lib/postgresql. |
+| Local image | Passed: postgres:18.7-bookworm, Linux AMD64; image is already present locally. |
+| Port | 5434 had no listener before startup. After startup, Docker reports 127.0.0.1:5434; the Windows PostgreSQL services on 5432 and 5433 were left running and unchanged. |
 
-## Readiness gates
+## Existing bakery container and volume
 
-| Gate | Status |
+- Compose labels identify project bakery-backend and service postgres-dev; the existing container was bakery-backend-postgres-dev-1.
+- Before recovery it was stopped, exit code 0, with no host port binding. Its restart policy was unless-stopped; its health check used pg_isready with 5-second interval/timeout, 12 retries, and a 10-second start period.
+- The stopped container mounted bakery-backend_postgres-dev-data at /var/lib/postgresql, read/write. The volume labels identify Compose project bakery-backend and logical volume postgres-dev-data.
+- A temporary inspection container mounted the existing volume read-only, with no network and a read-only root filesystem. It found /18/docker/PG_VERSION containing 18, global/pg_control, and base; the data directory owner was UID/GID 999:0. No business data was read.
+- The existing container had no port mapping because its Compose labels recorded the earlier no-host-port override. Compose recreated the container to apply the verified 5434 mapping. The new container ID begins a66088bd35d0; the same project volume remained attached. PostgreSQL startup logs said the data directory already contained a database and skipped initialization.
+- No volume was removed, recreated, or renamed. No database password was reset.
+
+## Local configuration and live checks
+
+- No local .env existed. An ignored .env was created from .env.example, using the existing container's recorded POSTGRES_USER, POSTGRES_DB, and initialization password. The URL targets 127.0.0.1:5434/bakery_dev; credentials are not recorded here.
+- The existing initialization password matched the local-only placeholder in .env.example. It was preserved, and authentication succeeded. It was not rotated. A stronger credential requires an owner-approved password-change plan.
+- TEST_DATABASE_URL and SHADOW_DATABASE_URL are not configured. No test or shadow database was provisioned.
+- Container state and Docker health: running / healthy. Published mapping: 127.0.0.1:5434 → 5432/tcp. Sanitized logs show PostgreSQL 18.7 ready to accept connections and no reinitialization.
+- Host connection through the configured DATABASE_URL: passed using the existing pg 8.23.1 driver.
+- Read-only SQL transaction: passed. version() returned PostgreSQL 18.7; current database/user were bakery_dev / bakery_dev_user; SELECT 1 returned 1.
+- UUID v7: passed. uuidv7() returned native uuid; uuid_extract_version() returned 7.
+- Database state: the only non-system schema is public; no application relations, tables, views, sequences, or routines were found. The plpgsql extension is present. public._prisma_migrations is absent. No rows or business records were read.
+- Prisma CLI/Client 7.10.1, adapter 7.10.1, and pg 8.23.1 were confirmed. npm.cmd run prisma:validate passed. The generated client remains model-free.
+
+## Other PostgreSQL and backup findings
+
+Windows PostgreSQL 14 and 18 services remain running and untouched. Their local listeners on 5432 and 5433 remain outside this Compose target. The Screw project on port 15432 and all of its resources were not modified. No project backup directory or dump file was found; no backup or restore was claimed.
+
+## Files
+
+- Updated compose.yaml and .env.example: development port changed to 5434 and the sample URL follows it.
+- Created ignored local .env with existing bakery initialization settings and the verified development URL.
+- Updated the recovery, version compatibility, storage safety, local configuration, upgrade plan, infrastructure index, Phase 5.6 records, database indexes, blockers, handoff, and roadmap documentation.
+
+## Verification and remaining gates
+
+| Check | Status |
 |---|---|
-| Docker Engine availability | **Blocked** |
-| Existing storage safety/version/backup | **Unknown; preserved** |
-| PostgreSQL 18 image and path compatibility | **Configuration/documentation verified; runtime unverified** |
-| Local development connection and database target | **Blocked; both default Compose host ports are occupied by unverified PostgreSQL services** |
-| UUID v7 live verification | **Blocked** |
-| Test database readiness | **Pending, outside this recovery result** |
-| Shadow database readiness | **Pending; no target configured or provisioned** |
-| Foundation approval | **FS-001–FS-018 approved within documented scope** |
-| Executable foundation schema and migrations | **Not implemented; gated by remaining design decisions and separate phase scope** |
-| Phase 5.6.3 | **Not started** |
+| Docker Engine, image, Compose service/volume ownership, PG_VERSION and storage path | **PASSED** |
+| Startup, health, loopback host mapping, authentication and read-only SQL | **PASSED** |
+| PostgreSQL 18.7 and native UUID v7 | **PASSED** |
+| Existing schema and migration history inspection | **PASSED** — empty application schema; no migration table |
+| Prisma version, installed packages, schema validation | **PASSED** |
+| Build, lint, unit tests, E2E tests | **NOT RUN** — application source and package scripts were not modified |
+| Test database and shadow database | **PENDING** for a later authorized phase |
+| Foundation schema implementation/migrations | **NOT RUN**; residual design decisions remain |
+| Docker config permission warning / WSL status query | **KNOWN LIMITATION**; Engine-backed recovery and runtime checks passed using authorized access |
 
-## Required manual action
-
-Open Docker Desktop in the normal interactive Windows account and wait for Engine status to become running. Then confirm `docker info` and, where relevant, `wsl --status` work in that session. Have an authorized Windows account map the existing listener PIDs to the two PostgreSQL services and inspect the protected `PG_VERSION` files, service ownership, and backups. Leave both services running and do not use ports 5432 or 5433 until a verified free loopback port is selected. After Docker access returns, inspect the historical Compose volume and container/image ownership before any startup. Do not initialize or attach unknown storage to PostgreSQL 18. Resume read-only connection checks only after the target is verified.
-
-## Safety confirmation
-
-No PostgreSQL container was started or stopped, no volume or bind mount was changed or removed, no local credentials were overwritten, no database URL was configured, no database records or schema were changed, no migration was created or executed, no production database was accessed, and no Git/GitHub operation was performed. Phase 5.6.2 is not complete; Phase 5.6.3 remains out of scope.
+No data was deleted, no Windows PostgreSQL service was changed, no Screw resource was modified, no credential was reset, no migration was created or executed, no production database was accessed, and no Git/GitHub command was run. Phase 5.6.3 has not started.

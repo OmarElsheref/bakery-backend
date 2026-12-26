@@ -2,7 +2,7 @@
 
 **Status: Phase 5.1/5.2 preparation.** This record describes the local tooling and typed configuration; application database connections remain out of scope.
 
-The Docker and container results below are historical observations from the earlier preparation run. For the later environment check, see the current [Phase 5.6.2 verification record](phase-5.6.2-verification.md); Docker Engine was not accessible in that session, so old container/volume findings were not treated as current state.
+The Docker and container results below are historical observations from the earlier preparation run. Phase 5.6.2 later verified Docker Engine, checked the existing project volume read-only, and recovered the dev service on port 5434. See the [Phase 5.6.2 verification record](phase-5.6.2-verification.md) for current results.
 
 ## Observed repository state
 
@@ -15,9 +15,9 @@ The Docker and container results below are historical observations from the earl
 | Configuration | Existing global ConfigModule now loads a typed `database` namespace through the existing `validateEnvironment` path. Development and ordinary tests may omit database URLs; production requires `DATABASE_URL` and verified TLS. |
 | HTTP/bootstrap | Express adapter, current middleware/bootstrap, Pino, request correlation, security, Swagger, health and graceful shutdown are present and were left unchanged. |
 | Database folders | src/database contains only its placeholder; prisma/migrations contains only .gitkeep. |
-| Environment files | .env.example exists. No local .env was overwritten or created. Existing .env.* ignore rules preserve the template exception. |
+| Environment files | At Phase 5.1/5.2, .env.example existed and no local .env was overwritten or created. Phase 5.6.2 later created an ignored local .env using the verified existing development credentials. |
 | Compose | No Compose configuration existed before this phase. compose.yaml now defines postgres-dev and a separately profiled postgres-test. |
-| Docker | Docker 29.10.2 and Compose v5.8.1 are available. Compose configuration validates. The PostgreSQL 18.7 development container passed internal health, `pg_isready`, server-version, and `SELECT 1` checks. Windows denied publishing host port 5432, so verification used a temporary override without host-port publication. The container is stopped; its named volume remains. |
+| Docker | Historical Phase 5.1/5.2 checks verified Docker 29.10.2, Compose v5.8.1, and internal PostgreSQL 18.7 checks; Windows denied publishing host port 5432. Phase 5.6.2 verified the same project volume, recreated only postgres-dev, and passed host connection checks on 127.0.0.1:5434. |
 | Readiness | Phase 4 review is CONDITIONALLY_READY. Infrastructure preparation is separable from business schemas; 59 source OQs still gate affected domain decisions and migrations. |
 
 ## Version choice
@@ -34,7 +34,7 @@ npm reported 5 dependency vulnerabilities during install (2 low and 3 high). No 
 
 ## Outstanding blockers
 
-- Windows currently denies Docker publication of `127.0.0.1:5432`; use an available local port or resolve the host reservation before connecting from a local application. The dev container itself was verified internally.
+- The earlier Windows denial on `127.0.0.1:5432` is resolved for the bakery service by its verified loopback binding on port 5434. Windows PostgreSQL services remain on ports 5432 and 5433.
 - The separately profiled test PostgreSQL service has not been started or checked. Do not treat the development container as an integration-test database.
 - Phase 5.3 provides a model-free schema and `prisma.config.ts`. Phase 5.4 adds explicit runtime adapter configuration and CA loading, but `AppModule` still does not connect to PostgreSQL. See the [Phase 5.4 verification record](phase-5.4-verification.md).
 - Phase 4 business decisions remain open. They block affected business models and migrations, not this local infrastructure setup.

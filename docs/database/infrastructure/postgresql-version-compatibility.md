@@ -2,9 +2,9 @@
 
 ## Selected development image
 
-Compose defaults to the Docker Official Image tag `postgres:18.7-bookworm`. This is an explicit PostgreSQL 18 maintenance tag rather than an unbounded `latest` tag. The official image registry listed the tag for Linux AMD64 on 2026-12-25. The Windows host reports AMD64, but the local Docker Engine is inaccessible, so the image was not pulled and Engine architecture compatibility was not exercised. See the [official image tag listing](https://hub.docker.com/_/postgres/tags?name=18.7-bookworm).
+Compose uses the Docker Official Image tag `postgres:18.7-bookworm`, already present locally. Docker image inspection confirmed Linux AMD64. It is a fixed PostgreSQL 18 maintenance tag rather than an unbounded `latest` tag. See the [official image tag listing](https://hub.docker.com/_/postgres/tags?name=18.7-bookworm).
 
-Prisma ORM 7 documents PostgreSQL 18 as supported. The installed CLI/Client are 7.10.1; the selected adapter and PostgreSQL driver are 7.10.1 and 8.23.1. This verifies toolchain selection, not a live server handshake. See [Prisma's Prisma 7 supported database versions](https://www.prisma.io/docs/orm/v7/reference/supported-databases).
+Prisma ORM 7 documents PostgreSQL 18 as supported. The installed CLI/Client are 7.10.1; the selected adapter and PostgreSQL driver are 7.10.1 and 8.23.1. A live PostgreSQL 18.7 handshake and Prisma schema validation both passed. See [Prisma's Prisma 7 supported database versions](https://www.prisma.io/docs/orm/v7/reference/supported-databases).
 
 The Windows host also has running automatic services named `postgresql-x64-14` and `postgresql-x64-18`. Their registrations point to version-specific binaries and data paths, but access to each `PG_VERSION` file was denied. These service names identify installed service majors, not verified data-cluster versions or bakery-project ownership. Both must remain untouched until ownership and data are established; neither is currently a verified project database target.
 
@@ -16,4 +16,4 @@ The official image uses `PGDATA=/var/lib/postgresql/18/docker` and declares `/va
 
 PostgreSQL 18 provides the built-in `uuidv7()` function, which returns the native `uuid` type. `uuid_extract_version()` can report version 7 for a generated value. See [PostgreSQL 18 UUID functions](https://www.postgresql.org/docs/18/functions-uuid.html).
 
-The local server version and function were not queried because the Engine and database target were unavailable. Therefore PostgreSQL 18 support is established from the selected official image tag and vendor documentation, while actual server compatibility and UUID generation remain unverified gates.
+The running bakery service returned PostgreSQL 18.7. A read-only query confirmed that `uuidv7()` returns type `uuid` and `uuid_extract_version()` returns 7. The existing volume's stored major version is 18 and its mount path matches the official image convention.
