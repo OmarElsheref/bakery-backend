@@ -1,6 +1,6 @@
 # Foundation schema final specification
 
-**Status:** Owner-approved recommendations FS-001–FS-018, with field-level implementation details below separated into approved, proposed, and unresolved items. This is a documentation specification, not executable Prisma or SQL. Approval of the recommendations does not approve every candidate default or status value in earlier drafts.
+**Status:** Owner-approved recommendations FS-001–FS-018, with field-level implementation details below separated into approved, proposed, and unresolved items. Phase 5.6.4.1 reconfirmed the owner record and verified the live PostgreSQL 18.7 targets. This remains a documentation specification, not executable Prisma or SQL. Approval of the recommendations does not approve every candidate default or status value in earlier drafts.
 
 **Approval record:** [foundation-schema-owner-approval.md](foundation-schema-owner-approval.md)  
 **Open details:** [foundation-schema-remaining-decisions.md](foundation-schema-remaining-decisions.md)  
@@ -276,7 +276,7 @@ erDiagram
 
 ## 6. Constraint and index registry
 
-All names below are proposed stable object names. PostgreSQL `CHECK`, partial unique indexes, and trigger requirements that Prisma cannot represent reliably require reviewed custom SQL. Phase 5.6.2 must verify generated SQL/catalog state and add verification tests before any implementation. Constraints cannot enforce cross-table permission authority or employee membership.
+All names below are proposed stable object names. PostgreSQL `CHECK`, partial unique indexes, and trigger requirements that Prisma cannot represent reliably require reviewed custom SQL. Phase 5.6.4.1 verified the live PostgreSQL 18.7 catalog and Prisma 7.10.1 installation, but no foundation model or generated migration SQL exists to review. Exact generated DDL and catalog state must be checked in a later, separately authorized implementation step. Constraints cannot enforce cross-table permission authority or employee membership.
 
 | Suggested name | Table / kind | Exact logical rule | Rationale and source | Prisma / SQL | Required verification |
 |---|---|---|---|---|---|
@@ -330,7 +330,7 @@ All names below are proposed stable object names. PostgreSQL `CHECK`, partial un
 
 ### Named primary and foreign keys
 
-All listed FKs use `ON DELETE RESTRICT ON UPDATE RESTRICT`. The PK rows derive from FS-007/FS-017 to enforce stable immutable IDs; each FK row derives from FS-016 to preserve references/history. Prisma can represent ordinary PK/FK relations and referential actions; Phase 5.6.2 must verify generated SQL/catalog names. Every negative test below must be performed in an isolated database before any later migration acceptance.
+All listed FKs use `ON DELETE RESTRICT ON UPDATE RESTRICT`. The PK rows derive from FS-007/FS-017 to enforce stable immutable IDs; each FK row derives from FS-016 to preserve references/history. Prisma can represent ordinary PK/FK relations and referential actions. Phase 5.6.4.1 verified the live server/version and empty target catalogs, but exact generated SQL/catalog names remain unverified because there are no foundation models or migrations. Every negative constraint test below must be performed in an isolated database before any later migration acceptance.
 
 | Name | Owning table / columns | References | Referential action | Required verification |
 |---|---|---|---|---|
@@ -360,7 +360,7 @@ All listed FKs use `ON DELETE RESTRICT ON UPDATE RESTRICT`. The PK rows derive f
 
 ## 7. Trigger/custom SQL design notes (not executable SQL)
 
-1. PostgreSQL 18 database default for every ID uses native UUIDv7 so direct SQL and Prisma writers share behavior. Verify server support, Prisma mapping and generated DDL in a safe target before creating a migration.
+1. PostgreSQL 18 database default for every ID uses native UUIDv7 so direct SQL and Prisma writers share behavior. Phase 5.6.4.1 verified `uuidv7()` and UUID version 7 on the live PostgreSQL 18.7 server. Verify the proposed Prisma `dbgenerated("uuidv7()")` mapping and generated DDL in a safe target before creating a migration.
 2. `created_at` gets one database-owned creation-time default at `timestamptz(3)` precision.
 3. Each model with `updated_at` gets an initial database default and a `BEFORE UPDATE` trigger that sets it from database time. Choose one reusable function or equivalent reviewed design; avoid Prisma `@updatedAt`. Define clock semantics, ownership, grants, schema qualification, and migration drift checks in implementation review.
 4. Named CHECK constraints and named partial unique indexes are reviewed custom PostgreSQL SQL where required. Prisma v7 partial-index support is a preview route and must not be enabled automatically. Preserve custom objects through future migration reconciliation and verify `pg_constraint`/`pg_indexes` after replay. See [Prisma v7 indexes](https://www.prisma.io/docs/orm/v7/prisma-schema/data-model/indexes) and its [v7 database-features matrix](https://www.prisma.io/docs/orm/v7/reference/database-features).
@@ -390,6 +390,36 @@ PostgreSQL 18 documents the native [`uuidv7()` function](https://www.postgresql.
 | FS-011–013 | RolePermission/assignment fields, partial unique indexes, scopes and app invariants. |
 | FS-014–015 | Branch field table, required Arabic fields, lifecycle/timezone/coordinate requirements. |
 | FS-016–017 | §2, §5–7 referential actions and named constraints/indexes/custom SQL. |
-| FS-018 | Environment strategy in approval record and remaining-decision register; the Phase 5.6.2 local PostgreSQL 18.7 development target is verified. Test/shadow target decisions remain open. |
+| FS-018 | Environment strategy in the approval record and remaining-decision register; Phase 5.6.3 provisioned the three named targets and Phase 5.6.4.1 independently reverified their identities, role isolation, and empty public schemas. Shadow replay remains unverified. |
 
-**Schema implementation readiness: CONDITIONALLY_READY** while unresolved statuses/defaults/predicates/technical details remain. **Local development environment readiness: VERIFIED in Phase 5.6.2. Test/shadow readiness and migration execution: BLOCKED.** See [remaining decisions](foundation-schema-remaining-decisions.md) and [Phase 5.6 verification](../infrastructure/phase-5.6-verification.md).
+**Phase 5.6.4.1 readiness:** Owner recommendation approval is **APPROVED** for FS-001–FS-018 within the recorded scope. Foundation dependency completeness is **READY** for the exact eight-model scope. PostgreSQL environment and database isolation are **READY** for the verified local targets. Field-level specification and executable schema readiness are **BLOCKED** by unresolved values, defaults, predicates, and SQL details. Migration generation and execution are **BLOCKED**; in addition to schema decisions, the Prisma CLI permits target overrides that the current config guard does not reject, and no pre-invocation database-identity check is present. Shadow database provisioning is **READY**, but shadow replay is **NOT_VERIFIED** because no migration exists or was replayed. See [remaining decisions](foundation-schema-remaining-decisions.md) and the [Phase 5.6.4.1 verification](../infrastructure/phase-5.6.4.1-verification.md).
+
+## 10. Phase 5.6.4.1 review overlay
+
+This overlay records verification findings without changing any owner decision or candidate value above.
+
+| Review area | Current result | Evidence / limit |
+|---|---|---|
+| Owner approval | **APPROVED**, bounded to FS-001–FS-018 | The owner authorization in the Phase 5.6.1 approval instruction names all eighteen IDs, rejects none, and supplies no additional comments. It does not accept ADR-025 as a whole. |
+| Model scope and dependency graph | **READY** | The eight approved models map to `users`, `user_identifiers`, `user_credentials`, `roles`, `permissions`, `role_permissions`, `user_role_assignments`, and `branches`. Every FK in the foundation graph points to one of these tables. |
+| Field-level decisions | **BLOCKED** | Candidate field types and constraints are documented, but status vocabularies/transitions, some nullability/defaults, predicates, normalizers, and actor/time checks remain proposals or unanswered questions. |
+| Live PostgreSQL baseline | **READY** | Read-only checks returned PostgreSQL 18.7 and `uuid_extract_version(uuidv7()) = 7`. The three expected databases were confirmed empty of public application relations, public functions, and `_prisma_migrations`. |
+| Target isolation | **READY** | Four allowed connections returned the intended database/user; all eight cross-database attempts failed with SQLSTATE `42501`. |
+| Prisma feature compatibility | **CONDITIONALLY_READY** | Prisma CLI/client/adapter are 7.10.1. Native UUID, timestamp, string, decimal, PK/FK/unique and referential-action mappings are available. Partial indexes require preview syntax or reviewed SQL; PostgreSQL CHECK constraints and triggers require reviewed SQL. No foundation schema exists for exact generated-DDL validation. |
+| CLI invocation safety | **BLOCKED** | Prisma 7.10.1 supports `--url` overrides for commands including `migrate dev`, and the global `--config` option can load another config. The current config resolver does not reject those options, so configured target checks do not cover every direct CLI invocation. It also does not perform a live `current_database()`/`current_user` preflight immediately before Prisma connects. |
+| Migration history access | **BLOCKED pending explicit exclusion** | The current migrator default ACL grants runtime DML on all future migrator-created public tables. If Prisma creates `public."_prisma_migrations"` under that role, the default ACL would grant `bakery_app` DML unless the migration workflow explicitly revokes it or switches to per-table allowlist grants. |
+| Shadow replay | **NOT_VERIFIED** | `bakery_shadow_user` owns the isolated database and `public` schema, has no superuser/CREATEDB/CREATEROLE capability, and cannot connect to dev/test. No migration exists; no shadow reset or replay was run. |
+
+### Database-enforced and application-enforced rules
+
+PostgreSQL can enforce row-local nullability, keys, approved closed-value checks, timestamp consistency, identifier uniqueness, assignment scope/branch null-shape, date ordering, and direct self-grant prevention. Named partial unique indexes can enforce one active login identifier, one active primary identifier per user/kind, one active grant per role/permission, and the separate active BUSINESS and BRANCH assignment keys after their exact predicates are approved.
+
+Application transactions must enforce state transition authorization, account activation and login eligibility across rows, role/assignment scope compatibility, active employee membership in a branch, grant authority, independent approval, indirect-escalation prevention, version-counter fan-out, expiry-to-status transitions, and protection of the last eligible Super Admin. The eight-model scope does not add the excluded employee membership or status-history models.
+
+### Migration privilege exclusion
+
+`bakery_migrator` owns migration-created objects in `bakery_dev.public`. Its current default ACL grants `SELECT`, `INSERT`, `UPDATE`, and `DELETE` to `bakery_app` on every future table and `USAGE`, `SELECT` on every future sequence. That policy is not table-specific. The migration workflow must either (a) explicitly revoke all runtime privileges on `public."_prisma_migrations"` after Prisma creates it and assert the revocation in catalog checks, or (b) replace broad default grants with an explicit per-application-table allowlist before schema creation. Other infrastructure tables must also be excluded by the chosen policy. No privilege change was made during this assessment.
+
+### Prisma CLI target guard limit
+
+`prisma.config.ts` selects `MIGRATION_DATABASE_URL`, the test URL, and the explicit shadow URL through the project helper. This protects invocations that load this config and do not supply an overriding datasource. Prisma ORM 7.2 and later accept `--url` for `migrate dev`, `db pull`, and `db push`; 7.10.1 is later than that threshold. The global `--config` option selects an alternate config. Neither is rejected by the current resolver, and no direct CLI wrapper performs a live identity query. All future database CLI execution must remain blocked until a reviewed invocation boundary rejects overrides and verifies the connected target before passing control to Prisma.

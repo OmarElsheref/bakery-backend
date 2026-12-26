@@ -2,7 +2,7 @@
 
 ## Status and scope
 
-This directory records proposed database standards plus Phases 5.1-5.6 infrastructure. Phase 5.6.1 recorded owner approval of FS-001-FS-018 for exactly eight foundation models. Phase 5.6.2 recovered the existing PostgreSQL 18.7 development database. Phase 5.6.3 provisioned isolated `bakery_test` and `bakery_shadow` databases on the same cluster, added separate runtime/migration/test/shadow logins, and implemented target safety checks. The [Phase 5.6.3 verification](infrastructure/phase-5.6.3-verification.md) records isolation and verification details. Executable business schema and migrations remain gated; no business schema, migration, seed, or business behavior was added.
+This directory records proposed database standards plus Phases 5.1-5.6 infrastructure. Phase 5.6.1 recorded owner approval of FS-001–FS-018 for exactly eight foundation models. Phase 5.6.2 recovered the existing PostgreSQL 18.7 development database. Phase 5.6.3 provisioned isolated `bakery_test` and `bakery_shadow` databases on the same cluster, added separate runtime/migration/test/shadow logins, and implemented target safety checks. Phase 5.6.4.1 independently reverified the live targets and recorded schema, credential, and CLI-safety gates in the [current verification report](infrastructure/phase-5.6.4.1-verification.md). Executable business schema and migrations remain gated; no business schema, migration, seed, or business behavior was added.
 
 Conventions remain **PROPOSED** except where the owner explicitly approved the foundation choices listed above. Existing approved product decisions remain authoritative. Open business questions remain open; a recommendation or example does not resolve them. The project is one business with multiple branches. Do not introduce a tenant ID, tenant isolation, or SaaS tenancy.
 
@@ -94,6 +94,10 @@ Docker Engine and Compose were verified. The existing bakery container was recre
 ## Phase 5.6.3 - Development, test, shadow, and connection isolation
 
 The existing development database and volume were preserved. `bakery_test` and `bakery_shadow` were provisioned in the same PostgreSQL container without a new service or volume. Runtime, migration, test, and shadow logins use separate local credentials; PUBLIC database connections were revoked; and live positive/negative connection checks confirmed cross-database isolation. Prisma 7.10.1 uses `MIGRATION_DATABASE_URL` for development CLI operations and has an explicit shadow URL for shadow-dependent commands. No migration was created or run. See the [environment topology](infrastructure/database-environments.md), [role privileges](infrastructure/database-role-and-privilege-strategy.md), [target safety](infrastructure/database-target-safety.md), and [verification report](infrastructure/phase-5.6.3-verification.md).
+
+## Phase 5.6.4.1 - Final foundation readiness and credential assessment
+
+The original owner authorization for FS-001–FS-018 was checked, the eight-model FK graph was reviewed, and all local database identities and cross-database denials were reverified read-only. The local bootstrap administrator password still equals the tracked template placeholder and was not rotated. Prisma CLI datasource/config overrides and the default runtime grant on future migration history are documented as migration blockers. No schema, migration, database object, or credential changed. See the [Phase 5.6.4.1 verification report](infrastructure/phase-5.6.4.1-verification.md) and [credential rotation plan](infrastructure/local-database-credential-rotation.md).
 ## Current implementation facts
 
 - The application is a NestJS/TypeScript modular-monolith foundation.

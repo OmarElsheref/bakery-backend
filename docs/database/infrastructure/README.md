@@ -1,6 +1,6 @@
 # PostgreSQL and Prisma infrastructure
 
-The project uses PostgreSQL 18.7 in one loopback-only Docker service at `127.0.0.1:5434`. Phase 5.6.3 added isolated `bakery_test` and `bakery_shadow` databases to the existing cluster, preserved the existing `bakery_dev` database and volume, added least-privilege application-facing roles, and wired separate runtime/migration/test/shadow URLs. No migration or application table was created or executed.
+The project uses PostgreSQL 18.7 in one loopback-only Docker service at `127.0.0.1:5434`. Phase 5.6.3 added isolated `bakery_test` and `bakery_shadow` databases to the existing cluster, preserved the existing `bakery_dev` database and volume, added least-privilege application-facing roles, and wired separate runtime/migration/test/shadow URLs. Phase 5.6.4.1 independently reverified database identities and isolation, and recorded the remaining schema, credential, and Prisma CLI safety gates. No migration or application table was created or executed.
 
 ## Start here
 
@@ -10,7 +10,8 @@ The project uses PostgreSQL 18.7 in one loopback-only Docker service at `127.0.0
 4. [Development, test, and shadow lifecycle](development-test-shadow-databases.md)
 5. [Database target safety](database-target-safety.md)
 6. [Credential handling and rotation plan](local-database-credential-rotation.md)
-7. [Phase 5.6.3 verification](phase-5.6.3-verification.md)
+7. [Phase 5.6.4.1 final readiness assessment](phase-5.6.4.1-verification.md)
+8. [Phase 5.6.3 target isolation verification](phase-5.6.3-verification.md)
 
 ## Configuration and Prisma
 
@@ -33,7 +34,8 @@ The project uses PostgreSQL 18.7 in one loopback-only Docker service at `127.0.0
 - [Initial schema/migration gates](phase-5.6-verification.md)
 - [Owner approval and final specification](../final-review/foundation-schema-owner-approval.md)
 - [Phase 5.6.2 PostgreSQL recovery](phase-5.6.2-verification.md)
+- [Phase 5.6.4.1 final foundation/schema and credential review](phase-5.6.4.1-verification.md)
 
 ## Current gates
 
-The app runtime role is restricted to `bakery_dev`; the test and shadow roles cannot connect to other project databases. The existing bootstrap superuser credential remains a local hardening issue because changing it was not authorized. Prisma's model-free schema and migration directory remain unchanged, and there is no application schema or migration history. Residual foundation field/default/constraint decisions remain in [the remaining-decision register](../final-review/foundation-schema-remaining-decisions.md). Migration generation and execution remain blocked pending those decisions and separate authorization.
+The app runtime role is restricted to `bakery_dev`; the test and shadow roles cannot connect to other project databases. The existing bootstrap superuser credential still matches the template placeholder and remains a local hardening issue because rotation was not authorized. Prisma's model-free schema and migration directory remain unchanged, and there is no application schema or migration history. Residual foundation field/default/constraint decisions remain in [the remaining-decision register](../final-review/foundation-schema-remaining-decisions.md). The current resolver does not reject Prisma CLI `--url`/alternate `--config` overrides and has no live identity preflight; its default ACL also needs an explicit migration-history exclusion. Migration generation and execution remain blocked pending these fixes, schema decisions, and separate authorization.

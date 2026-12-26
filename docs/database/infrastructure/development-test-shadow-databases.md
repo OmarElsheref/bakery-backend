@@ -18,7 +18,9 @@ The existing unit and HTTP E2E suites do not require tables and remain database 
 
 Prisma uses a shadow database to replay existing migrations and compare the result with the development database. When a specific `shadowDatabaseUrl` is configured, Prisma soft-resets that database's schema before replay; this operation can remove its objects. Keep the shadow database dedicated and disposable. Never place test, development, or valuable data there. See [Prisma v7's shadow database lifecycle](https://www.prisma.io/docs/orm/v7/prisma-migrate/understanding-prisma-migrate/shadow-database).
 
-The shadow role has database-local ownership and `public` schema DDL rights, but no `CREATEDB`, `CREATEROLE`, superuser, or cross-database access. The development migration role has `public` schema `CREATE` but no `CREATEDB`. The project deliberately does not run `migrate dev` in this phase, so actual migration replay remains a later, separately authorized and verified operation.
+The shadow role has database-local ownership and `public` schema DDL rights, but no `CREATEDB`, `CREATEROLE`, superuser, or cross-database access. The development migration role has `public` schema `CREATE` but no `CREATEDB`. Phase 5.6.4.1 independently confirmed the current role/schema grants and all eight forbidden cross-database denials. No migration exists and no `migrate dev` or shadow replay was run, so the role's end-to-end soft-reset/replay behavior remains **NOT_VERIFIED**.
+
+The configured URL selection is not a complete Prisma CLI safety boundary: Prisma 7.10.1 supports selected `--url` overrides and a global `--config` option, which the current project resolver does not reject. A live identity preflight is also absent. Keep direct database CLI invocations blocked until a reviewed wrapper closes these gaps. See [database target safety](database-target-safety.md) and the [Phase 5.6.4.1 report](phase-5.6.4.1-verification.md).
 
 ## Commands
 
