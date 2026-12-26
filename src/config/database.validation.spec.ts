@@ -1,9 +1,12 @@
 import { Environment } from '../common/enums/environment.enum.js';
 import {
+  areSamePostgresDatabaseUrls,
   createSafeDatabaseConfigurationDiagnostic,
   DatabaseConfigurationError,
   DATABASE_CONFIGURATION_DEFAULTS,
   parsePostgresUrl,
+  requireDatabaseMigrationUrl,
+  requireDatabaseShadowUrl,
   requireDatabaseTestUrl,
   validateDatabaseEnvironment,
 } from './database.validation.js';
@@ -21,7 +24,9 @@ describe('database environment validation', () => {
     expect(result.issues).toEqual([]);
     expect(result.configuration).toEqual({
       DATABASE_URL: undefined,
+      MIGRATION_DATABASE_URL: undefined,
       TEST_DATABASE_URL: undefined,
+      SHADOW_DATABASE_URL: undefined,
       DB_POOL_MAX: 10,
       DB_POOL_MIN: 0,
       DB_CONNECTION_TIMEOUT_MS: 5_000,
@@ -106,7 +111,7 @@ describe('database environment validation', () => {
   it('accepts optional URL components, encoded credentials, IPv6, and UTF8', () => {
     expect(parsePostgresUrl('postgresql://localhost/bakery_dev')).toEqual({
       valid: true,
-      target: { host: 'localhost', port: 5432, database: 'bakery_dev' },
+      target: { host: 'loopback', port: 5432, database: 'bakery_dev' },
     });
     expect(
       parsePostgresUrl(
@@ -296,7 +301,7 @@ describe('database environment validation', () => {
         testConnectionString:
           'postgres://test:another-secret@localhost:5432/bakery_dev',
       }),
-    ).toThrow('different host, port, and database');
+    ).toThrow('must target bakery_test');
   });
 
   it('validates SSL modes and permits a CA path only for verify-full', () => {
@@ -387,13 +392,109 @@ describe('database environment validation', () => {
 
     expect(diagnostic).toEqual({
       databaseUrlConfigured: true,
+      migrationDatabaseUrlConfigured: false,
       testDatabaseUrlConfigured: true,
+      shadowDatabaseUrlConfigured: false,
       sslMode: 'disable',
       poolMax: DATABASE_CONFIGURATION_DEFAULTS.poolMax,
       poolMin: DATABASE_CONFIGURATION_DEFAULTS.poolMin,
     });
     expect(JSON.stringify(diagnostic)).not.toContain('secret');
     expect(JSON.stringify(diagnostic)).not.toContain('postgresql://');
+  });
+
+  it('treats host aliases, default ports, credentials, query settings, and schemas as one database identity', () => {
+    expect(
+      areSamePostgresDatabaseUrls(
+        'postgresql://runtime:first@localhost/bakery_dev?schema=public',
+        'postgres://migrator:second@127.0.0.1:5432/bakery_dev?schema=private',
+      ),
+    ).toBe(true);
+    expect(
+      areSamePostgresDatabaseUrls(
+        'postgresql://runtime:first@localhost./bakery_dev?client_encoding=UTF8',
+        'postgres://migrator:second@[::1]:5432/bakery_dev?schema=another',
+      ),
+    ).toBe(true);
+  });
+
+  it('requires a distinct migration login on the configured development database', () => {
+    const migrationUrl =
+      'postgresql://migrator:migration-secret@127.0.0.1:5432/bakery_dev';
+    expect(
+      requireDatabaseMigrationUrl({
+        environment: Environment.Development,
+        connectionString: developmentUrl,
+        migrationConnectionString: migrationUrl,
+      }),
+    ).toBe(migrationUrl);
+
+    expect(() =>
+      requireDatabaseMigrationUrl({
+        environment: Environment.Development,
+        connectionString: developmentUrl,
+        migrationConnectionString: undefined,
+      }),
+    ).toThrow('MIGRATION_DATABASE_URL: is required');
+    expect(() =>
+      requireDatabaseMigrationUrl({
+        environment: Environment.Development,
+        connectionString: developmentUrl,
+        migrationConnectionString:
+          'postgresql://bakery_dev:another-secret@localhost:5432/bakery_dev',
+      }),
+    ).toThrow('separate PostgreSQL login');
+    expect(() =>
+      requireDatabaseMigrationUrl({
+        environment: Environment.Test,
+        connectionString: developmentUrl,
+        migrationConnectionString: migrationUrl,
+      }),
+    ).toThrow('NODE_ENV');
+    expect(() =>
+      requireDatabaseMigrationUrl({
+        environment: Environment.Development,
+        connectionString: developmentUrl,
+        migrationConnectionString:
+          'postgresql://migrator:secret@localhost:5432/unrecognized_target',
+      }),
+    ).toThrow('must target bakery_dev');
+  });
+
+  it('requires an isolated explicit shadow URL and rejects development or test targets', () => {
+    const migrationUrl =
+      'postgresql://migrator:migration-secret@localhost/bakery_dev';
+    const shadowUrl =
+      'postgresql://shadow:shadow-secret@localhost/bakery_shadow';
+    expect(
+      requireDatabaseShadowUrl({
+        environment: Environment.Development,
+        connectionString: developmentUrl,
+        migrationConnectionString: migrationUrl,
+        testConnectionString: testUrl,
+        shadowConnectionString: shadowUrl,
+      }),
+    ).toBe(shadowUrl);
+
+    for (const [candidate, expectedMessage] of [
+      [undefined, 'SHADOW_DATABASE_URL: is required'],
+      [developmentUrl, 'must target bakery_shadow'],
+      [testUrl, 'must target bakery_shadow'],
+      [
+        'postgresql://shadow:secret@localhost/unrecognized_target',
+        'must target bakery_shadow',
+      ],
+    ] as const) {
+      expect(() =>
+        requireDatabaseShadowUrl({
+          environment: Environment.Development,
+          connectionString: developmentUrl,
+          migrationConnectionString: migrationUrl,
+          testConnectionString: testUrl,
+          shadowConnectionString: candidate,
+        }),
+      ).toThrow(expectedMessage);
+    }
   });
 
   it('attaches a bilingual message to explicit database test configuration errors', () => {

@@ -1,6 +1,6 @@
 # Consolidated decision register
 
-**Status: mixed.** The repository's broad cross-domain recommendations remain proposed/TBD. The owner approved the specific Phase 5.6.1 foundation recommendations FS-001–FS-018 within recorded conditions. Existing source ADRs and OQs remain authoritative; no OQ is closed by that bounded approval. See the [owner record](foundation-schema-owner-approval.md) and [remaining foundation decisions](foundation-schema-remaining-decisions.md).
+**Status: mixed.** The repository's broad cross-domain recommendations remain proposed/TBD. The owner approved the specific Phase 5.6.1 foundation recommendations FS-001–FS-018 within recorded conditions. Existing source ADRs and OQs remain authoritative; no OQ is closed by that bounded approval. Phase 5.6.4.1 verified the live PostgreSQL targets but left foundation field decisions and migration safety blocked. See the [owner record](foundation-schema-owner-approval.md), [remaining foundation decisions](foundation-schema-remaining-decisions.md), and [Phase 5.6.4.1 verification](../infrastructure/phase-5.6.4.1-verification.md).
 
 | Decision area | IDs / related requirements | Existing design direction | Classification and evidence | Affected registry / roadmap | Blocks / owner / recommended next action |
 |---|---|---|---|---|---|
@@ -16,6 +16,17 @@
 | Marketing and stored value | ADR-014..017; OQ-MKT-001..005 | Versioned promotion snapshots, coupon concurrency, loyalty ledger; gift-card boundary conditional | Proposed/TBD | Marketing; 20/25 | Stackability, points, referrals, expiry, consent and stored-value legal review. |
 | Content and custom work | ADR-018/019; OQ-CUSTOM-001..004, OQ-ENG-001 | Versioned content and quote acceptance; custom request does not own order/payment | Proposed/TBD | Content/custom; 17/24 | Quote/deposit/cancellation, moderation, feasibility and revision policy. |
 | Files, notifications and audit | ADR-020..024; OQ-ENG-002, OQ-DATA-001, OQ-AUD-001/002 | Shared file metadata with typed owner joins; consent distinct from channel preferences; audit/outbox/settings separated | Proposed/TBD | Shared / 26/27 | File safety, consent/channels, audit access, event retention and privacy rules. |
+
+## Phase 5.6.4.1 infrastructure findings
+
+These are implementation gates, not new approved business decisions:
+
+- Prisma CLI 7.10.1 supports `--url` target overrides for selected database commands and a global `--config` option; the existing project resolver does not reject either path. A live connected-target identity preflight is also absent.
+- PostgreSQL target provisioning/isolation is verified. Shadow soft-reset/replay remains unverified because no migration exists and no replay ran.
+- The `bakery_migrator` default ACL grants `bakery_app` DML on all future public tables; future migration-history and other infrastructure tables need explicit exclusion or application-table allowlist grants.
+- The existing local bootstrap administrator credential still matches the `.env.example` placeholder. Rotation needs explicit owner authorization and has not occurred.
+
+These findings do not accept ADR-025, close a business OQ, or authorize a migration. See [Phase 5.6.4.1 verification](../infrastructure/phase-5.6.4.1-verification.md) and [Prisma compatibility](prisma-compatibility.md).
 
 ## Open-question inventory (unchanged)
 

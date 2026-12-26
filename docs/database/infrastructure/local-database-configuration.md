@@ -2,18 +2,18 @@
 
 ## Current state
 
-An ignored local `.env` now exists, created from `.env.example` because no prior local file was present. It configures the verified bakery development database/user on `127.0.0.1:5434`, with local SSL mode `disable`. The configured user, database, and password came from the existing container initialization settings; the credential matches the local-only template placeholder and was not reset. Its complete URL and password are intentionally not repeated here.
+The existing `postgres-dev` PostgreSQL 18.7 service remains healthy on loopback `127.0.0.1:5434` and uses the same persistent volume verified in Phase 5.6.2. Phase 5.6.3 added `bakery_test` and `bakery_shadow` to that instance without stopping or restarting the service. The existing `bakery_dev` database was preserved.
 
-Authentication through the configured local URL succeeded. No credentials were generated or reset. The Windows PostgreSQL services on ports 5432 and 5433 remain untouched. `TEST_DATABASE_URL` and `SHADOW_DATABASE_URL` are absent from the local `.env`; no test/shadow database was provisioned. Changing POSTGRES_PASSWORD after initialization would not change the existing database role password.
+The ignored local `.env` now has four credential-bearing URLs: runtime, migration, test, and shadow. Each new role has an independently generated password. No complete URLs or passwords are recorded in documentation. The `.env.example` values are placeholders only.
 
-## Runtime and Prisma behavior
+## Runtime, tests, and Prisma
 
-The existing typed environment validator permits development and ordinary test startup without a database URL. Production requires `DATABASE_URL` and `DB_SSL_MODE=verify-full`. Local `DB_SSL_MODE=disable` is consistent with the existing local policy and is not a production setting. `TEST_DATABASE_URL`, when used for database integration tests, must identify a separate host/port/database target. There is no configured shadow URL, and no test or shadow database was provisioned in this phase.
+Nest runtime uses `DATABASE_URL` (`bakery_app` on `bakery_dev`). Development Prisma database commands use `MIGRATION_DATABASE_URL` (`bakery_migrator` on the same database); they never fall back to runtime credentials. Database integration tests use only `TEST_DATABASE_URL` in test mode. Shadow-required Prisma commands receive `SHADOW_DATABASE_URL` only after the config checks the dedicated target.
 
-Prisma CLI configuration uses the existing environment-file selection and URL validation helpers. No competing environment loader or fallback URL was added. Prisma CLI version detection passed. The generated model-free client exists under `src/generated/prisma`; `prisma/schema.prisma` still has no business models, and no schema or generated-client files were changed in this phase.
+Application startup remains database-independent in development and ordinary tests. Production application startup still requires the runtime `DATABASE_URL` and verified TLS. Prisma database commands are blocked under production `NODE_ENV` by this phase's local safety policy.
 
-## Credential handling
+The Compose test profile and `db:test:*` scripts were removed because the test database now shares the existing verified local cluster. The single service's `db:up`, `db:status`, `db:logs`, and `db:stop` scripts do not reset any database or volume.
 
-The existing initialized database uses the value recorded in the container's initialization environment; it is a template placeholder and authentication succeeded with it. This phase preserved that value to avoid an unauthorized password reset. If the owner wants a stronger local credential, plan a role-password rotation separately and update the ignored `.env` only after the database-side change is authorized. URL-encode reserved characters in URL credentials. Do not use production credentials or put a credential-bearing URL in logs, source files, or documentation.
+## Credential note
 
-The existing scripts are non-destructive in intent: `npm.cmd run db:up`, `db:status`, `db:logs`, and `db:stop` target the development Compose service; `db:test:*` targets only the separately profiled test service. Development is running on port 5434. `db:stop` preserves the named volume. The test profile was not started and its current host port 5433 needs separate review.
+The existing `bakery_dev_user` remains an administrative superuser with the old placeholder password and unchanged ownership of `bakery_dev`. The new application-facing logins do not use it. See the [credential rotation plan](local-database-credential-rotation.md) before changing that existing credential.

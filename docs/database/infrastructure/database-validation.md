@@ -27,7 +27,12 @@ Examples such as `sslmode=require` in a URL are deliberately rejected: set `DB_S
 - Development: `DATABASE_URL` may be absent while no application database consumer exists. If present, it is fully validated.
 - Ordinary tests: both URLs may be absent, so unit and HTTP E2E suites remain database-independent.
 - Production: `DATABASE_URL` is required. `DB_SSL_MODE` defaults to `verify-full`, and explicit weaker modes are rejected.
-- Database integration tests: call `requireDatabaseTestUrl` explicitly. It accepts only `NODE_ENV=test`, requires `TEST_DATABASE_URL`, returns only that URL, and rejects a target equal to `DATABASE_URL` after normalizing host case/trailing dot, default port, protocol spelling, decoded database name, and ignoring credentials.
+- Development Prisma commands: require a valid `DATABASE_URL` target identity and `MIGRATION_DATABASE_URL`, both targeting `bakery_dev` through separate explicit logins. The CLI uses the migration URL only.
+- Database integration tests: call `requireDatabaseTestUrl` explicitly. It accepts only `NODE_ENV=test`, requires the named `bakery_test` target, returns only `TEST_DATABASE_URL`, and never falls back to runtime or migration URLs.
+- Prisma shadow operations: require `SHADOW_DATABASE_URL` for the named `bakery_shadow` target and compare it against the development and test targets. A missing or unknown target fails closed.
+- Prisma database commands in production: blocked by the local safety policy. Database-independent commands remain available.
+
+Target identity normalizes `localhost`, `localhost.`, loopback IPv4, and `::1`, plus default port 5432. Credentials and schema/query differences do not create a distinct database identity. Strict URL validation still rejects environment-owned connection parameters such as `schema` and SSL options.
 
 The static comparison cannot discover DNS aliases, NAT, proxies, tunnels, PgBouncer routing, or two hostnames that lead to the same cluster. Phase 5.7's database integration test setup must also verify the connected server identity and database before any fixture or destructive test operation. No such operation is implemented now.
 

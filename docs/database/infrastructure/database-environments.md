@@ -1,21 +1,23 @@
-# Development and test database isolation
+# Development, test, and shadow database isolation
 
-| Property | Development | Test |
-|---|---|---|
-| Compose service | postgres-dev | postgres-test |
-| Profile | Default | test |
-| Database | bakery_dev | bakery_test |
-| User/password variables | POSTGRES_USER / POSTGRES_PASSWORD | TEST_POSTGRES_USER / TEST_POSTGRES_PASSWORD |
-| Host port variable | POSTGRES_PORT, default 5434 | TEST_POSTGRES_PORT, default 5433 |
-| Connection URL | DATABASE_URL | TEST_DATABASE_URL |
-| Named volume | postgres-dev-data | postgres-test-data |
-| Startup | npm.cmd run db:up | npm.cmd run db:test:up |
-| Restart policy | unless-stopped | no |
-| Network exposure | Loopback only | Loopback only |
+Phase 5.6.3 provisions three logical databases inside the existing PostgreSQL 18.7 instance. There is one `postgres-dev` Compose service, one local cluster, one existing persistent volume, and one loopback host mapping (`127.0.0.1:5434`). No test container or additional volume is used.
 
-The test service does not start as part of ordinary Compose startup. Its database, role, port, connection URL and volume are distinct from development. Keep test setup and any later integration test pointed only at TEST_DATABASE_URL. No test code is allowed to fall back to DATABASE_URL.
+| Purpose | Database | Login | Owner | Connection variable | Intended authority |
+|---|---|---|---|---|---|
+| Application runtime | `bakery_dev` | `bakery_app` | Existing `bakery_dev_user` | `DATABASE_URL` | Connect, use `public`; future DML grants only |
+| Development migrations | `bakery_dev` | `bakery_migrator` | Existing `bakery_dev_user` | `MIGRATION_DATABASE_URL` | Connect and create/manage objects in `public` |
+| Integration tests | `bakery_test` | `bakery_test_user` | `bakery_test_user` | `TEST_DATABASE_URL` | Own test database and its `public` schema |
+| Prisma shadow | `bakery_shadow` | `bakery_shadow_user` | `bakery_shadow_user` | `SHADOW_DATABASE_URL` | Own shadow database and its `public` schema |
 
-Both services use the same pinned PostgreSQL image and Compose network but independent clusters. Do not copy development data into tests unless a future, explicitly authorized fixture process defines a safe sanitized dataset. No production credentials or service are configured.
+All four URLs use `127.0.0.1:5434` locally. Their usernames and independent random passwords are stored only in the ignored local `.env`; this document intentionally omits complete URLs and secrets. `POSTGRES_USER` and `POSTGRES_PASSWORD` remain the pre-existing local container initialization account settings. They are not runtime application credentials.
 
-The development host port was moved to 5434 because Windows PostgreSQL services occupy 5432 and 5433. Test port 5433 remains configured but must be rechecked and reassigned before the test profile is provisioned.
+## Isolation rules
 
+- PostgreSQL's default `PUBLIC` `CONNECT` and `TEMPORARY` grants were revoked only on these three project databases. The existing development database owner remains unchanged.
+- `bakery_app` and `bakery_migrator` can connect only to `bakery_dev` among the project databases.
+- `bakery_test_user` owns `bakery_test`; `bakery_shadow_user` owns `bakery_shadow`. Neither login can connect to the other project databases.
+- Public schema access for `PUBLIC` was revoked in all three databases. PostgreSQL 18's `pg_database_owner` retains control of each database-local public schema. The application gets `USAGE`; the development migrator gets `USAGE, CREATE`.
+- No test, shadow, or development application tables, fixtures, migration records, or business rows were created. The development database and its existing volume were preserved.
+- Ordinary unit and HTTP E2E tests remain database independent. A future database test must require `NODE_ENV=test` and use `TEST_DATABASE_URL`; there is no fallback to `DATABASE_URL` or `MIGRATION_DATABASE_URL`.
+
+See the [role and privilege strategy](database-role-and-privilege-strategy.md), [test and shadow lifecycle](development-test-shadow-databases.md), [target safety rules](database-target-safety.md), and [Phase 5.6.3 verification](phase-5.6.3-verification.md).

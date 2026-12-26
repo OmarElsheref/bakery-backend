@@ -65,7 +65,9 @@ export interface LifecycleConfiguration {
 export interface DatabaseConfiguration {
   environment: Environment;
   connectionString: string | undefined;
+  migrationConnectionString: string | undefined;
   testConnectionString: string | undefined;
+  shadowConnectionString: string | undefined;
   applicationName: string;
   pool: {
     max: number;

@@ -1,63 +1,48 @@
-# Phase 5.6 verification
+# Phase 5.6 verification — Foundation schema and database readiness
 
-## Result
+## Consolidated result
 
-**Status: Phase 5.6.1 owner approval recorded; Phase 5.6.2 local development recovery COMPLETE; executable foundation schema and migration remain BLOCKED by residual design decisions and later-phase test/shadow gates.** The owner explicitly approved FS-001–FS-018 for exactly eight foundation models, with no rejections or additional comments. The [owner record](../final-review/foundation-schema-owner-approval.md) and [final specification](../final-review/foundation-schema-final-specification.md) capture that separate scope. See the current [Phase 5.6.2 verification](phase-5.6.2-verification.md) for environment findings and the [remaining-decision register](../final-review/foundation-schema-remaining-decisions.md) for schema decisions.
+**Phase 5.6.1 owner recommendation approval, Phase 5.6.2 local PostgreSQL recovery, Phase 5.6.3 target provisioning/isolation, and Phase 5.6.4.1 readiness assessment are complete within their documented scopes.** The owner approved FS-001–FS-018 only within the conditions in the approval record. The three local PostgreSQL targets are verified and isolated. The initial foundation schema is still **BLOCKED** by unresolved field/status/default/predicate decisions. Prisma migration generation/execution and shadow replay are not ready/verified. Phase 5.6.4.2 is **BLOCKED** pending owner decisions and explicit authorization.
 
-No Prisma model, migration, migration script, seed, or business runtime behavior was added. Phase 5.6.1 made no database connection; Phase 5.6.2 configured the existing local connection and ran only read-only database checks.
+The current detailed review is [Phase 5.6.4.1 verification](phase-5.6.4.1-verification.md). It is the authoritative current assessment of owner approval, exact eight-model scope, field completeness, live database identity, admin credential hardening, Prisma feature compatibility, target safety, migration-history grants, lifecycle blockers, and readiness gates.
 
-## Repository assessment
+## Phase records
 
-- Installed Prisma CLI and Client are both **7.10.1**. PostgreSQL adapter and `pg` are pinned to **7.10.1** and **8.23.1** in `package.json`.
-- `prisma/schema.prisma` contains only the existing PostgreSQL datasource and ESM client generator. There are no domain schema files or model definitions.
-- `prisma/migrations/` contains only `.gitkeep`; there is no initial migration or local migration history to review.
-- `prisma.config.ts` points to `prisma/migrations/` and resolves the runtime URL through the existing typed configuration. No shadow database is explicitly configured or verified.
-- Existing npm scripts cover Prisma version, format, validate, and generate. Migration create/dev/status/deploy scripts do not yet exist.
-- At the Phase 5.6.1 assessment, `DATABASE_URL` and `TEST_DATABASE_URL` were unset and there was no local `.env`. Phase 5.6.2 created an ignored local `.env` with only the verified development URL; test/shadow URLs remain unset.
-- The previous container had no host binding and its named volume was retained. Phase 5.6.2 verified `PG_VERSION=18`, reused the same volume, started the service on loopback port 5434, and inspected the empty application schema without reading business records. The test-profile database remains unverified.
+| Step | Scope/result | Record |
+|---|---|---|
+| 5.6.1 | Owner explicitly approved FS-001–FS-018; final field proposals and residual decisions remain separately classified. No database connection or executable schema was used. | [Owner approval record](../final-review/foundation-schema-owner-approval.md), [final specification](../final-review/foundation-schema-final-specification.md), [remaining decisions](../final-review/foundation-schema-remaining-decisions.md). There is no separate `phase-5.6.1-verification.md`; the approval record and this aggregate file preserve its evidence. |
+| 5.6.2 | Existing PostgreSQL 18 volume recovered/preserved; local development target and UUIDv7 verified. | [PostgreSQL recovery verification](phase-5.6.2-verification.md). |
+| 5.6.3 | Empty test and shadow databases provisioned with separate least-privilege roles and isolated URLs; historical positive/negative checks passed. | [Target isolation verification](phase-5.6.3-verification.md). |
+| 5.6.4.1 | Current live environment and role catalog independently rechecked; credential weakness and migration-safety gaps documented. No mutation. | [Final readiness assessment](phase-5.6.4.1-verification.md). |
 
-The safe, non-database command `npm.cmd run prisma:version` passed and reported Prisma CLI/Client 7.10.1 on Windows with Node.js 24.21.0 in the earlier Phase 5.6 assessment. No schema-format, validation, generation, build, lint, or regression command was run in Phase 5.6.1; this work only reconciles documentation.
+## Current findings
 
-## Phase 5.6.1 owner approval and residual design gate
+- Exactly eight models are approved: `User`, `UserIdentifier`, `UserCredential`, `Role`, `Permission`, `RolePermission`, `UserRoleAssignment`, and `Branch`. All required foundation FKs point within the set.
+- The current schema remains model-free. `prisma/migrations/` has no migration, and no database contains `public._prisma_migrations` or application relations.
+- Live PostgreSQL is 18.7; `uuidv7()` and UUID version 7 were verified. Prisma CLI/client/adapter are 7.10.1.
+- Four allowed database connections passed; all eight cross-database connection attempts returned `42501`. Test/shadow target isolation is verified; shadow replay is **NOT_VERIFIED** because no reviewed migration exists and no shadow reset/replay was run.
+- The existing local admin password still equals the `.env.example` placeholder. No password was rotated. An approval-ready plan is in [local credential rotation](local-database-credential-rotation.md).
+- The current Prisma CLI resolver does not reject `--url` or global `--config` override paths and does not perform a live identity preflight before the CLI connects. Future migration operations remain blocked until the invocation boundary is hardened.
+- `bakery_migrator` default ACL currently grants `bakery_app` CRUD on all future tables; `_prisma_migrations` and any infrastructure tables require explicit privilege exclusion or a per-table application allowlist.
 
-Owner recommendation approval is **APPROVED** for FS-001–FS-018 within the qualifications recorded in the owner approval file. The approved foundation set is exactly `User`, `UserIdentifier`, `UserCredential`, `Role`, `Permission`, `RolePermission`, `UserRoleAssignment`, and `Branch`. `UserIdentifier` is the email/phone source; the Branch and RBAC relations are included as approved dependencies. The approved directions include Argon2id/12–128 verifier policy, verified identifier before normal login, DB UUIDv7 on PostgreSQL 18 (conditional verification), `TIMESTAMPTZ(3)` and DB-managed timestamps, dynamic RBAC/scopes, bilingual field changes, RESTRICT actions, reviewed named constraints/indexes/custom SQL, and three isolated target names.
+## Readiness gates
 
-This does not mean every proposed field default, status literal, transition, exact partial-index predicate, actor consistency rule or normalization algorithm is approved. The old Phase 4 documents retain proposal context; the [final foundation specification](../final-review/foundation-schema-final-specification.md) controls the current bounded field design. The [remaining-decision register](../final-review/foundation-schema-remaining-decisions.md) counts 15 schema implementation decision/verification groups and separately lists registration/authentication work that is not required for the empty foundation schema.
+| Gate | Status |
+|---|---|
+| Owner recommendation approval | **APPROVED**, bounded to FS-001–FS-018. |
+| Field-level schema approval | **BLOCKED** by RD-001–RD-014 and exact DDL choices. |
+| Eight-model dependency completeness | **READY**. |
+| PostgreSQL 18.7 environment and UUIDv7 | **READY**. |
+| Development/test/shadow target isolation | **READY**. |
+| Administrator credential hardening | **BLOCKED** pending owner-approved rotation. |
+| Prisma feature compatibility | **CONDITIONALLY_READY**; exact model DDL and custom SQL have not been validated. |
+| Executable schema implementation | **BLOCKED**. |
+| Migration generation | **BLOCKED**. |
+| Migration execution | **BLOCKED**. |
+| Shadow replay verification | **NOT_VERIFIED**. |
+| Model-backed generated Prisma Client | **BLOCKED**; current client is model-free. |
+| Phase 5.6.4.2 readiness | **BLOCKED** pending owner decisions and authorization. |
 
-| Candidate scope | Current approved direction | Still open / blocked detail |
-| --- | --- | --- |
-| User / UserIdentifier | UserIdentifier is canonical email/phone source; normal login needs verified identifier; lifecycle/history preserved. | Exact account/verification status values and transitions; email algorithm; identifier reuse/race/recovery policy; candidate defaults. |
-| UserCredential | Optional one-to-one verifier; Argon2id, 12–128, version/change time. | Parameter benchmark, character count, rehash and invalidation are later authentication details. |
-| Role / Permission / RolePermission | Dynamic entities, explicit grant history and active uniqueness. | Code catalogues, exact lifecycle values/predicates, sensitive-action approvals and actor/time checks. |
-| UserRoleAssignment / Branch | BUSINESS/BRANCH shape and Branch FK; historical assignment; direct self-grant prevention; Branch field set approved. | Assignment/branch status values, transition and archive consistency, role-policy/application checks. |
-| PostgreSQL/Prisma | PostgreSQL 18 and database UUIDv7/TIMESTAMPTZ(3) direction. | Actual server and installed-toolchain compatibility, exact DDL, custom SQL and trigger behavior. |
-## Database and migration safety
+## Scope confirmation
 
-The local development database target is verified in Phase 5.6.2. Its public schema has no application relations and no `_prisma_migrations` table. The repository migration directory still contains only `.gitkeep`. No reset, baseline, reconciliation, migration creation, deployment, or schema write was attempted.
-
-The shadow database is also **unverified**: no isolated disposable shadow target or permissions were established. The test database is not a substitute and was not used. These checks must be completed only after the design approval gate is satisfied and before running Prisma migration commands.
-
-## Checks
-
-| Check | Result |
-| --- | --- |
-| Installed Prisma version | Passed: 7.10.1 CLI and Client. |
-| Owner recommendation approval | Passed for FS-001–FS-018 within scope and conditions; see owner record. |
-| Schema formatting, validation, and generation for Phase 5.6 models | Not run: Phase 5.6.1 was documentation-only; executable schema work remains separately gated. |
-| Initial migration generation and SQL review | Blocked: residual schema decisions, compatibility checks, and separate implementation authorization remain outstanding. |
-| Development database schema inspection | Passed read-only in Phase 5.6.2: no application relations or migration history. No migration application was performed. |
-| Shadow database verification and clean replay | Blocked: no isolated disposable shadow/test target is verified. |
-| Build, lint, unit tests, and E2E tests | Not run: no source or schema changes were made. |
-| Destructive operations, production access, Git/GitHub commands | None performed. |
-
-## Required next steps
-
-Complete the residual specification and compatibility decisions in [foundation-schema-remaining-decisions.md](../final-review/foundation-schema-remaining-decisions.md). The verified local dev target is ready. Test/shadow target verification and executable schema/migration work remain separately gated. Phase 5.6.3 has not started.
-## References
-
-- [Phase 4 entity registry](../final-review/database-entity-registry.md)
-- [Phase 4 database-design approval checklist](../final-review/database-design-approval-checklist.md)
-- [Remaining database-design blockers](../final-review/remaining-blockers.md)
-- [Identity and authorization decisions](../identity-authorization/open-decisions.md)
-- [Customer, employee, and branch decisions](../customers-employees-branches/open-decisions.md)
-- [Phase 5.5 verification](phase-5.5-verification.md)
+No executable Prisma model/schema, migration file, seed, application code, database object, ownership, grant, local credential, or business record was changed in Phase 5.6.4.1. No migration, schema push/pull, reset, shadow replay, production connection, Windows PostgreSQL change, Screw resource change, Git command, or GitHub operation occurred. Application build/lint/unit/E2E checks were **NOT RUN** for the documentation-only Phase 5.6.4.1 update; prior passing results remain historical evidence.

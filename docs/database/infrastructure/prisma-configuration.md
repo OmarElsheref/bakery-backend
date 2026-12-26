@@ -24,15 +24,21 @@ The CLI config loads dotenv files using the same `getEnvironmentFilePaths` helpe
 
 `dotenv` uses `override: false`: values already supplied by the process win, and the first existing file in the list wins. `.env.example` is documentation and is not loaded automatically. The config never writes environment files.
 
-For Prisma commands that use a datasource, `NODE_ENV=test` selects only `TEST_DATABASE_URL`; development and production select only `DATABASE_URL`. Test operations do not fall back to the development URL. The existing Phase 5.2 database validator checks supplied URL syntax, numeric settings, target separation, and production SSL policy without importing NestJS. Schema-only commands receive an empty datasource URL when no URL is configured.
+For Prisma commands that use a datasource, `NODE_ENV=test` selects only `TEST_DATABASE_URL`; development selects only `MIGRATION_DATABASE_URL`. There is no fallback from test to runtime/migration, from migration to runtime, or from migration to a production URL. `SHADOW_DATABASE_URL` is passed only to `migrate dev` and migration-based `migrate diff`. The existing typed validator checks URL syntax, normalized target identity, distinct migration credentials, and target separation without importing NestJS. Schema-only commands need no database URL.
 
-For CLI database commands, the config derives `sslmode` from `DB_SSL_MODE` and, when supplied, `sslrootcert` from `DB_SSL_CA_PATH`. The user-provided URL is validated before these CLI-only parameters are added in memory. Production database commands require `DATABASE_URL` and `verify-full`. This does not change the Phase 5.2 runtime URL rules or construct a runtime TLS connection.
+For CLI database commands, the config derives `sslmode` from `DB_SSL_MODE` and, when supplied, `sslrootcert` from `DB_SSL_CA_PATH`. The user-provided URL is validated before these CLI-only parameters are added in memory. Prisma database commands are blocked in production by the current local safety policy. This does not change the application runtime URL rules or construct a runtime TLS connection.
+
+### Invocation safety limitation (Phase 5.6.4.1)
+
+These target checks apply only when Prisma loads this project's `prisma.config.ts` and no datasource override replaces its URL. The installed Prisma 7.10.1 CLI supports `--url` on selected commands such as `migrate dev`, `db pull`, and `db push`; it also has a global `--config` option that can select another config file. The current resolver does not reject either option. Setting `NODE_ENV=development` and supplying a different URL, or selecting another config, can therefore bypass this project's configured target check. The config also does not query `current_database()`, `current_user`, or server identity on the actual Prisma connection before the command proceeds.
+
+Do not use direct Prisma database commands until an authorized invocation wrapper rejects datasource/config overrides and performs a live identity preflight. The normal runtime/test URL-selection helpers still enforce their configured environment rules; this note concerns the Prisma CLI command path. See the [current Phase 5.6.4.1 assessment](phase-5.6.4.1-verification.md).
 
 ## Schema-only versus database commands
 
-Schema formatting, validation, ordinary client generation, and version reporting do not require a database URL. Database commands (`migrate`, `db`, `studio`, and SQL generation) require the environment-specific URL and fail with a sanitized setting name when it is missing or invalid. No production URL is used as a fallback.
+Schema formatting, validation, ordinary client generation, and version reporting do not require a database URL. Database commands (`migrate`, `db`, `studio`, and SQL generation) require their operation-specific URL and fail with a sanitized setting name when it is missing or invalid. `migrate dev` and migration-based `migrate diff` also require a distinct, named shadow target. No production URL is used as a fallback.
 
-The CLI config itself makes no network call. Do not run migration, introspection, studio, reset, or database-push commands as part of this foundation phase.
+The CLI config itself makes no network call. During this foundation phase, do not run migration, introspection, studio, reset, or database-push commands. The existing configured URL validation is not sufficient protection for direct CLI calls until the invocation-safety gap above is resolved.
 
 ## References
 
@@ -40,3 +46,4 @@ The CLI config itself makes no network call. Do not run migration, introspection
 - [Prisma 7 schema location and multi-file schemas](https://www.prisma.io/docs/orm/v7/prisma-schema/overview/location)
 - [Prisma 7 PostgreSQL connection URLs](https://www.prisma.io/docs/orm/v7/core-concepts/supported-databases/postgresql)
 - [Phase 5.2 database validation](database-validation.md)
+- [Development, test, and shadow lifecycle](development-test-shadow-databases.md)
